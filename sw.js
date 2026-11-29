@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestorpro-v12-github';
+const CACHE_NAME = 'gestorpro-v13-github';
 const ASSETS = [
   './',
   './index.html',
