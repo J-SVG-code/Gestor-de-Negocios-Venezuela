@@ -186,7 +186,6 @@
             </select>
         </div>
 
-        <!-- Paso 0: Bienvenida -->
         <div id="auth-step-welcome" class="max-w-md w-full mx-auto px-6 pb-8 flex-1 flex flex-col justify-between">
             <div class="flex-1 flex flex-col items-center justify-center text-center my-4">
                 <div class="relative w-56 h-56 flex items-center justify-center">
@@ -215,7 +214,6 @@
             </div>
         </div>
 
-        <!-- Paso Registro 1 -->
         <div id="auth-step-register-1" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <button type="button" onclick="irPasoAuth('welcome')" class="text-slate-700 font-bold text-lg">←</button>
@@ -248,7 +246,6 @@
             <button type="button" onclick="registrarCuentaCorreo()" data-i18n="btn_continue" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Continuar</button>
         </div>
 
-        <!-- Paso Registro 1.5: Verificación de Correo -->
         <div id="auth-step-verify-email" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <button type="button" onclick="irPasoAuth('register-1')" class="text-slate-700 font-bold text-lg">←</button>
@@ -269,7 +266,6 @@
             </button>
         </div>
 
-        <!-- Paso Registro 2: Datos del Negocio -->
         <div id="auth-step-register-2" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full w-full"></div></div>
@@ -290,7 +286,6 @@
             <button type="button" onclick="finalizarRegistroCuenta()" data-i18n="btn_finish_reg" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Crear Mi Negocio</button>
         </div>
 
-        <!-- Paso Esperando Aprobación QR del Dueño -->
         <div id="auth-step-qr-waiting" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4 my-auto text-center bg-white p-6 rounded-3xl shadow-xl border border-blue-100">
                 <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center text-3xl mx-auto animate-pulse">⏳</div>
@@ -312,7 +307,6 @@
             </div>
         </div>
 
-        <!-- Paso Login -->
         <div id="auth-step-login" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <button type="button" onclick="irPasoAuth('welcome')" class="text-slate-700 font-bold text-lg">←</button>
@@ -335,7 +329,6 @@
             <button type="button" onclick="iniciarSesionCorreo()" data-i18n="btn_login" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Iniciar Sesión</button>
         </div>
 
-        <!-- Paso Recuperar Contraseña -->
         <div id="auth-step-recover" class="max-w-md w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <button type="button" onclick="irPasoAuth('login')" class="text-slate-700 font-bold text-lg">←</button>
@@ -1195,6 +1188,18 @@
         let unsubscribeMyJoinRequest = null;
         let isRemoteUpdate = false;
 
+        function limpiarCamposProtegidosParaCliente(obj) {
+            const copia = { ...obj };
+            delete copia.suspended;
+            delete copia.bloqueadoManual;
+            delete copia.inhabilitada;
+            delete copia.lockDateMs;
+            delete copia.paidUntil;
+            delete copia.planId;
+            delete copia.extraEmployees;
+            return copia;
+        }
+
         window.escucharTiendaNube = function(storeId) {
             const uid = window.obtenerUidActual();
             if (!storeId || !navigator.onLine || !uid) return;
@@ -1205,8 +1210,9 @@
                     const stLocal = typeof window.obtenerTiendaActivaPorId === "function" ? window.obtenerTiendaActivaPorId(storeId) : null;
                     if (stLocal && (stLocal.ownerUid === uid || !(stLocal.ownerUid || '').startsWith('local_'))) {
                         try {
+                            const limpio = limpiarCamposProtegidosParaCliente(stLocal);
                             await setDoc(docRef, {
-                                ...stLocal,
+                                ...limpio,
                                 ownerUid: uid,
                                 memberUids: Array.from(new Set([...(stLocal.memberUids || []), uid])),
                                 updatedAt: serverTimestamp(),
@@ -1321,28 +1327,29 @@
         window.guardarTiendaNube = async function(storeObj) {
             const uid = window.obtenerUidActual();
             if (isRemoteUpdate || !storeObj || !storeObj.storeId || !uid) return;
+            const limpio = limpiarCamposProtegidosParaCliente(storeObj);
             if (!navigator.onLine) {
-                window.encolarSincronizacionPendiente('store', storeObj);
+                window.encolarSincronizacionPendiente('store', limpio);
                 return;
             }
             try {
                 const docRef = doc(db, "stores", storeObj.storeId);
                 await setDoc(docRef, {
-                    ...storeObj,
+                    ...limpio,
                     ownerUid: storeObj.ownerUid || uid,
                     updatedAt: serverTimestamp(),
                     lastClientSyncMs: Date.now()
                 }, { merge: true });
                 window.marcarSincronizadoOk();
             } catch (e) {
-                window.encolarSincronizacionPendiente('store', storeObj);
+                window.encolarSincronizacionPendiente('store', limpio);
             }
         };
 
         window.guardarUsuarioNube = async function(userProfile) {
             const uid = (auth.currentUser && auth.currentUser.uid) || (userProfile && userProfile.uid);
             if (!uid || !userProfile) return;
-            const payload = { ...userProfile, uid };
+            const payload = limpiarCamposProtegidosParaCliente({ ...userProfile, uid });
             if (!navigator.onLine) {
                 window.encolarSincronizacionPendiente('user', payload);
                 return;
@@ -1409,13 +1416,15 @@
             for (const item of cola) {
                 try {
                     if (item.kind === 'store' && item.payload && item.payload.storeId) {
+                        const limpio = limpiarCamposProtegidosParaCliente(item.payload);
                         await setDoc(doc(db, "stores", item.payload.storeId), {
-                            ...item.payload,
+                            ...limpio,
                             updatedAt: serverTimestamp(),
                             lastClientSyncMs: Date.now()
                         }, { merge: true });
                     } else if (item.kind === 'user' && item.payload && item.payload.uid) {
-                        await setDoc(doc(db, "users", item.payload.uid), item.payload, { merge: true });
+                        const limpioUser = limpiarCamposProtegidosParaCliente(item.payload);
+                        await setDoc(doc(db, "users", item.payload.uid), limpioUser, { merge: true });
                     }
                 } catch (e) {
                     restantes.push(item);
@@ -1590,6 +1599,9 @@
                 sync_title: "🔗 Sincronización de Equipo por QR",
                 sync_desc: "Al escanear este QR en inicio, el usuario deberá registrarse con correo y contraseña para vincularse a",
                 lbl_select_role: "Selecciona el rol del dispositivo a vincular:",
+                role_opt_emp: "👷 Empleado (Plan 2: hasta 2 • Plan 3: hasta 5 + extras)",
+                role_opt_mgr: "📋 Encargado (Solo Plan 3: máx. 1)",
+                role_opt_ptr: "🤝 Socio (Solo Plan 3)",
                 btn_scan_other_qr: "📷 Escanear QR de otro Negocio",
                 sub_section_title: "💳 Suscripción del Negocio",
                 lbl_biz_id: "ID del Negocio:",
@@ -1597,6 +1609,7 @@
                 pm_data_title: "🏦 Datos de Pago Móvil",
                 qr_image_label: "📱 Código QR de Pago Móvil",
                 lbl_plan_select: "Plan *",
+                sub_plan_note: "Plan 1: $6/mes • Plan 2: $10/mes • Plan 3: $23/mes (+$2/mes por empleado extra) a tasa del Banco Central de Venezuela.",
                 lbl_ref_number: "Número de Referencia del Pago Móvil *",
                 btn_send_wa_sub: "📲 Enviar Confirmación por WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Enviar Confirmación por Correo (joelvysalazar0406@gmail.com)",
@@ -1613,6 +1626,7 @@
                 my_businesses_title: "🏢 Mis Negocios Independientes",
                 my_businesses_desc: "Cada negocio recibe su propio ID único, fecha de ingreso y suscripción independiente.",
                 linked_devices_title: "👥 Dispositivos Vinculados a este Negocio",
+                role_limits_txt: "Plan 1: Solo Dueño • Plan 2: Dueño + hasta 2 Empleados • Plan 3: Dueños/Socios + Encargado + hasta 5 Empleados (+$2/mes por empleado extra).",
                 mgr_perms_title: "🛡️ Autorizaciones del Encargado",
                 perm_inv: "Gestionar Inventario y Precios",
                 perm_cash: "Registrar Gastos, Dañados y Ver Caja",
@@ -1783,6 +1797,9 @@
                 sync_title: "🔗 Team QR Synchronization",
                 sync_desc: "When scanning this QR on start, the user must register with email and password to link to",
                 lbl_select_role: "Select the role for the device to link:",
+                role_opt_emp: "👷 Employee (Plan 2: up to 2 • Plan 3: up to 5 + extras)",
+                role_opt_mgr: "📋 Manager (Plan 3 only: max. 1)",
+                role_opt_ptr: "🤝 Partner (Plan 3 only)",
                 btn_scan_other_qr: "📷 Scan Another Business QR",
                 sub_section_title: "💳 Business Subscription",
                 lbl_biz_id: "Business ID:",
@@ -1790,6 +1807,7 @@
                 pm_data_title: "🏦 Pago Móvil Details",
                 qr_image_label: "📱 Pago Móvil QR Code",
                 lbl_plan_select: "Plan *",
+                sub_plan_note: "Plan 1: $6/mo • Plan 2: $10/mo • Plan 3: $23/mo (+$2/mo per extra employee) at Banco Central de Venezuela rate.",
                 lbl_ref_number: "Pago Móvil Reference Number *",
                 btn_send_wa_sub: "📲 Send Confirmation via WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Send Confirmation via Email (joelvysalazar0406@gmail.com)",
@@ -1806,6 +1824,7 @@
                 my_businesses_title: "🏢 My Independent Businesses",
                 my_businesses_desc: "Each business receives its own unique ID, join date and separate subscription.",
                 linked_devices_title: "👥 Devices Linked to This Business",
+                role_limits_txt: "Plan 1: Owner Only • Plan 2: Owner + up to 2 Employees • Plan 3: Owners/Partners + Manager + up to 5 Employees (+$2/mo per extra employee).",
                 mgr_perms_title: "🛡️ Manager Permissions",
                 perm_inv: "Manage Inventory & Prices",
                 perm_cash: "Record Expenses, Damaged & View Cash",
@@ -1976,6 +1995,9 @@
                 sync_title: "🔗 Sincronização de Equipe por QR",
                 sync_desc: "Ao escanear este QR no início, o usuário deverá cadastrar-se com e-mail e senha para vincular-se a",
                 lbl_select_role: "Selecione o cargo do aparelho a vincular:",
+                role_opt_emp: "👷 Funcionário (Plano 2: até 2 • Plano 3: até 5 + extras)",
+                role_opt_mgr: "📋 Gerente (Apenas Plano 3: máx. 1)",
+                role_opt_ptr: "🤝 Sócio (Apenas Plano 3)",
                 btn_scan_other_qr: "📷 Escanear QR de outro Negocio",
                 sub_section_title: "💳 Assinatura do Negócio",
                 lbl_biz_id: "ID do Negócio:",
@@ -1983,6 +2005,7 @@
                 pm_data_title: "🏦 Dados do Pago Móvil",
                 qr_image_label: "📱 Código QR do Pago Móvil",
                 lbl_plan_select: "Plano *",
+                sub_plan_note: "Plano 1: $6/mês • Plano 2: $10/mês • Plano 3: $23/mês (+$2/mês por funcionário extra) na taxa do Banco Central da Venezuela.",
                 lbl_ref_number: "Número de Referência do Pago Móvil *",
                 btn_send_wa_sub: "📲 Enviar Confirmação por WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Enviar Confirmação por E-mail (joelvysalazar0406@gmail.com)",
@@ -1998,7 +2021,8 @@
                 lbl_iva_methods: "Métodos de pagamento com imposto:",
                 my_businesses_title: "🏢 Meus Negócios Independentes",
                 my_businesses_desc: "Cada negócio recebe seu próprio ID único, data de entrada e assinatura separada.",
-                linked_devices_title: "👥 Aparelhos Vinculados a este Negocio",
+                linked_devices_title: "👥 Aparelhos Vinculados a este Negócio",
+                role_limits_txt: "Plano 1: Apenas Dono • Plano 2: Dono + até 2 Funcionários • Plano 3: Donos/Sócios + Gerente + até 5 Funcionários (+$2/mês por funcionário extra).",
                 mgr_perms_title: "🛡️ Permissões do Gerente",
                 perm_inv: "Gerenciar Estoque e Preços",
                 perm_cash: "Registrar Despesas, Danificados e Ver Caixa",
@@ -2318,9 +2342,16 @@
             return 'BIZ-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
         }
 
+        window.esImagenDataUrlValida = function(src) {
+            if (!src || typeof src !== 'string') return false;
+            const trimmed = src.trim();
+            if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/i.test(trimmed)) return false;
+            const b64 = trimmed.split(',')[1].replace(/[\r\n\s]/g, '');
+            return b64.length >= 64 && (b64.length % 4 === 0);
+        };
+
         function crearEstructuraTienda(nombre, docIdentidad, ownerProfile) {
-            const baseSegura = obtenerHoraSeguraMs();
-            const ahora = Math.max(Date.now(), Number(baseSegura.nowMs || 0));
+            const ahora = Date.now();
             const trialEndsAt = ahora + (30 * 24 * 60 * 60 * 1000);
             const storeId = generarIdNegocioUnico();
             const ownerUid = (ownerProfile && ownerProfile.uid) || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || ('local_' + ahora);
@@ -2341,7 +2372,10 @@
                 planId: 'plan1',
                 extraEmployees: 0,
                 status: 'trial',
+                activa: true,
                 suspended: false,
+                bloqueadoManual: false,
+                inhabilitada: false,
                 tasaUsdLocal: 1,
                 capitalInicial: 0,
                 qrPagoMovilImg: '',
@@ -2383,6 +2417,9 @@
                 if (!st.createdAt) st.createdAt = Date.now();
                 if (!st.trialEndsAt) st.trialEndsAt = Number(st.createdAt) + (30 * 24 * 60 * 60 * 1000);
                 if (typeof st.suspended !== 'boolean') st.suspended = false;
+                if (typeof st.bloqueadoManual !== 'boolean') st.bloqueadoManual = false;
+                if (typeof st.inhabilitada !== 'boolean') st.inhabilitada = false;
+                if (typeof st.activa !== 'boolean') st.activa = true;
                 if (!st.status) st.status = 'trial';
                 if (!st.planId || !PLANES_GESTOR_PRO[st.planId]) st.planId = 'plan1';
                 if (typeof st.extraEmployees !== 'number') st.extraEmployees = Math.max(0, parseInt(st.extraEmployees || 0, 10) || 0);
@@ -2407,8 +2444,12 @@
 
         function parsearFechaBloqueoMs(data) {
             if (!data) return 0;
-            if (data.lockDateMs && !isNaN(Number(data.lockDateMs))) return Number(data.lockDateMs);
-            if (data.lockDate && typeof data.lockDate.toMillis === 'function') return data.lockDate.toMillis();
+            if (data.lockDateMs && !isNaN(Number(data.lockDateMs))) {
+                return Number(data.lockDateMs);
+            }
+            if (data.lockDate && typeof data.lockDate.toMillis === 'function') {
+                return data.lockDate.toMillis();
+            }
             if (data.lockDateISO) {
                 const parsed = Date.parse(data.lockDateISO);
                 if (!isNaN(parsed)) return parsed;
@@ -2423,11 +2464,16 @@
         function obtenerFechaVencimientoMs(st) {
             if (!st) return 0;
             const officialLockMs = Number(st.lockDateMs || 0);
-            if (officialLockMs > 0) return officialLockMs;
+            if (officialLockMs > 0) {
+                return officialLockMs;
+            }
             const createdMs = Number(st.createdAt || Date.now());
             const trialMs = Number(st.trialEndsAt || (createdMs + (30 * 24 * 60 * 60 * 1000)));
             const paidMs = Number(st.paidUntil || 0);
-            return paidMs > 0 ? Math.max(trialMs, paidMs) : trialMs;
+            if (paidMs > 0) {
+                return Math.max(trialMs, paidMs);
+            }
+            return trialMs;
         }
 
         function obtenerFechaCobroReferencia(st) {
@@ -2590,7 +2636,13 @@
                 if (bizIdEl) bizIdEl.innerText = `${st.nombre || 'Negocio'} • ID: ${st.storeId || st.id || ''}`;
                 if (btnSyncHora) btnSyncHora.classList.toggle('hidden', !estado.relojAlterado);
 
-                if (estado.vencidoPorFecha) {
+                if (estado.relojAlterado) {
+                    if (tituloEl) tituloEl.innerText = '⚠️ Fecha del Dispositivo Modificada';
+                    if (motivoEl) {
+                        motivoEl.innerText =
+                            `Se detectó que la fecha del teléfono fue atrasada para evitar el vencimiento. Fecha de bloqueo registrada: ${refFechas.vencStr}. Conéctate a internet para verificar la hora oficial y el estado de la suscripción.`;
+                    }
+                } else if (estado.vencidoPorFecha) {
                     if (tituloEl) tituloEl.innerText = '⏳ Suscripción Vencida / Bloqueada';
                     if (motivoEl) {
                         motivoEl.innerText =
@@ -3037,7 +3089,7 @@
             activeStoreId = remoteStore.storeId;
 
             guardarTodo({ syncCloud: false, syncUser: true });
-            await entrarAppPrincipal();
+            entrarAppPrincipal();
         }
 
         window.actualizarListaSolicitudesQR = function(storeId, lista) {
@@ -3068,7 +3120,7 @@
                         </div>
                         <div class="flex gap-1.5 shrink-0">
                             <button type="button" onclick="aprobarSolicitudQR('${req.uid}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">Aceptar</button>
-                            <button type="button" onclick="rechazarSolicitudQR('${req.uid}')" class="bg-red-100 text-red-700 px-2 py-1 rounded-lg text-[10px] font-bold">Rechazar</button>
+                            <button type="button" onclick="rechazarSolicitudQR('${req.uid}')" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Rechazar</button>
                         </div>
                     </div>
                 `).join('');
@@ -3136,7 +3188,7 @@
             mostrarAviso('Solicitud rechazada.', 'Equipo');
         }
 
-        async function finalizarRegistroCuenta() {
+        function finalizarRegistroCuenta() {
             const bizName = document.getElementById('reg-biz-name').value.trim();
             const bizRif = document.getElementById('reg-biz-rif').value.trim();
 
@@ -3158,7 +3210,7 @@
             activeStoreId = primeraTienda.storeId;
 
             guardarTodo({ syncCloud: true, syncUser: true });
-            await entrarAppPrincipal();
+            entrarAppPrincipal();
         }
 
         async function iniciarSesionCorreo() {
@@ -3179,7 +3231,7 @@
                     stores = localStores;
                     activeStoreId = localStorage.getItem('gp_active_store_id') || (stores[0].storeId || stores[0].id);
                     deviceSession.role = currentUser.role || deviceSession.role || 'dueno';
-                    await entrarAppPrincipal();
+                    entrarAppPrincipal();
                     return;
                 }
                 return mostrarAviso('Sin conexión a internet: solo puedes ingresar si ya creaste o iniciaste esta cuenta antes en este teléfono.', 'Sin Internet');
@@ -3234,7 +3286,7 @@
             }
 
             guardarTodo({ syncCloud: true, syncUser: true });
-            await entrarAppPrincipal();
+            entrarAppPrincipal();
         }
 
         async function enviarCodigoRecuperacion() {
@@ -3760,72 +3812,89 @@
             const p = st.inventario.find(item => item.id === id);
             if (!p) return;
 
-            const compraUsd = parseFloat(document.getElementById('edit-prod-compra').value) || 0;
-            const ventaUsd = parseFloat(document.getElementById('edit-prod-venta').value) || 0;
-            const stock = parseInt(document.getElementById('edit-prod-stock').value) || 0;
+            const cUsd = parseFloat(document.getElementById('edit-prod-compra').value) || 0;
+            const vUsd = parseFloat(document.getElementById('edit-prod-venta').value) || 0;
+            const stCant = parseInt(document.getElementById('edit-prod-stock').value) || 0;
 
             p.barcode = document.getElementById('edit-prod-barcode').value.trim();
             p.nombre = document.getElementById('edit-prod-nombre').value.trim();
-            p.compraUsd = compraUsd;
-            p.ventaUsd = ventaUsd;
-            p.costoUnitarioUsd = compraUsd;
-            p.inversionTotalUsd = compraUsd * stock;
-            p.stock = stock;
+            p.compraUsd = cUsd;
+            p.ventaUsd = vUsd;
+            p.costoUnitarioUsd = cUsd;
+            p.inversionTotalUsd = cUsd * stCant;
+            p.compra = cUsd * tasa;
+            p.venta = vUsd * tasa;
+            p.costoUnitarioReal = cUsd * tasa;
+            p.inversionTotal = cUsd * stCant * tasa;
+            p.stock = stCant;
+            if (p.stock > (p.stockInicial || 0)) p.stockInicial = p.stock;
             p.caducidad = document.getElementById('edit-prod-caducidad').value;
             p.proveedor = document.getElementById('edit-prod-proveedor').value.trim();
             p.provTel = document.getElementById('edit-prod-prov-tel').value.trim();
-
-            p.compra = compraUsd * tasa;
-            p.venta = ventaUsd * tasa;
-            p.costoUnitarioReal = compraUsd * tasa;
-            p.inversionTotal = (compraUsd * stock) * tasa;
+            st.alertasConfirmadas = (st.alertasConfirmadas || []).filter(k => !k.startsWith(`stock15_${p.id}_`) && !k.startsWith(`cad_${p.id}_`));
 
             cerrarModalEditarProducto();
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Producto actualizado correctamente en USD y convertido a bolívares.', 'Edición Guardada');
+            mostrarAviso('Producto actualizado en moneda local.', 'Inventario');
         });
-
-        function renderInventario() {
-            const st = obtenerTiendaActiva();
-            const cont = document.getElementById('lista-inventario');
-            if (!st || !cont) return;
-            const tasa = obtenerTasaLocal(st);
-            const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
-            const filtrados = st.inventario.filter(p => p.nombre.toLowerCase().includes(q) || (p.barcode && p.barcode.includes(q)));
-            document.getElementById('inv-count').innerText = filtrados.length;
-
-            const visibles = filtrados.slice(0, 50);
-            if (visibles.length === 0) {
-                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">---</p>`;
-                return;
-            }
-            cont.innerHTML = visibles.map(p => {
-                const ventaUsd = obtenerPrecioVentaUsd(p, st);
-                const ventaLocal = ventaUsd * tasa;
-                return `
-                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            ${p.imagen ? `<img src="${p.imagen}" class="w-11 h-11 rounded-lg object-cover shrink-0 border">` : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-lg shrink-0">📦</div>`}
-                            <div class="min-w-0">
-                                <h3 class="text-xs font-extrabold text-slate-800 truncate">${p.nombre} <span class="text-blue-700">(${p.stock})</span></h3>
-                                <p class="text-[10px] text-slate-600">Venta: <b class="text-blue-900">${formatLocal(ventaLocal)}</b> <span class="text-emerald-700 font-bold">(Fijo: ${formatUsd(ventaUsd)})</span></p>
-                                <p class="text-[10px] text-slate-400 truncate">${p.barcode ? p.barcode + ' • ' : ''}${p.proveedor ? p.proveedor + (p.provTel ? ' (' + p.provTel + ')' : '') + ' • ' : ''}${p.caducidad ? p.caducidad : ''}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="abrirModalEditarProducto(${p.id})" class="text-blue-700 text-xs bg-blue-50 px-2.5 py-1.5 rounded-lg font-bold">✏️</button>
-                            <button type="button" onclick="eliminarProducto(${p.id})" class="text-red-600 text-xs bg-red-50 px-2.5 py-1.5 rounded-lg font-bold">✕</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
 
         function eliminarProducto(id) {
             if (verificarBloqueoNegocioActivo()) return;
             const st = obtenerTiendaActiva();
+            const prod = st.inventario.find(p => p.id === id);
             st.inventario = st.inventario.filter(p => p.id !== id);
+            carritoVenta = carritoVenta.filter(item => item.prodId !== id);
+            if (prod) {
+                st.alertasConfirmadas = (st.alertasConfirmadas || []).filter(k => !k.startsWith(`stock15_${prod.id}_`) && !k.startsWith(`cad_${prod.id}_`));
+            }
             guardarTodo({ syncCloud: true, syncUser: false });
+        }
+
+        function renderInventario() {
+            const st = obtenerTiendaActiva();
+            const cont = document.getElementById('lista-inventario');
+            const countEl = document.getElementById('inv-count');
+            if (!st || !cont) return;
+            const tasa = obtenerTasaLocal(st);
+            const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
+            const items = (st.inventario || []).filter(p =>
+                p.nombre.toLowerCase().includes(q) ||
+                (p.barcode || '').toLowerCase().includes(q) ||
+                (p.proveedor || '').toLowerCase().includes(q)
+            );
+            if (countEl) countEl.innerText = items.length;
+
+            if (items.length === 0) {
+                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-2xl border">No hay productos en el inventario.</p>`;
+                return;
+            }
+
+            cont.innerHTML = items.map(p => {
+                const vUsd = obtenerPrecioVentaUsd(p, st);
+                const cUsd = obtenerCostoUnitarioUsd(p, st);
+                const vLoc = vUsd * tasa;
+                const cLoc = cUsd * tasa;
+                const mostrarFoto = p.imagen && window.esImagenDataUrlValida(p.imagen);
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex gap-3 items-start">
+                        ${mostrarFoto ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-14 h-14 rounded-xl object-cover border shrink-0">` : `<div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl shrink-0">📦</div>`}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start gap-2">
+                                <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}</p>
+                                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${p.stock <= 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">Stock: ${p.stock}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Venta: <b class="text-emerald-700">${formatLocal(vLoc)}</b> (${formatUsd(vUsd)}) • Costo: <b>${formatLocal(cLoc)}</b> (${formatUsd(cUsd)})</p>
+                            ${p.barcode ? `<p class="text-[10px] font-mono text-slate-400">Código: ${p.barcode}</p>` : ''}
+                            ${p.proveedor ? `<p class="text-[10px] text-slate-500">Proveedor: ${p.proveedor}${p.provTel ? ` (${p.provTel})` : ''}</p>` : ''}
+                            ${p.caducidad ? `<p class="text-[10px] text-amber-700 font-semibold">Caduca: ${p.caducidad}</p>` : ''}
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" onclick="abrirModalEditarProducto(${p.id})" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-lg">✏️ Editar</button>
+                                <button type="button" onclick="eliminarProducto(${p.id})" class="text-[10px] bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg">🗑️ Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function actualizarSelectVentas() {
@@ -3833,12 +3902,12 @@
             const sel = document.getElementById('venta-producto');
             if (!st || !sel) return;
             const tasa = obtenerTasaLocal(st);
-            sel.innerHTML = `<option value="">--</option>` +
-                st.inventario.map(p => {
-                    const vUsd = obtenerPrecioVentaUsd(p, st);
-                    const vLocal = vUsd * tasa;
-                    return `<option value="${p.id}">${p.nombre} (${p.stock}) - ${formatLocal(vLocal)} (${formatUsd(vUsd)})</option>`;
-                }).join('');
+            sel.innerHTML = (st.inventario || []).map(p => {
+                const vUsd = obtenerPrecioVentaUsd(p, st);
+                const vLoc = vUsd * tasa;
+                return `<option value="${p.id}">${p.nombre} (Stock: ${p.stock}) - ${formatLocal(vLoc)} [${formatUsd(vUsd)}]</option>`;
+            }).join('');
+            actualizarPrecioLocalVentaPreview();
         }
 
         function actualizarPrecioLocalVentaPreview() {
@@ -3847,165 +3916,153 @@
             if (!st || !prevEl) return;
             const tasa = obtenerTasaLocal(st);
             const prodId = parseInt(document.getElementById('venta-producto')?.value);
-            const cant = parseInt(document.getElementById('venta-cantidad')?.value) || 0;
-            const prod = st.inventario.find(p => p.id === prodId);
-            if (!prod || cant <= 0) {
-                prevEl.innerText = `Tasa activa: 1 USD = ${formatLocal(tasa)}`;
+            const cant = Math.max(1, parseInt(document.getElementById('venta-cantidad')?.value) || 1);
+            const p = (st.inventario || []).find(item => item.id === prodId);
+            if (!p) {
+                prevEl.innerText = 'Selecciona un producto para ver su precio en moneda local.';
                 return;
             }
-            const unitUsd = obtenerPrecioVentaUsd(prod, st);
-            const subtotalUsd = unitUsd * cant;
-            const subtotalLocal = subtotalUsd * tasa;
-            prevEl.innerText = `Precio en bolívares (${cant} und.): ${formatLocal(subtotalLocal)} (Fijo USD: ${formatUsd(subtotalUsd)})`;
+            const vUsd = obtenerPrecioVentaUsd(p, st);
+            const unitLoc = vUsd * tasa;
+            const subLoc = unitLoc * cant;
+            const subUsd = vUsd * cant;
+            prevEl.innerText = `Precio unitario: ${formatLocal(unitLoc)} (${formatUsd(vUsd)}) • Subtotal (${cant} ud): ${formatLocal(subLoc)} (${formatUsd(subUsd)})`;
         }
 
         function agregarProductoAlCarritoVenta() {
-            if (verificarBloqueoNegocioActivo()) return;
             const st = obtenerTiendaActiva();
             const tipo = document.getElementById('venta-tipo').value;
             const prodId = parseInt(document.getElementById('venta-producto').value);
-            const cantidad = parseInt(document.getElementById('venta-cantidad').value) || 0;
-            const prod = st.inventario.find(p => p.id === prodId);
+            const cant = parseInt(document.getElementById('venta-cantidad').value) || 0;
+            const prod = (st.inventario || []).find(p => p.id === prodId);
 
-            if (!prod || cantidad <= 0) {
-                return mostrarAviso('Selecciona un producto y una cantidad válida para agregar al carrito.', 'Carrito');
+            if (!prod) return mostrarAviso('Selecciona un producto válido.', 'Carrito');
+            if (cant <= 0) return mostrarAviso('Ingresa una cantidad mayor a 0.', 'Carrito');
+
+            const enCarrito = carritoVenta.find(i => i.prodId === prod.id);
+            const cantTotalSolicitada = (enCarrito ? enCarrito.cantidad : 0) + cant;
+
+            if (tipo !== 'devolucion' && cantTotalSolicitada > prod.stock) {
+                return mostrarAviso(`Solo hay ${prod.stock} unidades disponibles de "${prod.nombre}".`, 'Stock Insuficiente');
             }
-            if (tipo !== 'devolucion' && prod.stock < cantidad) {
-                return mostrarAviso('Stock insuficiente para la cantidad solicitada.', 'Stock');
-            }
 
-            const tasa = obtenerTasaLocal(st);
-            const precioUsdUnit = obtenerPrecioVentaUsd(prod, st);
-            const costoUsdUnit = obtenerCostoUnitarioUsd(prod, st);
-            const precioLocalUnit = precioUsdUnit * tasa;
-            const costoLocalUnit = costoUsdUnit * tasa;
-
-            const existing = carritoVenta.find(item => item.prodId === prod.id);
-            if (existing) {
-                const nuevaCant = existing.cantidad + cantidad;
-                if (tipo !== 'devolucion' && prod.stock < nuevaCant) {
-                    return mostrarAviso('No hay suficiente stock disponible para sumar esa cantidad.', 'Stock');
-                }
-                existing.cantidad = nuevaCant;
-                existing.precioUsdUnit = precioUsdUnit;
-                existing.costoUsdUnit = costoUsdUnit;
-                existing.precioUnit = precioLocalUnit;
-                existing.costoUnit = costoLocalUnit;
+            if (enCarrito) {
+                enCarrito.cantidad = cantTotalSolicitada;
             } else {
-                carritoVenta.push({
-                    prodId: prod.id,
-                    nombre: prod.nombre,
-                    precioUsdUnit,
-                    costoUsdUnit,
-                    precioUnit: precioLocalUnit,
-                    costoUnit: costoLocalUnit,
-                    cantidad
-                });
+                carritoVenta.push({ prodId: prod.id, nombre: prod.nombre, cantidad: cant });
             }
+
+            document.getElementById('venta-cantidad').value = 1;
             renderCarritoVenta();
             calcularTotalesVentaUI();
         }
 
-        function quitarItemCarritoVenta(index) {
-            carritoVenta.splice(index, 1);
+        function quitarDelCarritoVenta(idx) {
+            carritoVenta.splice(idx, 1);
             renderCarritoVenta();
             calcularTotalesVentaUI();
         }
 
         function renderCarritoVenta() {
+            const st = obtenerTiendaActiva();
             const cont = document.getElementById('carrito-venta-lista');
-            if (!cont) return;
+            if (!st || !cont) return;
+            const tasa = obtenerTasaLocal(st);
             if (carritoVenta.length === 0) {
-                cont.innerHTML = `<p class="text-[11px] text-amber-800 font-bold">⚠️ Agrega al menos un producto al carrito para continuar.</p>`;
+                cont.innerHTML = `<p class="text-[11px] text-slate-400 italic">El carrito está vacío. Agrega al menos un producto.</p>`;
                 return;
             }
-            const st = obtenerTiendaActiva() || { tasaUsdLocal: 1 };
-            const tasa = obtenerTasaLocal(st);
             cont.innerHTML = carritoVenta.map((item, idx) => {
-                const uUsd = item.precioUsdUnit !== undefined ? Number(item.precioUsdUnit) : (Number(item.precioUnit || 0) / tasa);
-                const subUsd = uUsd * Number(item.cantidad || 0);
-                const subLocal = subUsd * tasa;
+                const p = (st.inventario || []).find(x => x.id === item.prodId);
+                const precioUsd = p ? obtenerPrecioVentaUsd(p, st) : 0;
+                const precioLocal = precioUsd * tasa;
+                const subLocal = precioLocal * item.cantidad;
                 return `
-                <div class="flex justify-between items-center bg-white px-2.5 py-1.5 rounded-lg border">
-                    <span class="truncate"><b>${item.nombre}</b> x${item.cantidad} (${formatLocal(subLocal)} • ${formatUsd(subUsd)})</span>
-                    <button type="button" onclick="quitarItemCarritoVenta(${idx})" class="text-red-600 font-bold ml-2">✕</button>
-                </div>
-            `}).join('');
+                    <div class="flex justify-between items-center bg-white p-2 rounded-xl border border-slate-200">
+                        <div>
+                            <p class="font-bold text-slate-800">${item.nombre} <span class="text-blue-700">x${item.cantidad}</span></p>
+                            <p class="text-[10px] text-slate-500">${formatLocal(precioLocal)} c/u (${formatUsd(precioUsd)}) • Subtotal: <b>${formatLocal(subLocal)}</b></p>
+                        </div>
+                        <button type="button" onclick="quitarDelCarritoVenta(${idx})" class="text-red-600 font-bold text-xs px-2">✕</button>
+                    </div>
+                `;
+            }).join('');
         }
 
-        function calcularIvaOperacion(subtotal, metodoPago, st) {
-            if (!st || !st.ivaConfig || !st.ivaConfig.activo) return 0;
-            if (!st.ivaConfig.metodos || !st.ivaConfig.metodos[metodoPago]) return 0;
-            const pct = Number(st.ivaConfig.porcentaje || 0);
-            return subtotal * (pct / 100);
+        function toggleCamposVenta(tipo) {
+            const boxMetodo = document.getElementById('campos-metodo-pago');
+            const boxFiado = document.getElementById('campos-fiado');
+            const boxCobroVuelto = document.getElementById('box-cobro-vuelto');
+            if (tipo === 'fiado') {
+                boxFiado.classList.remove('hidden');
+                boxMetodo.classList.remove('hidden');
+                boxCobroVuelto.classList.add('hidden');
+            } else if (tipo === 'devolucion') {
+                boxFiado.classList.add('hidden');
+                boxMetodo.classList.remove('hidden');
+                boxCobroVuelto.classList.add('hidden');
+            } else {
+                boxFiado.classList.add('hidden');
+                boxMetodo.classList.remove('hidden');
+                boxCobroVuelto.classList.remove('hidden');
+            }
+            calcularTotalesVentaUI();
+        }
+
+        function toggleRefPago(metodo) {
+            const box = document.getElementById('box-ref-pago');
+            if (metodo === 'pago_movil' || metodo === 'transferencia') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
         }
 
         function calcularTotalesVentaUI() {
             const st = obtenerTiendaActiva();
+            if (!st) return { subtotalLocal: 0, ivaLocal: 0, totalLocal: 0, totalUsd: 0 };
             const tasa = obtenerTasaLocal(st);
-            const metodoPago = document.getElementById('venta-metodo-pago')?.value || 'efectivo_local';
-            const subtotalUsd = carritoVenta.reduce((acc, i) => {
-                const uUsd = i.precioUsdUnit !== undefined ? Number(i.precioUsdUnit) : (Number(i.precioUnit || 0) / tasa);
-                return acc + (uUsd * Number(i.cantidad || 0));
-            }, 0);
+            const metodo = document.getElementById('venta-metodo-pago').value;
+
+            let subtotalUsd = 0;
+            carritoVenta.forEach(item => {
+                const p = (st.inventario || []).find(x => x.id === item.prodId);
+                if (p) subtotalUsd += obtenerPrecioVentaUsd(p, st) * item.cantidad;
+            });
+
             const subtotalLocal = subtotalUsd * tasa;
-            const ivaLocal = calcularIvaOperacion(subtotalLocal, metodoPago, st);
+            const ivaCfg = st.ivaConfig || { activo: false, porcentaje: 16, metodos: {} };
+            const aplicaIva = Boolean(ivaCfg.activo && ivaCfg.metodos && ivaCfg.metodos[metodo]);
+            const pctIva = aplicaIva ? (Number(ivaCfg.porcentaje) || 0) : 0;
+            const ivaLocal = subtotalLocal * (pctIva / 100);
             const totalLocal = subtotalLocal + ivaLocal;
+            const totalUsd = totalLocal / tasa;
 
             document.getElementById('venta-subtotal-txt').innerText = formatLocal(subtotalLocal);
-            document.getElementById('venta-iva-txt').innerText = formatLocal(ivaLocal);
+            document.getElementById('venta-iva-txt').innerText = `${formatLocal(ivaLocal)} (${pctIva}%)`;
             document.getElementById('venta-total-txt').innerText = formatLocal(totalLocal);
-            document.getElementById('venta-equiv-usd').innerText = formatUsd(totalLocal / tasa);
+            document.getElementById('venta-equiv-usd').innerText = formatUsd(totalUsd);
 
-            const pagadoInput = document.getElementById('venta-monto-pagado')?.value;
+            const pagadoRaw = parseFloat(document.getElementById('venta-monto-pagado').value) || 0;
+            const pagadoEnLocal = metodo === 'efectivo_usd' ? (pagadoRaw * tasa) : pagadoRaw;
             const resBox = document.getElementById('venta-resultado-pago');
-            if (!resBox) return;
 
-            if (pagadoInput === '' || pagadoInput === undefined) {
-                resBox.innerText = totalLocal > 0 ? `Total a cobrar: ${formatLocal(totalLocal)}` : '0.00';
-                resBox.className = 'p-2.5 rounded-xl bg-white border text-xs font-semibold text-slate-500';
-                return;
-            }
-
-            const pagadoIngresado = parseFloat(pagadoInput) || 0;
-            const pagadoEnLocal = metodoPago === 'efectivo_usd' ? (pagadoIngresado * tasa) : pagadoIngresado;
-            const diff = pagadoEnLocal - totalLocal;
-
-            if (diff > 0.009) {
-                const vueltoUsd = diff / tasa;
-                resBox.innerText = `💵 Vuelto a entregar: ${formatLocal(diff)} (aprox. ${formatUsd(vueltoUsd)})`;
-                resBox.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-extrabold text-emerald-800';
-            } else if (diff < -0.009) {
-                const falta = Math.abs(diff);
-                const faltaUsd = falta / tasa;
-                resBox.innerText = `⚠️ Falta por pagar: ${formatLocal(falta)} (aprox. ${formatUsd(faltaUsd)})`;
-                resBox.className = 'p-2.5 rounded-xl bg-red-50 border border-red-300 text-xs font-extrabold text-red-700';
+            if (!pagadoRaw || totalLocal <= 0) {
+                resBox.className = 'p-2.5 rounded-xl bg-white border text-xs font-bold text-slate-500';
+                resBox.innerText = 'Ingresa el monto recibido para calcular vuelto o saldo pendiente.';
+            } else if (pagadoEnLocal >= totalLocal) {
+                const vueltoLocal = pagadoEnLocal - totalLocal;
+                const vueltoUsd = vueltoLocal / tasa;
+                resBox.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-extrabold text-emerald-900';
+                resBox.innerText = `✅ Pago completo • Vuelto: ${formatLocal(vueltoLocal)} (${formatUsd(vueltoUsd)})`;
             } else {
-                resBox.innerText = `✅ Pago exacto completo`;
-                resBox.className = 'p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-800';
+                const faltaLocal = totalLocal - pagadoEnLocal;
+                const faltaUsd = faltaLocal / tasa;
+                resBox.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-950';
+                resBox.innerText = `⚠️ Pago parcial • Falta por cobrar: ${formatLocal(faltaLocal)} (${formatUsd(faltaUsd)})`;
             }
-        }
 
-        function toggleCamposVenta(tipo) {
-            document.getElementById('campos-fiado').classList.toggle('hidden', tipo !== 'fiado');
-            document.getElementById('campos-metodo-pago').classList.toggle('hidden', tipo === 'fiado');
-            document.getElementById('box-cobro-vuelto').classList.toggle('hidden', tipo !== 'contado');
-        }
-
-        function toggleRefPago(metodo) {
-            const requiereRef = metodo === 'pago_movil' || metodo === 'transferencia';
-            document.getElementById('box-ref-pago').classList.toggle('hidden', !requiereRef);
-        }
-
-        function acreditacionSaldoCaja(st, metodoPago, montoLocal) {
-            const tasa = obtenerTasaLocal(st);
-            if (metodoPago === 'efectivo_usd') {
-                st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + (montoLocal / tasa);
-            } else if (metodoPago === 'pago_movil' || metodoPago === 'transferencia' || metodoPago === 'banco') {
-                st.saldos.banco = Number(st.saldos.banco || 0) + montoLocal;
-            } else {
-                st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + montoLocal;
-            }
+            return { subtotalLocal, ivaLocal, totalLocal, totalUsd };
         }
 
         document.getElementById('form-venta').addEventListener('submit', (e) => {
@@ -4014,214 +4071,228 @@
             const st = obtenerTiendaActiva();
             const tasa = obtenerTasaLocal(st);
             const tipo = document.getElementById('venta-tipo').value;
+            const metodo = document.getElementById('venta-metodo-pago').value;
+            const comprobante = document.getElementById('venta-comprobante').value.trim();
 
             if (carritoVenta.length === 0) {
                 return mostrarAviso('Debes agregar al menos un producto al carrito antes de procesar la operación.', 'Carrito Vacío');
             }
 
-            const metodoPago = document.getElementById('venta-metodo-pago').value;
-            const comprobante = document.getElementById('venta-comprobante').value.trim();
-
-            if (tipo === 'contado' && (metodoPago === 'pago_movil' || metodoPago === 'transferencia') && !comprobante) {
-                return mostrarAviso('Ingresa el número de comprobante o referencia para Pago Móvil o Transferencia.', 'Referencia Requerida');
+            if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                return mostrarAviso('Ingresa el código de comprobante o referencia para Pago Móvil o Transferencia.', 'Comprobante Requerido');
             }
 
-            let subtotalUsd = 0;
+            const { subtotalLocal, ivaLocal, totalLocal, totalUsd } = calcularTotalesVentaUI();
             let costoTotalUsd = 0;
-            const resumenItems = [];
 
             for (const item of carritoVenta) {
-                const prod = st.inventario.find(p => p.id === item.prodId);
-                if (!prod) continue;
-                const uUsd = item.precioUsdUnit !== undefined ? Number(item.precioUsdUnit) : (Number(item.precioUnit || 0) / tasa);
-                const cUsd = item.costoUsdUnit !== undefined ? Number(item.costoUsdUnit) : (Number(item.costoUnit || 0) / tasa);
-                const subItemUsd = uUsd * Number(item.cantidad || 0);
-                const costItemUsd = cUsd * Number(item.cantidad || 0);
-                subtotalUsd += subItemUsd;
-                costoTotalUsd += costItemUsd;
-                resumenItems.push({
-                    prodId: prod.id,
-                    nombre: prod.nombre,
-                    cantidad: item.cantidad,
-                    precioUsdUnit: uUsd,
-                    costoUsdUnit: cUsd,
-                    precioUnit: uUsd * tasa,
-                    costoUnit: cUsd * tasa,
-                    subtotalUsd: subItemUsd,
-                    subtotal: subItemUsd * tasa
-                });
-
-                if (tipo !== 'devolucion') {
-                    prod.stock = Math.max(0, Number(prod.stock || 0) - item.cantidad);
-                    if (!prod.stockInicial) prod.stockInicial = prod.stock + item.cantidad;
-                    const pctRestante = prod.stockInicial > 0 ? (prod.stock / prod.stockInicial) * 100 : 100;
-                    if (pctRestante <= 15 && prod.stock > 0) {
-                        st.alertasConfirmadas = (st.alertasConfirmadas || []).filter(k => k !== `stock15_${prod.id}`);
-                    }
+                const p = (st.inventario || []).find(x => x.id === item.prodId);
+                if (!p) return mostrarAviso('Uno de los productos del carrito ya no existe.', 'Error');
+                const unitCostUsd = obtenerCostoUnitarioUsd(p, st);
+                if (tipo === 'devolucion') {
+                    p.stock = Number(p.stock || 0) + item.cantidad;
+                    if (p.stock > (p.stockInicial || 0)) p.stockInicial = p.stock;
+                    st.alertasConfirmadas = (st.alertasConfirmadas || []).filter(k => !k.startsWith(`stock15_${p.id}_`));
                 } else {
-                    prod.stock = Number(prod.stock || 0) + item.cantidad;
+                    if (p.stock < item.cantidad) {
+                        return mostrarAviso(`Stock insuficiente de "${p.nombre}".`, 'Stock Insuficiente');
+                    }
+                    p.stock = Number(p.stock || 0) - item.cantidad;
+                    const stockBase = Math.max(Number(p.stockInicial || p.stock), 1);
+                    if ((p.stock / stockBase) <= 0.15) {
+                        const key = `stock15_${p.id}_${p.stock}`;
+                        if (!(st.alertasConfirmadas || []).includes(key)) {
+                            mostrarAviso(`¡Alerta de stock bajo! "${p.nombre}" quedó en ${p.stock} unidades (15% o menos del stock inicial).`, 'Alerta de Inventario');
+                        }
+                    }
                 }
+                costoTotalUsd += unitCostUsd * item.cantidad;
             }
 
-            const subtotal = subtotalUsd * tasa;
-            const ivaMonto = tipo === 'contado' ? calcularIvaOperacion(subtotal, metodoPago, st) : 0;
-            const totalOperacion = subtotal + ivaMonto;
-            const gananciaBrutaUsd = tipo === 'contado' ? (subtotalUsd - costoTotalUsd) : 0;
-            const gananciaBruta = gananciaBrutaUsd * tasa;
-            const detalleStr = resumenItems.map(i => `${i.nombre} x${i.cantidad}`).join(', ');
-            const ahora = Date.now();
+            const costoTotalLocal = costoTotalUsd * tasa;
+            const detalleItems = carritoVenta.map(i => `${i.nombre} (x${i.cantidad})`).join(', ');
+            const fechaStr = new Date().toLocaleString();
+            const opId = Date.now();
 
-            if (tipo === 'contado') {
-                const montoPagadoRaw = document.getElementById('venta-monto-pagado').value;
-                const montoPagadoIngresado = montoPagadoRaw === '' ? totalOperacion : (parseFloat(montoPagadoRaw) || 0);
-                const montoPagadoLocal = metodoPago === 'efectivo_usd' ? (montoPagadoIngresado * tasa) : montoPagadoIngresado;
-
-                if (montoPagadoLocal + 0.009 < totalOperacion) {
-                    const faltante = totalOperacion - montoPagadoLocal;
-                    return mostrarAviso(`El pago ingresado es insuficiente. Falta ${formatLocal(faltante)} para completar la venta.`, 'Pago Incompleto');
-                }
-
-                const vueltoLocal = Math.max(0, montoPagadoLocal - totalOperacion);
-                acreditacionSaldoCaja(st, metodoPago, totalOperacion);
+            if (tipo === 'devolucion') {
+                if (metodo === 'efectivo_usd') st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) - totalUsd;
+                else if (metodo === 'efectivo_local') st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) - totalLocal;
+                else st.saldos.banco = Number(st.saldos.banco || 0) - totalLocal;
 
                 st.ventas.unshift({
-                    id: Date.now(),
-                    fechaMs: ahora,
-                    tipo: 'contado',
-                    items: resumenItems,
-                    detalle: detalleStr,
-                    subtotal,
-                    subtotalUsd,
-                    ivaMonto,
-                    ivaMontoUsd: ivaMonto / tasa,
-                    total: totalOperacion,
-                    totalUsd: totalOperacion / tasa,
-                    montoPagado: montoPagadoLocal,
-                    vuelto: vueltoLocal,
-                    ganancia: gananciaBruta,
-                    gananciaUsd: gananciaBrutaUsd,
-                    metodoPago,
+                    id: opId,
+                    fechaMs: Date.now(),
+                    tipo: 'devolucion',
+                    items: [...carritoVenta],
+                    detalle: detalleItems,
+                    subtotal: subtotalLocal,
+                    iva: ivaLocal,
+                    total: totalLocal,
+                    totalUsd: totalUsd,
+                    costoTotalUsd: costoTotalUsd,
+                    gananciaNeta: 0,
+                    gananciaNetaUsd: 0,
+                    metodo,
                     comprobante,
-                    fecha: new Date().toLocaleString()
+                    fecha: fechaStr
                 });
                 st.finanzas.unshift({
-                    id: Date.now() + 1,
-                    fechaMs: ahora,
-                    tipo: 'venta',
-                    cuenta: metodoPago,
-                    monto: totalOperacion,
-                    montoUsd: totalOperacion / tasa,
-                    desc: `Venta: ${detalleStr}${comprobante ? ' [Ref: ' + comprobante + ']' : ''}`,
-                    fecha: new Date().toLocaleString()
+                    id: opId + 1,
+                    fechaMs: Date.now(),
+                    tipo: 'gasto',
+                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'efectivo_local' ? 'efectivo_local' : 'banco'),
+                    monto: metodo === 'efectivo_usd' ? totalUsd : totalLocal,
+                    montoUsd: totalUsd,
+                    desc: `Devolución: ${detalleItems}${comprobante ? ` [Ref: ${comprobante}]` : ''}`,
+                    fecha: fechaStr
                 });
             } else if (tipo === 'fiado') {
                 const cliente = document.getElementById('fiado-cliente').value.trim();
                 const telefono = document.getElementById('fiado-telefono').value.trim();
-                const abonoInicial = parseFloat(document.getElementById('fiado-abono').value) || 0;
-                if (!cliente) return mostrarAviso('Ingresa el nombre del cliente deudor para el fiado.', 'Cliente Requerido');
-                if (abonoInicial > subtotal) return mostrarAviso('El abono inicial no puede superar el total del fiado.', 'Abono Inválido');
+                const abonoRaw = parseFloat(document.getElementById('fiado-abono').value) || 0;
+                const abonoLocal = metodo === 'efectivo_usd' ? (abonoRaw * tasa) : abonoRaw;
+                const abonoUsd = metodo === 'efectivo_usd' ? abonoRaw : (abonoRaw / tasa);
 
-                const pendiente = subtotal - abonoInicial;
-                if (abonoInicial > 0) {
-                    acreditacionSaldoCaja(st, 'efectivo_local', abonoInicial);
+                if (!cliente) return mostrarAviso('Ingresa el nombre del cliente deudor para registrar el fiado.', 'Cliente Requerido');
+
+                const pendienteLocal = Math.max(0, totalLocal - abonoLocal);
+                const pendienteUsd = pendienteLocal / tasa;
+                const gananciaTotalUsd = totalUsd - costoTotalUsd;
+
+                if (abonoLocal > 0) {
+                    if (metodo === 'efectivo_usd') st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + abonoUsd;
+                    else if (metodo === 'efectivo_local') st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + abonoLocal;
+                    else st.saldos.banco = Number(st.saldos.banco || 0) + abonoLocal;
+
                     st.finanzas.unshift({
-                        id: Date.now() + 2,
-                        fechaMs: ahora,
-                        tipo: 'abono_fiado',
-                        cuenta: 'efectivo_local',
-                        monto: abonoInicial,
-                        montoUsd: abonoInicial / tasa,
-                        desc: `Abono inicial fiado (${cliente}): ${detalleStr}`,
-                        fecha: new Date().toLocaleString()
+                        id: opId + 2,
+                        fechaMs: Date.now(),
+                        tipo: 'ingreso',
+                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'efectivo_local' ? 'efectivo_local' : 'banco'),
+                        monto: metodo === 'efectivo_usd' ? abonoUsd : abonoLocal,
+                        montoUsd: abonoUsd,
+                        desc: `Abono inicial fiado (${cliente}): ${detalleItems}${comprobante ? ` [Ref: ${comprobante}]` : ''}`,
+                        fecha: fechaStr
                     });
                 }
 
                 st.deudas.unshift({
-                    id: Date.now(),
-                    fechaMs: ahora,
+                    id: opId,
                     cliente,
                     telefono,
-                    items: resumenItems,
-                    detalle: detalleStr,
-                    total: subtotal,
-                    totalUsd: subtotalUsd,
-                    pendiente,
-                    pendienteUsd: pendiente / tasa,
-                    fecha: new Date().toLocaleString()
+                    detalle: detalleItems,
+                    items: [...carritoVenta],
+                    total: totalLocal,
+                    totalUsd: totalUsd,
+                    pendiente: pendienteLocal,
+                    pendienteUsd: pendienteUsd,
+                    costoTotalUsd: costoTotalUsd,
+                    gananciaTotalUsd: gananciaTotalUsd,
+                    fecha: fechaStr
                 });
+
                 st.ventas.unshift({
-                    id: Date.now() + 3,
-                    fechaMs: ahora,
+                    id: opId,
+                    fechaMs: Date.now(),
                     tipo: 'fiado',
                     cliente,
-                    items: resumenItems,
-                    detalle: detalleStr,
-                    total: subtotal,
-                    totalUsd: subtotalUsd,
-                    abonoInicial,
-                    pendiente,
-                    ganancia: 0,
-                    gananciaUsd: 0,
-                    fecha: new Date().toLocaleString()
-                });
-            } else if (tipo === 'devolucion') {
-                acreditacionSaldoCaja(st, metodoPago, -subtotal);
-                st.ventas.unshift({
-                    id: Date.now(),
-                    fechaMs: ahora,
-                    tipo: 'devolucion',
-                    items: resumenItems,
-                    detalle: detalleStr,
-                    total: subtotal,
-                    totalUsd: subtotalUsd,
-                    ganancia: -gananciaBruta,
-                    gananciaUsd: -gananciaBrutaUsd,
-                    metodoPago,
+                    items: [...carritoVenta],
+                    detalle: detalleItems,
+                    subtotal: subtotalLocal,
+                    iva: ivaLocal,
+                    total: totalLocal,
+                    totalUsd: totalUsd,
+                    cobradoHoy: abonoLocal,
+                    cobradoHoyUsd: abonoUsd,
+                    costoTotalUsd: costoTotalUsd,
+                    gananciaNeta: (abonoLocal - (costoTotalLocal * (totalLocal > 0 ? abonoLocal / totalLocal : 0))),
+                    gananciaNetaUsd: (abonoUsd - (costoTotalUsd * (totalUsd > 0 ? abonoUsd / totalUsd : 0))),
+                    metodo,
                     comprobante,
-                    fecha: new Date().toLocaleString()
+                    fecha: fechaStr
                 });
+            } else {
+                const pagadoRaw = parseFloat(document.getElementById('venta-monto-pagado').value);
+                const pagadoEfectivoRaw = isNaN(pagadoRaw) ? (metodo === 'efectivo_usd' ? totalUsd : totalLocal) : pagadoRaw;
+                const pagadoEnLocal = metodo === 'efectivo_usd' ? (pagadoEfectivoRaw * tasa) : pagadoEfectivoRaw;
+                const ingresoNetoLocal = Math.min(totalLocal, pagadoEnLocal);
+                const ingresoNetoUsd = ingresoNetoLocal / tasa;
+                const gananciaNetaUsd = totalUsd - costoTotalUsd;
+                const gananciaNetaLocal = gananciaNetaUsd * tasa;
+
+                if (metodo === 'efectivo_usd') {
+                    st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + ingresoNetoUsd;
+                } else if (metodo === 'efectivo_local') {
+                    st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + ingresoNetoLocal;
+                } else {
+                    st.saldos.banco = Number(st.saldos.banco || 0) + ingresoNetoLocal;
+                }
+
+                st.ventas.unshift({
+                    id: opId,
+                    fechaMs: Date.now(),
+                    tipo: 'contado',
+                    items: [...carritoVenta],
+                    detalle: detalleItems,
+                    subtotal: subtotalLocal,
+                    iva: ivaLocal,
+                    total: totalLocal,
+                    totalUsd: totalUsd,
+                    cobrado: ingresoNetoLocal,
+                    cobradoUsd: ingresoNetoUsd,
+                    costoTotalUsd: costoTotalUsd,
+                    gananciaNeta: gananciaNetaLocal,
+                    gananciaNetaUsd: gananciaNetaUsd,
+                    metodo,
+                    comprobante,
+                    fecha: fechaStr
+                });
+
                 st.finanzas.unshift({
-                    id: Date.now() + 4,
-                    fechaMs: ahora,
-                    tipo: 'devolucion',
-                    cuenta: metodoPago,
-                    monto: subtotal,
-                    montoUsd: subtotalUsd,
-                    desc: `Devolución: ${detalleStr}`,
-                    fecha: new Date().toLocaleString()
+                    id: opId + 1,
+                    fechaMs: Date.now(),
+                    tipo: 'ingreso',
+                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'efectivo_local' ? 'efectivo_local' : 'banco'),
+                    monto: metodo === 'efectivo_usd' ? ingresoNetoUsd : ingresoNetoLocal,
+                    montoUsd: ingresoNetoUsd,
+                    desc: `Venta: ${detalleItems}${comprobante ? ` [Ref: ${comprobante}]` : ''}`,
+                    fecha: fechaStr
                 });
             }
 
             carritoVenta = [];
-            document.getElementById('venta-comprobante').value = '';
             document.getElementById('venta-monto-pagado').value = '';
+            document.getElementById('venta-comprobante').value = '';
             document.getElementById('fiado-cliente').value = '';
             document.getElementById('fiado-telefono').value = '';
             document.getElementById('fiado-abono').value = '0';
-
-            guardarTodo({ syncCloud: true, syncUser: false });
-            actualizarSelectVentas();
-            actualizarPrecioLocalVentaPreview();
             renderCarritoVenta();
             calcularTotalesVentaUI();
-            mostrarAviso('Operación registrada correctamente.', 'Éxito');
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso('Operación procesada y guardada correctamente.', 'Venta Registrada');
         });
 
         function toggleRefAbono(metodo) {
             const box = document.getElementById('abono-ref-box');
-            if (!box) return;
-            box.classList.toggle('hidden', !(metodo === 'pago_movil' || metodo === 'transferencia'));
+            if (metodo === 'pago_movil' || metodo === 'transferencia') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
         }
 
         function abrirModalAbono(deudaId) {
             const st = obtenerTiendaActiva();
-            const d = st.deudas.find(item => item.id === deudaId);
+            const d = (st.deudas || []).find(x => x.id === deudaId);
             if (!d) return;
+            const tasa = obtenerTasaLocal(st);
+            const pendUsd = d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa);
+            const pendLoc = pendUsd * tasa;
             document.getElementById('abono-deuda-id').value = d.id;
-            document.getElementById('abono-deuda-info').innerText = `Cliente: ${d.cliente} • Pendiente: ${formatLocal(d.pendiente)}`;
-            document.getElementById('abono-metodo-pago').value = 'efectivo_local';
-            document.getElementById('abono-ref-input').value = '';
+            document.getElementById('abono-deuda-info').innerText = `Cliente: ${d.cliente} • Saldo pendiente: ${formatLocal(pendLoc)} (${formatUsd(pendUsd)})`;
             document.getElementById('abono-monto-input').value = '';
+            document.getElementById('abono-ref-input').value = '';
+            document.getElementById('abono-metodo-pago').value = 'efectivo_local';
             toggleRefAbono('efectivo_local');
             document.getElementById('modal-abono-fiado').classList.remove('hidden');
         }
@@ -4234,102 +4305,170 @@
             if (verificarBloqueoNegocioActivo()) return;
             const st = obtenerTiendaActiva();
             const tasa = obtenerTasaLocal(st);
-            const deudaId = parseInt(document.getElementById('abono-deuda-id').value);
-            const d = st.deudas.find(item => item.id === deudaId);
-            if (!d) return;
-
+            const id = parseInt(document.getElementById('abono-deuda-id').value);
+            const d = (st.deudas || []).find(x => x.id === id);
             const metodo = document.getElementById('abono-metodo-pago').value;
             const ref = document.getElementById('abono-ref-input').value.trim();
-            const monto = parseFloat(document.getElementById('abono-monto-input').value) || 0;
+            const montoRaw = parseFloat(document.getElementById('abono-monto-input').value) || 0;
 
-            if (monto <= 0 || monto > d.pendiente + 0.009) {
-                return mostrarAviso('Ingresa un monto de abono válido que no supere el saldo pendiente.', 'Monto Inválido');
-            }
+            if (!d) return;
+            if (montoRaw <= 0) return mostrarAviso('Ingresa un monto de abono mayor a 0.', 'Abono');
             if ((metodo === 'pago_movil' || metodo === 'transferencia') && !ref) {
                 return mostrarAviso('Ingresa el número de referencia para Pago Móvil o Transferencia.', 'Referencia Requerida');
             }
 
-            const montoAplicado = Math.min(monto, d.pendiente);
-            d.pendiente = Math.max(0, Number((d.pendiente - montoAplicado).toFixed(2)));
-            d.pendienteUsd = d.pendiente / tasa;
-            acreditacionSaldoCaja(st, metodo, montoAplicado);
+            const abonoUsd = metodo === 'efectivo_usd' ? montoRaw : (montoRaw / tasa);
+            const abonoLocal = abonoUsd * tasa;
+            const pendActualUsd = d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa);
+            const aplicadoUsd = Math.min(pendActualUsd, abonoUsd);
+            const aplicadoLocal = aplicadoUsd * tasa;
+            const nuevoPendUsd = Math.max(0, pendActualUsd - aplicadoUsd);
+
+            d.pendienteUsd = nuevoPendUsd;
+            d.pendiente = nuevoPendUsd * tasa;
+
+            if (metodo === 'efectivo_usd') st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + aplicadoUsd;
+            else if (metodo === 'efectivo_local') st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + aplicadoLocal;
+            else st.saldos.banco = Number(st.saldos.banco || 0) + aplicadoLocal;
 
             st.finanzas.unshift({
                 id: Date.now(),
                 fechaMs: Date.now(),
-                tipo: 'abono_fiado',
-                cuenta: metodo,
-                monto: montoAplicado,
-                montoUsd: montoAplicado / tasa,
-                desc: `Abono fiado ${d.cliente}${ref ? ' [Ref: ' + ref + ']' : ''}`,
+                tipo: 'ingreso',
+                cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'efectivo_local' ? 'efectivo_local' : 'banco'),
+                monto: metodo === 'efectivo_usd' ? aplicadoUsd : aplicadoLocal,
+                montoUsd: aplicadoUsd,
+                desc: `Abono fiado de ${d.cliente}${ref ? ` [Ref: ${ref}]` : ''}`,
                 fecha: new Date().toLocaleString()
             });
 
-            st.deudas = st.deudas.filter(item => Number(item.pendiente || 0) > 0.009);
+            if (d.pendienteUsd <= 0.005) {
+                st.deudas = st.deudas.filter(x => x.id !== id);
+            }
+
             cerrarModalAbono();
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Abono aplicado correctamente.', 'Abono Registrado');
+            mostrarAviso('Abono registrado y sumado a la caja.', 'Abono Aplicado');
+        }
+
+        function enviarCobroWhatsApp(deudaId) {
+            const st = obtenerTiendaActiva();
+            const d = (st.deudas || []).find(x => x.id === deudaId);
+            if (!d) return;
+            const tasa = obtenerTasaLocal(st);
+            const pendUsd = d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa);
+            const pendLoc = pendUsd * tasa;
+            const tel = (d.telefono || '').replace(/\D/g, '');
+            const msg = encodeURIComponent(`Hola ${d.cliente}, le saludamos de *${st.nombre}*. Le recordamos su saldo pendiente por *${formatLocal(pendLoc)} (${formatUsd(pendUsd)})* correspondiente a: ${d.detalle}. ¡Gracias!`);
+            const url = tel ? `https://wa.me/${tel}?text=${msg}` : `https://wa.me/?text=${msg}`;
+            window.open(url, '_blank');
         }
 
         function renderDeudas() {
             const st = obtenerTiendaActiva();
             const cont = document.getElementById('lista-deudas');
             if (!st || !cont) return;
-            const activas = (st.deudas || []).filter(d => Number(d.pendiente || 0) > 0.009);
-            if (activas.length === 0) {
-                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">---</p>`;
+            const tasa = obtenerTasaLocal(st);
+            const deudas = (st.deudas || []).filter(d => {
+                const pUsd = d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa);
+                return pUsd > 0.0001;
+            });
+            if (deudas.length === 0) {
+                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-white rounded-2xl border">No hay fiados pendientes.</p>`;
                 return;
             }
-            cont.innerHTML = activas.map(d => `
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-200 space-y-2">
-                    <div class="flex justify-between items-start gap-2">
-                        <div>
-                            <p class="text-xs font-extrabold text-slate-800">${d.cliente}</p>
-                            <p class="text-[11px] text-slate-600">${d.detalle}</p>
-                            <p class="text-[10px] text-slate-400">${d.fecha}</p>
+            cont.innerHTML = deudas.map(d => {
+                const pendUsd = d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa);
+                const pendLoc = pendUsd * tasa;
+                const totUsd = d.totalUsd !== undefined ? Number(d.totalUsd) : (Number(d.total || 0) / tasa);
+                const totLoc = totUsd * tasa;
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-amber-200 shadow-sm space-y-2">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">${d.cliente}</p>
+                                <p class="text-[11px] text-slate-500">${d.detalle}</p>
+                                <p class="text-[10px] text-slate-400">${d.fecha}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-black text-red-600">${formatLocal(pendLoc)}</p>
+                                <p class="text-[10px] font-bold text-slate-600">${formatUsd(pendUsd)}</p>
+                                <p class="text-[10px] text-slate-400">Total: ${formatLocal(totLoc)}</p>
+                            </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-xs font-black text-red-600">${formatLocal(d.pendiente)}</p>
-                            <p class="text-[10px] text-slate-400">Total: ${formatLocal(d.total)}</p>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="abrirModalAbono(${d.id})" class="flex-1 bg-emerald-600 text-white font-bold py-1.5 rounded-xl text-[11px]">💵 Abonar</button>
+                            <button type="button" onclick="enviarCobroWhatsApp(${d.id})" class="flex-1 bg-green-50 text-green-800 border border-green-300 font-bold py-1.5 rounded-xl text-[11px]">📲 Cobrar WA</button>
                         </div>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="abrirModalAbono(${d.id})" class="flex-1 bg-emerald-600 text-white py-1.5 rounded-lg text-[11px] font-bold">💵 Abonar</button>
-                        ${d.telefono ? `<a href="https://wa.me/${d.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${d.cliente}, te recordamos tu saldo pendiente en ${st.nombre}: ${formatLocal(d.pendiente)} (${d.detalle}).`)}" target="_blank" class="bg-green-500 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold">WhatsApp</a>` : ''}
-                    </div>
+                `;
+            }).join('');
+        }
+
+        function imprimirFacturaVenta(ventaId) {
+            const st = obtenerTiendaActiva();
+            const v = (st.ventas || []).find(x => x.id === ventaId);
+            if (!v) return;
+            const tasa = obtenerTasaLocal(st);
+            const totUsd = v.totalUsd !== undefined ? Number(v.totalUsd) : (Number(v.total || 0) / tasa);
+            const totLoc = totUsd * tasa;
+            const subLoc = Number(v.subtotal || 0);
+            const ivaLoc = Number(v.iva || 0);
+            const area = document.getElementById('print-area');
+            area.innerHTML = `
+                <div style="max-width:320px;margin:0 auto;">
+                    <h2 style="text-align:center;font-weight:bold;font-size:16px;">${st.nombre}</h2>
+                    <p style="text-align:center;font-size:11px;">ID: ${st.storeId}${st.docIdentidad ? ` | RIF/CI: ${st.docIdentidad}` : ''}</p>
+                    <p style="text-align:center;font-size:10px;">${v.fecha}</p>
+                    <hr style="margin:8px 0;">
+                    <p><b>Tipo:</b> ${v.tipo.toUpperCase()}</p>
+                    ${v.cliente ? `<p><b>Cliente:</b> ${v.cliente}</p>` : ''}
+                    <p><b>Detalle:</b> ${v.detalle}</p>
+                    <hr style="margin:8px 0;">
+                    <p>Subtotal: ${formatLocal(subLoc)}</p>
+                    <p>IVA: ${formatLocal(ivaLoc)}</p>
+                    <p style="font-size:14px;font-weight:bold;">TOTAL: ${formatLocal(totLoc)} (${formatUsd(totUsd)})</p>
+                    <p>Método: ${v.metodo}${v.comprobante ? ` (Ref: ${v.comprobante})` : ''}</p>
+                    <hr style="margin:8px 0;">
+                    <p style="text-align:center;font-size:10px;">GestorPro • Joelbi José Salazar Vargas</p>
                 </div>
-            `).join('');
+            `;
+            area.classList.remove('hidden');
+            window.print();
+            setTimeout(() => area.classList.add('hidden'), 500);
         }
 
         function renderVentas() {
             const st = obtenerTiendaActiva();
             const cont = document.getElementById('lista-ventas');
             if (!st || !cont) return;
-            const recientes = (st.ventas || []).slice(0, 25);
-            if (recientes.length === 0) {
-                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">---</p>`;
+            const tasa = obtenerTasaLocal(st);
+            const ventas = st.ventas || [];
+            if (ventas.length === 0) {
+                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-white rounded-2xl border">Aún no hay operaciones registradas.</p>`;
                 return;
             }
-            cont.innerHTML = recientes.map(v => `
-                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex justify-between items-center gap-2 text-xs">
-                    <div class="min-w-0">
-                        <p class="font-extrabold text-slate-800 truncate">${v.tipo.toUpperCase()} • ${v.detalle}</p>
-                        <p class="text-[10px] text-slate-400">${v.fecha}${v.comprobante ? ' • Ref: ' + v.comprobante : ''}</p>
+            cont.innerHTML = ventas.slice(0, 20).map(v => {
+                const totUsd = v.totalUsd !== undefined ? Number(v.totalUsd) : (Number(v.total || 0) / tasa);
+                const totLoc = totUsd * tasa;
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-800">${v.tipo.toUpperCase()} • ${formatLocal(totLoc)} <span class="text-emerald-700">(${formatUsd(totUsd)})</span></p>
+                            <p class="text-[11px] text-slate-500 truncate">${v.detalle}</p>
+                            <p class="text-[10px] text-slate-400">${v.fecha}${v.comprobante ? ` • Ref: ${v.comprobante}` : ''}</p>
+                        </div>
+                        <button type="button" onclick="imprimirFacturaVenta(${v.id})" class="bg-slate-100 text-slate-800 font-bold px-2.5 py-1.5 rounded-xl text-[11px] shrink-0">🖨️ Factura</button>
                     </div>
-                    <div class="text-right shrink-0">
-                        <p class="font-black ${v.tipo === 'devolucion' ? 'text-red-600' : 'text-emerald-700'}">${v.tipo === 'devolucion' ? '-' : ''}${formatLocal(v.total)}</p>
-                        ${v.vuelto > 0 ? `<p class="text-[10px] text-blue-700 font-bold">Vuelto: ${formatLocal(v.vuelto)}</p>` : ''}
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function actualizarSelectDanados() {
             const st = obtenerTiendaActiva();
             const sel = document.getElementById('danado-producto');
             if (!st || !sel) return;
-            sel.innerHTML = `<option value="">--</option>` +
-                st.inventario.map(p => `<option value="${p.id}">${p.nombre} (Stock: ${p.stock})</option>`).join('');
+            sel.innerHTML = (st.inventario || []).map(p => `<option value="${p.id}">${p.nombre} (Stock: ${p.stock})</option>`).join('');
         }
 
         document.getElementById('form-producto-danado').addEventListener('submit', (e) => {
@@ -4340,14 +4479,14 @@
             const prodId = parseInt(document.getElementById('danado-producto').value);
             const cant = parseInt(document.getElementById('danado-cantidad').value) || 0;
             const motivo = document.getElementById('danado-motivo').value.trim() || 'Producto dañado / merma';
-            const prod = st.inventario.find(p => p.id === prodId);
+            const prod = (st.inventario || []).find(p => p.id === prodId);
 
-            if (!prod || cant <= 0) return mostrarAviso('Selecciona un producto y cantidad válida.', 'Producto Dañado');
-            if (prod.stock < cant) return mostrarAviso('La cantidad dañada supera el stock actual.', 'Stock Insuficiente');
+            if (!prod) return mostrarAviso('Selecciona un producto.', 'Dañados');
+            if (cant <= 0 || cant > prod.stock) return mostrarAviso('Cantidad inválida o superior al stock disponible.', 'Dañados');
 
-            prod.stock -= cant;
-            const costoUsdUnit = obtenerCostoUnitarioUsd(prod, st);
-            const perdidaUsd = costoUsdUnit * cant;
+            prod.stock = Number(prod.stock || 0) - cant;
+            const costoUnitUsd = obtenerCostoUnitarioUsd(prod, st);
+            const perdidaUsd = costoUnitUsd * cant;
             const perdidaLocal = perdidaUsd * tasa;
 
             st.finanzas.unshift({
@@ -4357,15 +4496,15 @@
                 cuenta: 'inventario',
                 monto: perdidaLocal,
                 montoUsd: perdidaUsd,
-                desc: `Dañado (${cant}x ${prod.nombre}): ${motivo}`,
+                desc: `Dañado (${cant}x ${prod.nombre}): ${motivo} [${formatUsd(perdidaUsd)}]`,
                 fecha: new Date().toLocaleString()
             });
 
             document.getElementById('danado-cantidad').value = '';
             document.getElementById('danado-motivo').value = '';
-            guardarTodo({ syncCloud: true, syncUser: false });
             actualizarSelectDanados();
-            mostrarAviso(`Se retiraron ${cant} unidades y se registró la pérdida de ${formatLocal(perdidaLocal)}.`, 'Pérdida Registrada');
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(`Se retiraron ${cant} unidades de "${prod.nombre}" y se registró la pérdida de ${formatLocal(perdidaLocal)} (${formatUsd(perdidaUsd)}).`, 'Pérdida Registrada');
         });
 
         document.getElementById('form-transaccion-capital').addEventListener('submit', (e) => {
@@ -4375,101 +4514,88 @@
             const tasa = obtenerTasaLocal(st);
             const tipo = document.getElementById('cap-tipo').value;
             const cuenta = document.getElementById('cap-cuenta').value;
-            const monto = parseFloat(document.getElementById('cap-monto').value) || 0;
+            const montoRaw = parseFloat(document.getElementById('cap-monto').value) || 0;
             const desc = document.getElementById('cap-desc').value.trim();
 
-            if (monto <= 0 || !desc) return mostrarAviso('Completa el monto y la descripción del movimiento.', 'Datos Incompletos');
+            if (montoRaw <= 0 || !desc) return mostrarAviso('Completa el monto y el nombre o destino.', 'Movimiento');
 
-            const esIngreso = tipo === 'ingreso';
-            const factor = esIngreso ? 1 : -1;
+            const montoUsd = cuenta === 'efectivo_usd' ? montoRaw : (montoRaw / tasa);
+            const montoLocal = montoUsd * tasa;
 
-            if (cuenta === 'efectivo_usd') {
-                const montoUsd = monto;
-                const montoLocalEquiv = montoUsd * tasa;
-                st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + (factor * montoUsd);
-                st.finanzas.unshift({
-                    id: Date.now(),
-                    fechaMs: Date.now(),
-                    tipo,
-                    cuenta,
-                    monto: montoLocalEquiv,
-                    montoUsd: montoUsd,
-                    desc: `${desc} (${formatUsd(montoUsd)})`,
-                    fecha: new Date().toLocaleString()
-                });
+            if (tipo === 'ingreso') {
+                st.saldos[cuenta] = Number(st.saldos[cuenta] || 0) + montoRaw;
             } else {
-                const montoLocal = monto;
-                const montoUsdEquiv = montoLocal / tasa;
-                if (cuenta === 'banco') {
-                    st.saldos.banco = Number(st.saldos.banco || 0) + (factor * montoLocal);
-                } else {
-                    st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + (factor * montoLocal);
-                }
-                st.finanzas.unshift({
-                    id: Date.now(),
-                    fechaMs: Date.now(),
-                    tipo,
-                    cuenta,
-                    monto: montoLocal,
-                    montoUsd: montoUsdEquiv,
-                    desc,
-                    fecha: new Date().toLocaleString()
-                });
+                st.saldos[cuenta] = Number(st.saldos[cuenta] || 0) - montoRaw;
             }
+
+            st.finanzas.unshift({
+                id: Date.now(),
+                fechaMs: Date.now(),
+                tipo,
+                cuenta,
+                monto: montoRaw,
+                montoLocal: montoLocal,
+                montoUsd: montoUsd,
+                desc: `${desc} [${formatUsd(montoUsd)}]`,
+                fecha: new Date().toLocaleString()
+            });
 
             document.getElementById('cap-monto').value = '';
             document.getElementById('cap-desc').value = '';
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Movimiento de caja registrado.', 'Caja Actualizada');
+            mostrarAviso('Movimiento registrado correctamente.', 'Caja');
         });
 
         function renderCaja() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const tasa = obtenerTasaLocal(st);
-            const loc = Number(st.saldos.efectivo_local || 0);
-            const usd = Number(st.saldos.efectivo_usd || 0);
-            const ban = Number(st.saldos.banco || 0);
+            const loc = Number(st.saldos?.efectivo_local || 0);
+            const usd = Number(st.saldos?.efectivo_usd || 0);
+            const ban = Number(st.saldos?.banco || 0);
 
-            document.getElementById('stat-caja-local').innerText = formatLocal(loc);
-            document.getElementById('stat-caja-usd').innerText = formatUsd(usd);
+            document.getElementById('stat-caja-local').innerText = `${formatLocal(loc)} (${formatUsd(loc / tasa)})`;
+            document.getElementById('stat-caja-usd').innerText = `${formatUsd(usd)} (${formatLocal(usd * tasa)})`;
             document.getElementById('stat-caja-banco').innerText = `${formatLocal(ban)} (${formatUsd(ban / tasa)})`;
 
             const cont = document.getElementById('lista-finanzas');
-            const items = (st.finanzas || []).slice(0, 30);
-            if (items.length === 0) {
-                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">---</p>`;
+            const lista = st.finanzas || [];
+            if (lista.length === 0) {
+                cont.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-white rounded-2xl border">Sin movimientos registrados.</p>`;
                 return;
             }
-            cont.innerHTML = items.map(f => {
-                const positiva = f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado';
-                const esUsdCuenta = f.cuenta === 'efectivo_usd';
-                const montoMostrar = esUsdCuenta
-                    ? `${formatUsd(f.montoUsd !== undefined ? f.montoUsd : (Number(f.monto || 0) / tasa))} (${formatLocal(f.monto)})`
-                    : `${formatLocal(f.monto)} (${formatUsd(f.montoUsd !== undefined ? f.montoUsd : (Number(f.monto || 0) / tasa))})`;
+            cont.innerHTML = lista.slice(0, 25).map(f => {
+                const esPos = f.tipo === 'ingreso';
+                const esPerdida = f.tipo === 'perdida_danado';
+                const mUsd = f.montoUsd !== undefined ? Number(f.montoUsd) : (f.cuenta === 'efectivo_usd' ? Number(f.monto || 0) : Number(f.monto || 0) / tasa);
+                const mLoc = mUsd * tasa;
                 return `
-                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex justify-between items-center gap-2 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-bold text-slate-800 truncate">${f.desc}</p>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${f.desc}</p>
                             <p class="text-[10px] text-slate-400">${f.tipo.toUpperCase()} • ${f.cuenta} • ${f.fecha}</p>
                         </div>
-                        <span class="font-black shrink-0 ${positiva ? 'text-emerald-700' : 'text-red-600'}">${positiva ? '+' : '-'}${montoMostrar}</span>
+                        <div class="text-right">
+                            <span class="text-xs font-black ${esPerdida ? 'text-rose-600' : (esPos ? 'text-emerald-600' : 'text-red-600')}">
+                                ${esPos ? '+' : '-'}${formatLocal(mLoc)}
+                            </span>
+                            <p class="text-[10px] font-bold text-slate-500">${esPos ? '+' : '-'}${formatUsd(mUsd)}</p>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function filtrarPorRango(lista, rango) {
+        let financeChartInstance = null;
+
+        function filtrarPorRango(lista, rangoDias) {
             const ahora = Date.now();
-            const dias = rango === 'semana' ? 7 : (rango === 'año' ? 365 : 30);
-            const limite = ahora - (dias * 24 * 60 * 60 * 1000);
+            const limite = ahora - (rangoDias * 24 * 60 * 60 * 1000);
             return (lista || []).filter(item => {
-                const ms = item.fechaMs || Date.parse(item.fecha) || ahora;
+                const ms = item.fechaMs || (item.id && Number(item.id) > 1000000000000 ? Number(item.id) : Date.parse(item.fecha) || ahora);
                 return ms >= limite;
             });
         }
-
-        let financeChartInstance = null;
 
         function actualizarResumenYGraficas() {
             const st = obtenerTiendaActiva();
@@ -4477,13 +4603,22 @@
             const tasa = obtenerTasaLocal(st);
             const estadoSub = evaluarEstadoSuscripcionNegocio(st);
             const refFechas = obtenerFechaCobroReferencia(st);
+            const cfgPlan = obtenerConfigPlanNegocio(st);
 
-            const pill = document.getElementById('header-sub-pill');
-            if (pill) {
-                pill.innerText = estadoSub.etiqueta;
-                pill.className = estadoSub.habilitado
-                    ? 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-white font-extrabold'
-                    : 'text-[9px] px-1.5 py-0.5 rounded bg-red-600 text-white font-extrabold';
+            document.getElementById('badge-biz-id').innerText = `ID: ${st.storeId}`;
+            document.getElementById('res-fecha-ingreso').innerText = new Date(st.createdAt).toLocaleDateString();
+
+            const pillHeader = document.getElementById('header-sub-pill');
+            if (pillHeader) {
+                pillHeader.innerText = estadoSub.etiqueta;
+                pillHeader.className = `text-[9px] px-1.5 py-0.5 rounded font-extrabold ${
+                    estadoSub.habilitado ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
+                }`;
+            }
+
+            const vencEl = document.getElementById('res-vencimiento-texto');
+            if (vencEl) {
+                vencEl.innerText = `${cfgPlan.nombre} • Vence: ${new Date(refFechas.vencMs).toLocaleDateString()} (${Math.max(0, refFechas.diasRestantes)}d)`;
             }
 
             const banner3d = document.getElementById('banner-aviso-vencimiento-3d');
@@ -4491,106 +4626,161 @@
             if (banner3d && texto3d) {
                 if (estadoSub.habilitado && estadoSub.aviso3Dias) {
                     banner3d.classList.remove('hidden');
-                    texto3d.innerText = `Tu plan vence en ${Math.max(0, estadoSub.diasRestantes)} día(s) (${estadoSub.vencStr}). Realiza tu Pago Móvil a tiempo para evitar el bloqueo.`;
+                    texto3d.innerText = `La suscripción de "${st.nombre}" (${cfgPlan.nombre}: $${cfgPlan.totalMensualUsd}/mes a tasa BCV) vence el ${refFechas.vencStr}. Realiza tu Pago Móvil antes del bloqueo automático.`;
                 } else {
                     banner3d.classList.add('hidden');
                 }
             }
 
-            document.getElementById('badge-biz-id').innerText = `ID: ${st.storeId}`;
-            document.getElementById('res-fecha-ingreso').innerText = new Date(st.createdAt).toLocaleDateString();
-            document.getElementById('res-vencimiento-texto').innerText = `${estadoSub.etiqueta} • Día ${refFechas.diaPago}`;
-            actualizarConteoRegresivoUI();
+            const capInicialUsd = Number(st.capitalInicial || 0);
+            const capInicialLocal = capInicialUsd * tasa;
 
-            const capInicial = Number(st.capitalInicial || 0);
-            const invStockLocal = (st.inventario || []).reduce((acc, p) => acc + (obtenerInversionTotalUsd(p, st) * tasa), 0);
-            const faltaVenderLocal = (st.inventario || []).reduce((acc, p) => acc + (obtenerPrecioVentaUsd(p, st) * Number(p.stock || 0) * tasa), 0);
-            const ventasContadoLocal = (st.ventas || []).filter(v => v.tipo === 'contado').reduce((acc, v) => acc + Number(v.total || 0), 0);
-            const deudasLocal = (st.deudas || []).reduce((acc, d) => acc + Number(d.pendiente || 0), 0);
-            const gananciaBrutaVentas = (st.ventas || []).reduce((acc, v) => acc + Number(v.ganancia || 0), 0);
+            let invertidoStockUsd = 0;
+            let faltaVenderUsd = 0;
+            (st.inventario || []).forEach(p => {
+                const stock = Number(p.stock || 0);
+                const cUsd = obtenerCostoUnitarioUsd(p, st);
+                const vUsd = obtenerPrecioVentaUsd(p, st);
+                invertidoStockUsd += cUsd * stock;
+                faltaVenderUsd += vUsd * stock;
+            });
 
-            const gastosOpLocal = (st.finanzas || [])
-                .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe') && !String(f.desc || '').startsWith('Compra inventario:'))
-                .reduce((acc, f) => acc + Number(f.monto || 0), 0);
+            let ventasTotalesUsd = 0;
+            let gananciaNetaUsd = 0;
+            (st.ventas || []).forEach(v => {
+                if (v.tipo === 'devolucion') return;
+                const vUsd = v.totalUsd !== undefined ? Number(v.totalUsd) : (Number(v.total || 0) / tasa);
+                const cUsd = v.costoTotalUsd !== undefined ? Number(v.costoTotalUsd) : 0;
+                ventasTotalesUsd += vUsd;
+                gananciaNetaUsd += (vUsd - cUsd);
+            });
 
-            const perdidasDanadosLocal = (st.finanzas || [])
-                .filter(f => f.tipo === 'perdida_danado')
-                .reduce((acc, f) => acc + Number(f.monto || 0), 0);
-
-            const gananciaNeta = gananciaBrutaVentas - gastosOpLocal - perdidasDanadosLocal;
-
-            const loc = Number(st.saldos.efectivo_local || 0);
-            const usd = Number(st.saldos.efectivo_usd || 0);
-            const ban = Number(st.saldos.banco || 0);
-
-            document.getElementById('res-capital-inicial').innerText = `${formatLocal(capInicial)} (${formatUsd(capInicial / tasa)})`;
-            document.getElementById('res-invertido-prod').innerText = `${formatLocal(invStockLocal)} (${formatUsd(invStockLocal / tasa)})`;
-            document.getElementById('res-ventas').innerText = `${formatLocal(ventasContadoLocal)} (${formatUsd(ventasContadoLocal / tasa)})`;
-            document.getElementById('res-ganancia').innerText = `${formatLocal(gananciaNeta)} (${formatUsd(gananciaNeta / tasa)})`;
-
-            document.getElementById('res-caja-local').innerText = `${formatLocal(loc)} (${formatUsd(loc / tasa)})`;
-            document.getElementById('res-caja-usd').innerText = `${formatUsd(usd)} (${formatLocal(usd * tasa)})`;
-            document.getElementById('res-caja-banco').innerText = `${formatLocal(ban)} (${formatUsd(ban / tasa)})`;
-            document.getElementById('res-deudas').innerText = `${formatLocal(deudasLocal)} (${formatUsd(deudasLocal / tasa)})`;
-            document.getElementById('res-perdidas-danados').innerText = `${formatLocal(perdidasDanadosLocal)} (${formatUsd(perdidasDanadosLocal / tasa)})`;
-            document.getElementById('res-falta-vender').innerText = `${formatLocal(faltaVenderLocal)} (${formatUsd(faltaVenderLocal / tasa)})`;
-
-            renderAlertasAncladas(st);
-            renderSolicitudesQRParaDueno();
-
-            const rangoGraf = document.getElementById('inicio-rango-grafica')?.value || 'mes';
-            const ventasFiltradas = filtrarPorRango(st.ventas, rangoGraf);
-            const finanzasFiltradas = filtrarPorRango(st.finanzas, rangoGraf);
-
-            const ingRango = ventasFiltradas.filter(v => v.tipo === 'contado').reduce((a, b) => a + Number(b.total || 0), 0);
-            const gastRango = finanzasFiltradas.filter(f => f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'perdida_danado').reduce((a, b) => a + Number(b.monto || 0), 0);
-            const ganRango = ventasFiltradas.reduce((a, b) => a + Number(b.ganancia || 0), 0) - finanzasFiltradas.filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'perdida_danado') && !String(f.desc || '').startsWith('Compra inventario:')).reduce((a, b) => a + Number(b.monto || 0), 0);
-
-            const ctx = document.getElementById('financeChart').getContext('2d');
-            if (financeChartInstance) financeChartInstance.destroy();
-            financeChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Ingresos', 'Gastos/Pérdidas', 'Ganancia Neta'],
-                    datasets: [{
-                        label: 'Moneda Local',
-                        data: [ingRango, gastRango, ganRango],
-                        backgroundColor: ['#10b981', '#ef4444', '#2563eb'],
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } }
+            let perdidasDanadosUsd = 0;
+            let gastosOperativosUsd = 0;
+            (st.finanzas || []).forEach(f => {
+                const mUsd = f.montoUsd !== undefined ? Number(f.montoUsd) : (f.cuenta === 'efectivo_usd' ? Number(f.monto || 0) : Number(f.monto || 0) / tasa);
+                if (f.tipo === 'perdida_danado') {
+                    perdidasDanadosUsd += mUsd;
+                    gananciaNetaUsd -= mUsd;
+                } else if (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe') {
+                    if (!String(f.desc || '').startsWith('Compra inventario:')) {
+                        gastosOperativosUsd += mUsd;
+                        gananciaNetaUsd -= mUsd;
+                    }
                 }
             });
 
+            let deudasPendientesUsd = 0;
+            (st.deudas || []).forEach(d => {
+                deudasPendientesUsd += (d.pendienteUsd !== undefined ? Number(d.pendienteUsd) : (Number(d.pendiente || 0) / tasa));
+            });
+
+            const cajaLocal = Number(st.saldos?.efectivo_local || 0);
+            const cajaUsd = Number(st.saldos?.efectivo_usd || 0);
+            const cajaBanco = Number(st.saldos?.banco || 0);
+            const cajaBancoUsd = cajaBanco / tasa;
+
+            document.getElementById('res-capital-inicial').innerText = `${formatLocal(capInicialLocal)} (${formatUsd(capInicialUsd)})`;
+            document.getElementById('res-invertido-prod').innerText = `${formatLocal(invertidoStockUsd * tasa)} (${formatUsd(invertidoStockUsd)})`;
+            document.getElementById('res-ventas').innerText = `${formatLocal(ventasTotalesUsd * tasa)} (${formatUsd(ventasTotalesUsd)})`;
+
+            const ganEl = document.getElementById('res-ganancia');
+            ganEl.innerText = `${formatLocal(gananciaNetaUsd * tasa)} (${formatUsd(gananciaNetaUsd)})`;
+            ganEl.className = `text-sm font-extrabold ${gananciaNetaUsd >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+            document.getElementById('res-caja-local').innerText = `${formatLocal(cajaLocal)} (${formatUsd(cajaLocal / tasa)})`;
+            document.getElementById('res-caja-usd').innerText = `${formatUsd(cajaUsd)} (${formatLocal(cajaUsd * tasa)})`;
+            document.getElementById('res-caja-banco').innerText = `${formatLocal(cajaBanco)} (${formatUsd(cajaBancoUsd)})`;
+            document.getElementById('res-deudas').innerText = `${formatLocal(deudasPendientesUsd * tasa)} (${formatUsd(deudasPendientesUsd)})`;
+            document.getElementById('res-perdidas-danados').innerText = `${formatLocal(perdidasDanadosUsd * tasa)} (${formatUsd(perdidasDanadosUsd)})`;
+            document.getElementById('res-falta-vender').innerText = `${formatLocal(faltaVenderUsd * tasa)} (${formatUsd(faltaVenderUsd)})`;
+
+            renderAlertasAncladas(st);
+
+            const rangoGraf = document.getElementById('inicio-rango-grafica')?.value || 'mes';
+            const diasGraf = rangoGraf === 'semana' ? 7 : (rangoGraf === 'año' ? 365 : 30);
+            const ventasFiltradas = filtrarPorRango((st.ventas || []).filter(v => v.tipo !== 'devolucion'), diasGraf);
+            const finanzasFiltradas = filtrarPorRango(st.finanzas || [], diasGraf);
+
+            let ingGrafUsd = 0;
+            let gasGrafUsd = 0;
+            ventasFiltradas.forEach(v => {
+                const vUsd = v.totalUsd !== undefined ? Number(v.totalUsd) : (Number(v.total || 0) / tasa);
+                ingGrafUsd += vUsd;
+            });
+            finanzasFiltradas.forEach(f => {
+                const mUsd = f.montoUsd !== undefined ? Number(f.montoUsd) : (f.cuenta === 'efectivo_usd' ? Number(f.monto || 0) : Number(f.monto || 0) / tasa);
+                if (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'perdida_danado') {
+                    gasGrafUsd += mUsd;
+                }
+            });
+            const netGrafUsd = ingGrafUsd - gasGrafUsd;
+
+            const canvas = document.getElementById('financeChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                if (financeChartInstance) financeChartInstance.destroy();
+                financeChartInstance = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ingresos', 'Gastos/Pérdidas', 'Ganancia/Pérdida'],
+                        datasets: [{
+                            label: 'Monto (USD)',
+                            data: [
+                                Number(ingGrafUsd.toFixed(2)),
+                                Number(gasGrafUsd.toFixed(2)),
+                                Number(netGrafUsd.toFixed(2))
+                            ],
+                            backgroundColor: ['#10b981', '#ef4444', netGrafUsd >= 0 ? '#2563eb' : '#f59e0b'],
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
             const rangoTop = document.getElementById('inicio-rango-top')?.value || 'mes';
-            const ventasTop = filtrarPorRango(st.ventas, rangoTop).filter(v => v.tipo === 'contado');
-            const statsProd = {};
+            const diasTop = rangoTop === 'semana' ? 7 : (rangoTop === 'año' ? 365 : 30);
+            const ventasTop = filtrarPorRango((st.ventas || []).filter(v => v.tipo !== 'devolucion'), diasTop);
+            const mapaProd = {};
+
             ventasTop.forEach(v => {
                 (v.items || []).forEach(it => {
-                    if (!statsProd[it.nombre]) statsProd[it.nombre] = { unidades: 0, ganancia: 0 };
+                    const p = (st.inventario || []).find(x => x.id === it.prodId);
+                    const vUnitUsd = p ? obtenerPrecioVentaUsd(p, st) : 0;
+                    const cUnitUsd = p ? obtenerCostoUnitarioUsd(p, st) : 0;
                     const cant = Number(it.cantidad || 0);
-                    const uUsd = it.precioUsdUnit !== undefined ? Number(it.precioUsdUnit) : (Number(it.precioUnit || 0) / tasa);
-                    const cUsd = it.costoUsdUnit !== undefined ? Number(it.costoUsdUnit) : (Number(it.costoUnit || 0) / tasa);
-                    statsProd[it.nombre].unidades += cant;
-                    statsProd[it.nombre].ganancia += ((uUsd - cUsd) * cant) * tasa;
+                    if (!mapaProd[it.prodId]) {
+                        mapaProd[it.prodId] = { nombre: it.nombre, cant: 0, gananciaUsd: 0 };
+                    }
+                    mapaProd[it.prodId].cant += cant;
+                    mapaProd[it.prodId].gananciaUsd += (vUnitUsd - cUnitUsd) * cant;
                 });
             });
 
-            const arrTop = Object.entries(statsProd).map(([nombre, data]) => ({ nombre, ...data }));
-            const porVendidos = [...arrTop].sort((a, b) => b.unidades - a.unidades).slice(0, 5);
-            const porGanancia = [...arrTop].sort((a, b) => b.ganancia - a.ganancia).slice(0, 5);
+            const arrTop = Object.values(mapaProd);
+            const masVendidos = [...arrTop].sort((a, b) => b.cant - a.cant).slice(0, 5);
+            const mayorGanancia = [...arrTop].sort((a, b) => b.gananciaUsd - a.gananciaUsd).slice(0, 5);
 
-            document.getElementById('lista-top-vendidos').innerHTML = porVendidos.length
-                ? porVendidos.map((p, i) => `<div class="flex justify-between"><span>${i + 1}. <b>${p.nombre}</b></span><span class="font-bold text-blue-800">${p.unidades} und.</span></div>`).join('')
-                : `<p class="text-slate-400">---</p>`;
+            const elVendidos = document.getElementById('lista-top-vendidos');
+            const elGanancia = document.getElementById('lista-top-ganancia');
 
-            document.getElementById('lista-top-ganancia').innerHTML = porGanancia.length
-                ? porGanancia.map((p, i) => `<div class="flex justify-between"><span>${i + 1}. <b>${p.nombre}</b></span><span class="font-bold text-emerald-700">${formatLocal(p.ganancia)} (${formatUsd(p.ganancia / tasa)})</span></div>`).join('')
-                : `<p class="text-slate-400">---</p>`;
+            if (elVendidos) {
+                elVendidos.innerHTML = masVendidos.length === 0
+                    ? `<p class="text-slate-400 text-[11px]">Sin ventas en este periodo.</p>`
+                    : masVendidos.map((x, i) => `<div class="flex justify-between bg-white p-2 rounded-lg border"><span><b>#${i + 1}</b> ${x.nombre}</span><span class="font-extrabold text-blue-800">${x.cant} ud</span></div>`).join('');
+            }
+            if (elGanancia) {
+                elGanancia.innerHTML = mayorGanancia.length === 0
+                    ? `<p class="text-slate-400 text-[11px]">Sin ganancias registradas en este periodo.</p>`
+                    : mayorGanancia.map((x, i) => `<div class="flex justify-between bg-white p-2 rounded-lg border"><span><b>#${i + 1}</b> ${x.nombre}</span><span class="font-extrabold text-emerald-700">${formatLocal(x.gananciaUsd * tasa)} (${formatUsd(x.gananciaUsd)})</span></div>`).join('');
+            }
+
+            actualizarConteoRegresivoUI();
         }
 
         function renderAlertasAncladas(st) {
@@ -4598,31 +4788,37 @@
             if (!panel || !st) return;
             const confirmadas = new Set(st.alertasConfirmadas || []);
             const alertas = [];
-            const hoy = new Date();
+            const hoyMs = Date.now();
 
             (st.inventario || []).forEach(p => {
-                if (Number(p.stock || 0) <= 0) return;
-                if (p.caducidad) {
-                    const fCad = new Date(p.caducidad + 'T00:00:00');
-                    const dias = Math.ceil((fCad - hoy) / (1000 * 60 * 60 * 24));
-                    const key = `cad_${p.id}_${p.caducidad}`;
-                    if (dias <= 15 && !confirmadas.has(key)) {
-                        alertas.push({
-                            key,
-                            msg: dias < 0
-                                ? `⚠️ Producto vencido: "${p.nombre}" (${p.stock} und.)`
-                                : `⏳ "${p.nombre}" caduca en ${dias} día(s) (${p.stock} und.)`
-                        });
-                    }
-                }
-                const inicial = Number(p.stockInicial || p.stock || 0);
-                if (inicial > 0 && (Number(p.stock) / inicial) * 100 <= 15) {
-                    const key = `stock15_${p.id}_${p.stock}`;
+                const stock = Number(p.stock || 0);
+                const stockBase = Math.max(Number(p.stockInicial || stock), 1);
+                if (stock <= 0 || (stock / stockBase) <= 0.15) {
+                    const key = `stock15_${p.id}_${stock}`;
                     if (!confirmadas.has(key)) {
                         alertas.push({
                             key,
-                            msg: `📉 Stock bajo (≤15%): "${p.nombre}" — quedan ${p.stock} und.`
+                            tipo: 'stock',
+                            texto: `Stock bajo (≤15%): "${p.nombre}" tiene ${stock} unidades disponibles.`
                         });
+                    }
+                }
+                if (p.caducidad) {
+                    const cadMs = Date.parse(p.caducidad);
+                    if (!isNaN(cadMs)) {
+                        const dias = Math.ceil((cadMs - hoyMs) / (24 * 60 * 60 * 1000));
+                        if (dias <= 15) {
+                            const key = `cad_${p.id}_${p.caducidad}`;
+                            if (!confirmadas.has(key)) {
+                                alertas.push({
+                                    key,
+                                    tipo: 'caducidad',
+                                    texto: dias < 0
+                                        ? `Producto vencido: "${p.nombre}" caducó el ${p.caducidad}.`
+                                        : `Próximo a caducar (${dias}d): "${p.nombre}" vence el ${p.caducidad}.`
+                                });
+                            }
+                        }
                     }
                 }
             });
@@ -4632,11 +4828,12 @@
                 panel.innerHTML = '';
                 return;
             }
+
             panel.classList.remove('hidden');
             panel.innerHTML = alertas.map(a => `
-                <div class="bg-amber-50 border border-amber-300 text-amber-950 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold">${a.msg}</span>
-                    <button type="button" onclick="confirmarAlertaAnclada('${a.key}')" class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] shrink-0">OK</button>
+                <div class="bg-rose-50 border border-rose-300 text-rose-950 p-3 rounded-2xl flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold leading-snug">⚠️ ${a.texto}</span>
+                    <button type="button" onclick="confirmarAlertaAnclada('${a.key}')" class="bg-rose-700 text-white font-extrabold px-2.5 py-1 rounded-lg text-[10px] shrink-0">OK</button>
                 </div>
             `).join('');
         }
@@ -4644,114 +4841,126 @@
         function confirmarAlertaAnclada(key) {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            st.alertasConfirmadas = Array.from(new Set([...(st.alertasConfirmadas || []), key]));
+            if (!Array.isArray(st.alertasConfirmadas)) st.alertasConfirmadas = [];
+            if (!st.alertasConfirmadas.includes(key)) {
+                st.alertasConfirmadas.push(key);
+            }
             guardarTodo({ syncCloud: true, syncUser: false });
         }
 
         function generarReportePDF() {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            if (deviceSession.role === 'encargado' && !(st.permisosEncargado && st.permisosEncargado.pdf)) {
-                return mostrarAviso('No tienes autorización para descargar reportes PDF.', 'Permiso Restringido');
+            if (deviceSession.role === 'encargado' && st.permisosEncargado && !st.permisosEncargado.pdf) {
+                return mostrarAviso('El dueño ha desactivado el permiso de descargar reportes PDF para el rol Encargado.', 'Permiso Restringido');
             }
             const tasa = obtenerTasaLocal(st);
-            const invStockLocal = (st.inventario || []).reduce((acc, p) => acc + (obtenerInversionTotalUsd(p, st) * tasa), 0);
-            const ventasTotalLocal = (st.ventas || []).filter(v => v.tipo === 'contado').reduce((acc, v) => acc + Number(v.total || 0), 0);
-            const deudasTotalLocal = (st.deudas || []).reduce((acc, d) => acc + Number(d.pendiente || 0), 0);
-            const perdidasLocal = (st.finanzas || []).filter(f => f.tipo === 'perdida_danado').reduce((acc, f) => acc + Number(f.monto || 0), 0);
-            const gananciaBruta = (st.ventas || []).reduce((acc, v) => acc + Number(v.ganancia || 0), 0);
-
             const area = document.getElementById('print-area');
             area.innerHTML = `
-                <h1 style="font-size:18px;font-weight:bold;">GESTOR PRO - REPORTE EJECUTIVO</h1>
-                <p>Negocio: ${st.nombre} (ID: ${st.storeId}) • RIF: ${st.docIdentidad || '-'}</p>
-                <p>Fecha: ${new Date().toLocaleString()} • Tasa: 1 USD = ${formatLocal(tasa)}</p>
-                <hr style="margin:10px 0;">
-                <p><b>Capital Inicial:</b> ${formatLocal(st.capitalInicial || 0)} (${formatUsd((st.capitalInicial || 0) / tasa)})</p>
-                <p><b>Invertido en Stock:</b> ${formatLocal(invStockLocal)} (${formatUsd(invStockLocal / tasa)})</p>
-                <p><b>Ventas Totales:</b> ${formatLocal(ventasTotalLocal)} (${formatUsd(ventasTotalLocal / tasa)})</p>
-                <p><b>Ganancia Bruta:</b> ${formatLocal(gananciaBruta)} (${formatUsd(gananciaBruta / tasa)})</p>
-                <p><b>Pérdidas por Dañados:</b> ${formatLocal(perdidasLocal)} (${formatUsd(perdidasLocal / tasa)})</p>
-                <p><b>Por Cobrar (Fiados):</b> ${formatLocal(deudasTotalLocal)} (${formatUsd(deudasTotalLocal / tasa)})</p>
-                <p><b>Caja Local:</b> ${formatLocal(st.saldos.efectivo_local || 0)} • <b>Caja USD:</b> ${formatUsd(st.saldos.efectivo_usd || 0)} • <b>Banco:</b> ${formatLocal(st.saldos.banco || 0)}</p>
+                <div>
+                    <h1 style="font-size:18px;font-weight:bold;">Reporte Ejecutivo - ${st.nombre}</h1>
+                    <p>ID del Negocio: ${st.storeId} ${st.docIdentidad ? `| RIF/CI: ${st.docIdentidad}` : ''}</p>
+                    <p>Fecha de emisión: ${new Date().toLocaleString()} | Tasa: ${formatLocal(tasa)} por 1 USD</p>
+                    <hr style="margin:10px 0;">
+                    <h3>Saldos en Caja</h3>
+                    <p>Efectivo Local: ${formatLocal(st.saldos?.efectivo_local || 0)}</p>
+                    <p>Efectivo USD: ${formatUsd(st.saldos?.efectivo_usd || 0)}</p>
+                    <p>Banco: ${formatLocal(st.saldos?.banco || 0)}</p>
+                    <hr style="margin:10px 0;">
+                    <h3>Inventario (${(st.inventario || []).length} productos)</h3>
+                    ${(st.inventario || []).map(p => `<p>- ${p.nombre}: Stock ${p.stock} | Venta ${formatLocal(obtenerPrecioVentaUsd(p, st) * tasa)} (${formatUsd(obtenerPrecioVentaUsd(p, st))})</p>`).join('')}
+                    <hr style="margin:10px 0;">
+                    <h3>Fiados Pendientes (${(st.deudas || []).length})</h3>
+                    ${(st.deudas || []).map(d => `<p>- ${d.cliente}: ${formatLocal(d.pendiente || 0)} (${d.detalle})</p>`).join('')}
+                </div>
             `;
             area.classList.remove('hidden');
             window.print();
             setTimeout(() => area.classList.add('hidden'), 500);
         }
 
-        function renderSuscripcion() {
-            const st = obtenerTiendaActiva();
-            if (!st) return;
-            const cfg = obtenerConfigPlanNegocio(st);
-            const estado = evaluarEstadoSuscripcionNegocio(st);
-            const refFechas = obtenerFechaCobroReferencia(st);
-
-            document.getElementById('sub-biz-id').innerText = st.storeId;
-            document.getElementById('sub-estado-badge').innerText = estado.etiqueta;
-            document.getElementById('sub-plan-actual-nombre').innerText = `${cfg.nombre} ($${cfg.totalMensualUsd}/mes)`;
-            document.getElementById('sub-plan-actual-cupo').innerText =
-                `Empleados: ${cfg.maxEmpleados} • Encargados: ${cfg.maxEncargados} • Socios: ${cfg.maxSocios}`;
-            document.getElementById('sub-fecha-ingreso').innerText = new Date(st.createdAt).toLocaleString();
-            document.getElementById('sub-fecha-vencimiento').innerText = `${refFechas.vencStr} (Día de cobro mensual: día ${refFechas.diaPago})`;
-            actualizarConteoRegresivoUI();
-
-            const box3d = document.getElementById('sub-aviso-3d-box');
-            const det3d = document.getElementById('sub-aviso-3d-detalle');
-            if (box3d && det3d) {
-                if (estado.habilitado && estado.aviso3Dias) {
-                    box3d.classList.remove('hidden');
-                    det3d.innerText = `Quedan ${Math.max(0, estado.diasRestantes)} día(s) hasta el vencimiento (${estado.vencStr}).`;
-                } else {
-                    box3d.classList.add('hidden');
-                }
-            }
-
-            const planSel = document.getElementById('sub-plan-select');
-            const extraInp = document.getElementById('sub-extra-emp-input');
-            if (planSel && !planSel.dataset.userTouched) planSel.value = cfg.planId;
-            if (extraInp && !extraInp.dataset.userTouched) extraInp.value = cfg.extraEmployees;
-
-            const qrImg = document.getElementById('sub-qr-img');
-            if (qrImg) {
-                qrImg.src = QR_GITHUB_URL;
-            }
-            actualizarResumenPlanSuscripcion();
-            validarBotonEnvioSuscripcion();
-        }
-
         function actualizarResumenPlanSuscripcion() {
             const st = obtenerTiendaActiva();
             const tasa = obtenerTasaLocal(st);
-            const planSel = document.getElementById('sub-plan-select');
-            const extraInp = document.getElementById('sub-extra-emp-input');
-            if (!planSel || !extraInp) return;
+            const planSelect = document.getElementById('sub-plan-select');
+            const extraInput = document.getElementById('sub-extra-emp-input');
+            if (!planSelect || !extraInput) return;
 
-            planSel.dataset.userTouched = '1';
-            extraInp.dataset.userTouched = '1';
+            const planId = planSelect.value || 'plan1';
+            const plan = PLANES_GESTOR_PRO[planId] || PLANES_GESTOR_PRO.plan1;
+            const extraEmp = Math.max(0, parseInt(extraInput.value || 0, 10) || 0);
+            extraInput.value = extraEmp;
 
-            const planId = PLANES_GESTOR_PRO[planSel.value] ? planSel.value : 'plan1';
-            const plan = PLANES_GESTOR_PRO[planId];
-            const extras = Math.max(0, parseInt(extraInp.value || 0, 10) || 0);
-            const totalUsd = plan.precioBase + (extras * 2);
+            const totalUsd = plan.precioBase + (extraEmp * 2);
             const totalBs = totalUsd * tasa;
 
-            const alcanceEl = document.getElementById('sub-plan-detalle-alcance');
-            const usdEl = document.getElementById('sub-plan-total-usd');
-            const bsEl = document.getElementById('sub-plan-total-bs');
-
-            if (alcanceEl) {
-                alcanceEl.innerText = `Incluye: ${plan.descripcion}${extras > 0 ? ` + ${extras} empleado(s) extra (+$${extras * 2})` : ''}`;
+            let alcance = '';
+            if (planId === 'plan1') {
+                alcance = 'Incluye: 1 teléfono (Solo Dueño) • Nube y todas las funciones';
+            } else if (planId === 'plan2') {
+                const totalEmp = 2 + extraEmp;
+                alcance = `Incluye: Dueño + hasta ${totalEmp} Empleado(s) • Nube y todas las funciones`;
+            } else {
+                const totalEmp = 5 + extraEmp;
+                alcance = `Incluye: Dueños/Socios + Encargado + hasta ${totalEmp} Empleado(s) • Nube y todas las funciones`;
             }
-            if (usdEl) usdEl.innerText = `Total mensual: ${formatUsd(totalUsd)} USD (a tasa BCV)`;
-            if (bsEl) bsEl.innerText = `Equivalente estimado: ${formatLocal(totalBs)} (Tasa: ${formatLocal(tasa)}/USD)`;
+
+            document.getElementById('sub-plan-detalle-alcance').innerText = alcance;
+            document.getElementById('sub-plan-total-usd').innerText = `Total mensual: $${totalUsd.toFixed(2)} USD (a tasa BCV)`;
+            document.getElementById('sub-plan-total-bs').innerText = `Equivalente estimado (tasa ${tasa.toFixed(2)}): Bs. ${totalBs.toFixed(2)}`;
+        }
+
+        function renderSuscripcion() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const estadoSub = evaluarEstadoSuscripcionNegocio(st);
+            const refFechas = obtenerFechaCobroReferencia(st);
+            const cfgPlan = obtenerConfigPlanNegocio(st);
+
+            document.getElementById('sub-biz-id').innerText = st.storeId;
+            document.getElementById('sub-fecha-ingreso').innerText = new Date(st.createdAt).toLocaleString();
+            document.getElementById('sub-fecha-vencimiento').innerText = `${refFechas.vencStr} (${Math.max(0, refFechas.diasRestantes)} días restantes)`;
+            document.getElementById('sub-estado-badge').innerText = estadoSub.etiqueta;
+            document.getElementById('sub-plan-actual-nombre').innerText = `${cfgPlan.nombre} ($${cfgPlan.totalMensualUsd}/mes)`;
+            document.getElementById('sub-plan-actual-cupo').innerText =
+                cfgPlan.planId === 'plan1'
+                    ? '1 teléfono (Solo Dueño)'
+                    : cfgPlan.planId === 'plan2'
+                        ? `Dueño + hasta ${cfgPlan.maxEmpleados} Empleado(s)`
+                        : `Dueños/Socios + Encargado + hasta ${cfgPlan.maxEmpleados} Empleado(s)`;
+
+            const subSelect = document.getElementById('sub-plan-select');
+            const subExtra = document.getElementById('sub-extra-emp-input');
+            if (subSelect && !subSelect.dataset.userTouched) subSelect.value = cfgPlan.planId;
+            if (subExtra && !subExtra.dataset.userTouched) subExtra.value = cfgPlan.extraEmployees;
+
+            const aviso3d = document.getElementById('sub-aviso-3d-box');
+            const detalle3d = document.getElementById('sub-aviso-3d-detalle');
+            if (aviso3d && detalle3d) {
+                if (estadoSub.habilitado && estadoSub.aviso3Dias) {
+                    aviso3d.classList.remove('hidden');
+                    detalle3d.innerText = `Quedan ${Math.max(0, refFechas.diasRestantes)} día(s) antes del bloqueo (${refFechas.vencStr}). Envía tu referencia de Pago Móvil antes del vencimiento.`;
+                } else {
+                    aviso3d.classList.add('hidden');
+                }
+            }
+
+            const qrImgEl = document.getElementById('sub-qr-img');
+            if (qrImgEl) {
+                const tieneImgValida = st.qrPagoMovilImg && window.esImagenDataUrlValida(st.qrPagoMovilImg);
+                qrImgEl.src = tieneImgValida ? st.qrPagoMovilImg : QR_GITHUB_URL;
+                qrImgEl.onerror = function() {
+                    this.onerror = null;
+                    this.src = QR_GITHUB_URL;
+                };
+            }
+            actualizarResumenPlanSuscripcion();
+            actualizarConteoRegresivoUI();
         }
 
         function validarBotonEnvioSuscripcion() {
-            const ref = (document.getElementById('sub-ref-input')?.value || '').trim();
-            const acciones = document.getElementById('sub-envio-acciones');
-            if (!acciones) return;
-            acciones.classList.toggle('opacity-60', ref.length < 4);
+            const ref = document.getElementById('sub-ref-input').value.trim();
+            return ref.length >= 4;
         }
 
         async function enviarConfirmacionSuscripcion(canal) {
@@ -4760,132 +4969,125 @@
             const tasa = obtenerTasaLocal(st);
             const planId = document.getElementById('sub-plan-select').value;
             const plan = PLANES_GESTOR_PRO[planId] || PLANES_GESTOR_PRO.plan1;
-            const extras = Math.max(0, parseInt(document.getElementById('sub-extra-emp-input').value || 0, 10) || 0);
-            const totalUsd = plan.precioBase + (extras * 2);
-            const totalBs = totalUsd * tasa;
+            const extraEmp = Math.max(0, parseInt(document.getElementById('sub-extra-emp-input').value || 0, 10) || 0);
+            const montoUsd = plan.precioBase + (extraEmp * 2);
+            const montoBs = montoUsd * tasa;
             const ref = document.getElementById('sub-ref-input').value.trim();
-
-            if (!ref || ref.length < 4) {
-                return mostrarAviso('Ingresa un número de referencia válido del Pago Móvil.', 'Referencia Requerida');
+            if (!ref) {
+                return mostrarAviso('Ingresa el número de referencia del Pago Móvil para enviar la confirmación.', 'Referencia Requerida');
             }
 
-            const detallePago = {
-                storeId: st.storeId,
-                storeName: st.nombre,
-                docIdentidad: st.docIdentidad || '',
-                userEmail: (currentUser && currentUser.email) || '',
-                planId: plan.id,
-                planNombre: plan.nombre,
-                extraEmployees: extras,
-                montoUsd: totalUsd,
-                montoLocalEstimado: totalBs,
-                tasaUsdLocal: tasa,
-                referencia: ref,
-                pagoMovilDestino: PAGO_MOVIL,
-                fechaReporte: new Date().toISOString()
-            };
-
-            st.ultimaSolicitudPago = detallePago;
-            guardarTodo({ syncCloud: true, syncUser: false });
+            const planLabel = `${plan.nombre}${extraEmp > 0 ? ` + ${extraEmp} empleado(s) extra` : ''} ($${montoUsd}/mes • Bs. ${montoBs.toFixed(2)} a tasa ${tasa.toFixed(2)})`;
+            const msgPlano = `Hola Joelbi, envío confirmación de Pago Móvil para GestorPro:\n• Negocio: ${st.nombre}\n• ID Negocio: ${st.storeId}\n• Plan: ${planLabel}\n• Referencia: ${ref}\n• Pago Móvil destino: Banco ${PAGO_MOVIL.banco}, Tel ${PAGO_MOVIL.telefono}, CI ${PAGO_MOVIL.ci}`;
 
             if (typeof window.registrarSolicitudSuscripcionNube === 'function') {
-                await window.registrarSolicitudSuscripcionNube(detallePago);
+                await window.registrarSolicitudSuscripcionNube({
+                    storeId: st.storeId,
+                    storeName: st.nombre,
+                    plan: planId,
+                    extraEmployees: extraEmp,
+                    amountUsd: montoUsd,
+                    amountLocal: montoBs,
+                    rateUsed: tasa,
+                    reference: ref,
+                    channel: canal,
+                    userEmail: (currentUser && currentUser.email) || ''
+                });
             }
 
-            const textoMensaje =
-                `Hola, reporto pago de suscripción GestorPro:\n` +
-                `• Negocio: ${st.nombre} (ID: ${st.storeId})\n` +
-                `• Plan: ${plan.nombre} + ${extras} extra(s) = ${formatUsd(totalUsd)} (${formatLocal(totalBs)})\n` +
-                `• Referencia Pago Móvil: ${ref}\n` +
-                `• Correo: ${(currentUser && currentUser.email) || '-'}`;
-
             if (canal === 'whatsapp') {
-                window.open(`https://wa.me/${SOPORTE_WHATSAPP}?text=${encodeURIComponent(textoMensaje)}`, '_blank');
+                window.open(`https://wa.me/${SOPORTE_WHATSAPP}?text=${encodeURIComponent(msgPlano)}`, '_blank');
             } else {
-                window.location.href = `mailto:${SOPORTE_EMAIL}?subject=${encodeURIComponent(`Pago Suscripción GestorPro - ${st.storeId}`)}&body=${encodeURIComponent(textoMensaje)}`;
+                window.location.href = `mailto:${SOPORTE_EMAIL}?subject=${encodeURIComponent(`Pago Suscripción GestorPro - ${st.storeId}`)}&body=${encodeURIComponent(msgPlano)}`;
             }
         }
 
         function renderAjustes() {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            const cfg = obtenerConfigPlanNegocio(st);
-            const tasa = obtenerTasaLocal(st);
-            document.getElementById('input-tasa-usd').value = tasa;
-            document.getElementById('input-capital-negocio').value = st.capitalInicial || 0;
+            const cfgPlan = obtenerConfigPlanNegocio(st);
 
-            document.getElementById('iva-activo-check').checked = !!(st.ivaConfig && st.ivaConfig.activo);
-            document.getElementById('iva-porcentaje-input').value = (st.ivaConfig && st.ivaConfig.porcentaje) || 16;
+            document.getElementById('input-tasa-usd').value = st.tasaUsdLocal || 1;
+            document.getElementById('input-capital-negocio').value = st.capitalInicial || 0;
+            document.getElementById('input-capital-moneda').value = 'usd';
+
+            const iva = st.ivaConfig || { activo: false, porcentaje: 16, metodos: {} };
+            document.getElementById('iva-activo-check').checked = Boolean(iva.activo);
+            document.getElementById('iva-porcentaje-input').value = iva.porcentaje || 16;
             ['efectivo_local', 'efectivo_usd', 'pago_movil', 'transferencia'].forEach(m => {
                 const el = document.getElementById('iva-met-' + m);
-                if (el) el.checked = !!(st.ivaConfig && st.ivaConfig.metodos && st.ivaConfig.metodos[m]);
+                if (el) el.checked = Boolean(iva.metodos && iva.metodos[m]);
             });
 
-            const limitsTxt = document.getElementById('ajustes-plan-limits-txt');
-            if (limitsTxt) {
-                limitsTxt.innerText = `${cfg.nombre} ($${cfg.totalMensualUsd}/mes) • Máx. Empleados: ${cfg.maxEmpleados} • Encargados: ${cfg.maxEncargados} • Socios: ${cfg.maxSocios}`;
+            const perms = st.permisosEncargado || { inv: true, caja: true, pdf: true, syncEmp: false };
+            document.getElementById('perm-enc-inv').checked = Boolean(perms.inv);
+            document.getElementById('perm-enc-caja').checked = Boolean(perms.caja);
+            document.getElementById('perm-enc-pdf').checked = Boolean(perms.pdf);
+            document.getElementById('perm-enc-sync-emp').checked = Boolean(perms.syncEmp);
+
+            const limitsEl = document.getElementById('ajustes-plan-limits-txt');
+            if (limitsEl) {
+                limitsEl.innerText = `${cfgPlan.nombre}${cfgPlan.extraEmployees > 0 ? ` (+${cfgPlan.extraEmployees} empleado extra)` : ''} • Máx. Empleados: ${cfgPlan.maxEmpleados} • Encargado: ${cfgPlan.maxEncargados} • Socios: ${cfgPlan.maxSocios}`;
             }
 
             const contNeg = document.getElementById('lista-negocios-admin');
-            contNeg.innerHTML = stores.map(s => {
-                const est = evaluarEstadoSuscripcionNegocio(s);
-                const sCfg = obtenerConfigPlanNegocio(s);
-                return `
-                    <div class="p-2.5 rounded-xl border ${s.storeId === st.storeId ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-50'} flex justify-between items-center gap-2 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-extrabold text-slate-900 truncate">${s.nombre}</p>
-                            <p class="text-[10px] font-mono text-slate-500">${s.storeId} • ${sCfg.nombre} • ${est.etiqueta}</p>
+            if (contNeg) {
+                contNeg.innerHTML = stores.map(s => {
+                    const est = evaluarEstadoSuscripcionNegocio(s);
+                    const pCfg = obtenerConfigPlanNegocio(s);
+                    return `
+                        <div class="p-2.5 rounded-xl border ${s.storeId === st.storeId ? 'bg-blue-50 border-blue-300' : 'bg-slate-50 border-slate-200'} flex justify-between items-center gap-2 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 truncate">${s.nombre}</p>
+                                <p class="text-[10px] font-mono text-slate-500">ID: ${s.storeId}${s.docIdentidad ? ` • RIF/CI: ${s.docIdentidad}` : ''}</p>
+                                <p class="text-[10px] font-bold text-slate-700">${pCfg.nombre} ($${pCfg.totalMensualUsd}/mes) • <span class="${est.habilitado ? 'text-emerald-700' : 'text-red-600'}">${est.etiqueta}</span></p>
+                            </div>
+                            <button type="button" onclick="cambiarNegocioActivo('${s.storeId}')" class="bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0">Activar</button>
                         </div>
-                        <button type="button" onclick="cambiarNegocioActivo('${s.storeId}')" class="bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0">Activar</button>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            }
 
             const contEq = document.getElementById('lista-equipo-vinculado');
-            const eq = st.equipo || [];
-            contEq.innerHTML = eq.length === 0
-                ? `<p class="text-xs text-slate-400">---</p>`
-                : eq.map((m, idx) => `
-                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs">
-                        <div>
-                            <p class="font-bold text-slate-800">${m.label || m.email || m.deviceId}</p>
-                            <p class="text-[10px] text-blue-700 font-bold uppercase">${m.role}</p>
+            if (contEq) {
+                const eq = st.equipo || [];
+                if (eq.length === 0) {
+                    contEq.innerHTML = `<p class="text-[11px] text-slate-400">No hay otros dispositivos vinculados a este negocio.</p>`;
+                } else {
+                    contEq.innerHTML = eq.map((m, idx) => `
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs">
+                            <div>
+                                <p class="font-bold text-slate-800">${m.label || (m.role || '').toUpperCase()}</p>
+                                <p class="text-[10px] text-slate-500">${m.email ? `${m.email} • ` : ''}Rol: ${m.role}</p>
+                            </div>
+                            <button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-lg text-[10px]">Desvincular</button>
                         </div>
-                        <button type="button" onclick="desvincularDispositivo(${idx})" class="text-red-600 font-bold text-xs bg-red-50 px-2.5 py-1 rounded-lg">Desvincular</button>
-                    </div>
-                `).join('');
+                    `).join('');
+                }
+            }
+        }
 
-            const p = st.permisosEncargado || {};
-            document.getElementById('perm-enc-inv').checked = !!p.inv;
-            document.getElementById('perm-enc-caja').checked = !!p.caja;
-            document.getElementById('perm-enc-pdf').checked = !!p.pdf;
-            document.getElementById('perm-enc-sync-emp').checked = !!p.syncEmp;
+        function desvincularDispositivo(idx) {
+            if (verificarBloqueoNegocioActivo()) return;
+            const st = obtenerTiendaActiva();
+            if (!st || !Array.isArray(st.equipo)) return;
+            const removido = st.equipo[idx];
+            st.equipo.splice(idx, 1);
+            if (removido && removido.uid && Array.isArray(st.memberUids)) {
+                st.memberUids = st.memberUids.filter(u => u !== removido.uid);
+            }
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso('Dispositivo desvinculado del negocio.', 'Equipo');
         }
 
         function guardarTasaUsd() {
             if (verificarBloqueoNegocioActivo()) return;
             const st = obtenerTiendaActiva();
-            const nuevaTasa = parseFloat(document.getElementById('input-tasa-usd').value) || 0;
-            if (nuevaTasa <= 0) return mostrarAviso('Ingresa una tasa de cambio mayor que 0.', 'Tasa Inválida');
-
-            st.tasaUsdLocal = nuevaTasa;
-            (st.inventario || []).forEach(p => {
-                const vUsd = obtenerPrecioVentaUsd(p, st);
-                const cUsd = obtenerPrecioCompraUsd(p, st);
-                const invUsd = obtenerInversionTotalUsd(p, st);
-                const stock = Number(p.stock || 0);
-                p.ventaUsd = vUsd;
-                p.compraUsd = cUsd;
-                p.inversionTotalUsd = invUsd;
-                p.costoUnitarioUsd = stock > 0 ? (invUsd / stock) : cUsd;
-                p.venta = vUsd * nuevaTasa;
-                p.compra = cUsd * nuevaTasa;
-                p.inversionTotal = invUsd * nuevaTasa;
-                p.costoUnitarioReal = p.costoUnitarioUsd * nuevaTasa;
-            });
-
+            const val = parseFloat(document.getElementById('input-tasa-usd').value);
+            if (!val || val <= 0) return mostrarAviso('Ingresa una tasa válida mayor a 0.', 'Tasa de Cambio');
+            st.tasaUsdLocal = val;
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso(`Tasa actualizada: 1 USD = ${formatLocal(nuevaTasa)}. Precios en bolívares recalculados manteniendo el precio base en USD.`, 'Tasa Guardada');
+            mostrarAviso('Tasa de cambio actualizada en moneda local.', 'Tasa Guardada');
         }
 
         function guardarCapitalInicial() {
@@ -4893,17 +5095,16 @@
             const st = obtenerTiendaActiva();
             const tasa = obtenerTasaLocal(st);
             const monto = parseFloat(document.getElementById('input-capital-negocio').value) || 0;
-            const moneda = document.getElementById('input-capital-moneda').value;
-            const capLocal = moneda === 'usd' ? (monto * tasa) : monto;
-
-            st.capitalInicial = capLocal;
-            if (moneda === 'usd') {
-                st.saldos.efectivo_usd = monto;
+            const mon = document.getElementById('input-capital-moneda').value;
+            const capUsd = mon === 'usd' ? monto : (monto / tasa);
+            st.capitalInicial = capUsd;
+            if (mon === 'usd') {
+                st.saldos.efectivo_usd = Number(st.saldos.efectivo_usd || 0) + monto;
             } else {
-                st.saldos.efectivo_local = capLocal;
+                st.saldos.efectivo_local = Number(st.saldos.efectivo_local || 0) + monto;
             }
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Capital inicial guardado.', 'Capital Actualizado');
+            mostrarAviso('Capital inicial guardado correctamente.', 'Capital');
         }
 
         function guardarConfigIva() {
@@ -4920,55 +5121,7 @@
                 }
             };
             guardarTodo({ syncCloud: true, syncUser: false });
-        }
-
-        function crearNegocio() {
-            if (verificarBloqueoNegocioActivo()) return;
-            const nombre = document.getElementById('nuevo-negocio-nombre').value.trim();
-            const rif = document.getElementById('nuevo-negocio-rif').value.trim();
-            if (!nombre || !rif) return mostrarAviso('Ingresa el nombre y cédula o RIF del nuevo negocio.', 'Datos Requeridos');
-
-            const nueva = crearEstructuraTienda(nombre, rif, currentUser);
-            stores.push(nueva);
-            activeStoreId = nueva.storeId;
-            document.getElementById('nuevo-negocio-nombre').value = '';
-            document.getElementById('nuevo-negocio-rif').value = '';
-            guardarTodo({ syncCloud: true, syncUser: true });
-            if (typeof window.escucharTiendaNube === 'function') {
-                window.escucharTiendaNube(nueva.storeId);
-            }
-            actualizarSelectorNegocios();
-            mostrarAviso(`Negocio "${nombre}" creado con ID ${nueva.storeId} y 1 mes gratis de prueba.`, 'Nuevo Negocio');
-        }
-
-        function cambiarNegocioActivo(storeId) {
-            if (!storeId) return;
-            const seleccionada = stores.find(s => s.storeId === storeId || s.id === storeId);
-            if (!seleccionada) return;
-            activeStoreId = seleccionada.storeId || seleccionada.id;
-            localStorage.setItem('gp_active_store_id', activeStoreId);
-            if (currentUser) {
-                currentUser.activeStoreId = activeStoreId;
-                localStorage.setItem('gp_user', JSON.stringify(currentUser));
-            }
-            if (typeof window.escucharTiendaNube === 'function') {
-                window.escucharTiendaNube(activeStoreId);
-            }
-            actualizarSelectorNegocios();
-            renderizarTodo();
-            verificarBloqueoNegocioActivo();
-        }
-
-        function desvincularDispositivo(idx) {
-            if (verificarBloqueoNegocioActivo()) return;
-            const st = obtenerTiendaActiva();
-            const removido = (st.equipo || [])[idx];
-            st.equipo.splice(idx, 1);
-            if (removido && removido.uid && Array.isArray(st.memberUids)) {
-                st.memberUids = st.memberUids.filter(u => u !== removido.uid);
-            }
-            guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Dispositivo desvinculado del negocio.', 'Equipo');
+            calcularTotalesVentaUI();
         }
 
         function guardarPermisosEncargado() {
@@ -4983,7 +5136,45 @@
             guardarTodo({ syncCloud: true, syncUser: false });
         }
 
+        function crearNegocio() {
+            if (verificarBloqueoNegocioActivo()) return;
+            const nombre = document.getElementById('nuevo-negocio-nombre').value.trim();
+            const rif = document.getElementById('nuevo-negocio-rif').value.trim();
+            if (!nombre || !rif) return mostrarAviso('Ingresa el nombre del nuevo negocio y su cédula o RIF.', 'Nuevo Negocio');
+            const nueva = crearEstructuraTienda(nombre, rif, currentUser);
+            stores.push(nueva);
+            activeStoreId = nueva.storeId;
+            document.getElementById('nuevo-negocio-nombre').value = '';
+            document.getElementById('nuevo-negocio-rif').value = '';
+            guardarTodo({ syncCloud: true, syncUser: true });
+            if (typeof window.escucharTiendaNube === 'function') {
+                window.escucharTiendaNube(nueva.storeId);
+            }
+            mostrarAviso(`Negocio "${nombre}" creado con ID ${nueva.storeId} y 1 mes gratis de prueba.`, 'Negocio Creado');
+        }
+
+        function cambiarNegocioActivo(storeId) {
+            const stElegido = stores.find(s => s.storeId === storeId || s.id === storeId);
+            if (!stElegido) return;
+            activeStoreId = stElegido.storeId || stElegido.id;
+            carritoVenta = [];
+            guardarTodo({ syncCloud: false, syncUser: true });
+            if (typeof window.escucharTiendaNube === 'function') {
+                window.escucharTiendaNube(activeStoreId);
+            }
+            const estadoElegido = evaluarEstadoSuscripcionNegocio(stElegido);
+            if (!estadoElegido.habilitado) {
+                mostrarSoloSeccionSuscripcion();
+                verificarBloqueoNegocioActivo();
+                return;
+            }
+            aplicarPermisosRolUI();
+            navegarSeccion('inicio');
+            verificarBloqueoNegocioActivo();
+        }
+
         function eliminarDatosNegocioActual() {
+            if (verificarBloqueoNegocioActivo()) return;
             const st = obtenerTiendaActiva();
             if (!st) return;
             st.inventario = [];
@@ -4992,9 +5183,9 @@
             st.finanzas = [];
             st.alertasConfirmadas = [];
             st.saldos = { efectivo_local: 0, efectivo_usd: 0, banco: 0 };
-            st.capitalInicial = 0;
+            carritoVenta = [];
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso(`Se eliminaron los datos operativos de "${st.nombre}" (ID: ${st.storeId}).`, 'Datos Eliminados');
+            mostrarAviso(`Se eliminaron los registros operativos (inventario, ventas, fiados y caja) de "${st.nombre}".`, 'Datos Eliminados');
         }
 
         function abrirModalSoporte(tipo) {
@@ -5011,82 +5202,100 @@
 
         async function enviarSolicitudSoporteCorreo() {
             const tipo = document.getElementById('soporte-tipo-solicitud').value;
-            const mensaje = document.getElementById('soporte-mensaje-input').value.trim();
-            if (!mensaje) return mostrarAviso('Escribe un mensaje antes de enviar.', 'Campo Requerido');
-
+            const msg = document.getElementById('soporte-mensaje-input').value.trim();
+            if (!msg) return mostrarAviso('Escribe un mensaje antes de enviar.', 'Soporte');
             const st = obtenerTiendaActiva();
-            const payload = {
-                tipo,
-                mensaje,
-                storeId: st ? st.storeId : '',
-                storeName: st ? st.nombre : '',
-                userEmail: (currentUser && currentUser.email) || '',
-                fecha: new Date().toISOString()
-            };
+            const correoUsuario = (currentUser && currentUser.email) || 'No especificado';
+            const bizInfo = st ? `${st.nombre} (${st.storeId})` : 'Sin negocio';
 
             if (typeof window.registrarSolicitudSoporteNube === 'function') {
-                await window.registrarSolicitudSoporteNube(payload);
+                await window.registrarSolicitudSoporteNube({
+                    type: tipo,
+                    message: msg,
+                    userEmail: correoUsuario,
+                    storeId: st ? st.storeId : ''
+                });
             }
 
             const asunto = encodeURIComponent(
                 tipo === 'eliminacion_total'
-                    ? `GestorPro: Solicitud de Eliminación Completa de Datos - ${payload.storeId}`
-                    : `GestorPro: Sugerencia de Usuario - ${payload.storeId}`
+                    ? `GestorPro - Solicitud Eliminación Completa de Datos (${bizInfo})`
+                    : `GestorPro - Sugerencia de Usuario (${bizInfo})`
             );
-            const cuerpo = encodeURIComponent(
-                `Tipo: ${tipo}\nNegocio: ${payload.storeName} (${payload.storeId})\nCorreo usuario: ${payload.userEmail}\n\nDetalle:\n${mensaje}`
-            );
-
+            const cuerpo = encodeURIComponent(`Usuario: ${correoUsuario}\nNegocio: ${bizInfo}\nTipo: ${tipo}\n\nDetalle:\n${msg}`);
             cerrarModalSoporte();
             window.location.href = `mailto:${SOPORTE_EMAIL}?subject=${asunto}&body=${cuerpo}`;
         }
 
-        function actualizarSelectorNegocios() {
+        function renderSelectNegocios() {
             const sel = document.getElementById('select-negocio-activo');
-            const st = obtenerTiendaActiva();
-            if (!sel || !st) return;
-            sel.innerHTML = stores.map(s => `<option value="${s.storeId}" ${s.storeId === st.storeId ? 'selected' : ''}>${s.nombre}</option>`).join('');
+            if (!sel) return;
+            const stAct = obtenerTiendaActiva();
+            sel.innerHTML = stores.map(s => `<option value="${s.storeId || s.id}" ${(stAct && (s.storeId || s.id) === (stAct.storeId || stAct.id)) ? 'selected' : ''}>${s.nombre}</option>`).join('');
         }
 
         function renderizarTodo() {
+            if (!currentUser) return;
             const st = obtenerTiendaActiva();
             if (st) limpiarCacheYDatosInexistentes(st);
-            actualizarSelectorNegocios();
+            renderSelectNegocios();
+            actualizarIndicadorConexion();
+            const estado = evaluarEstadoSuscripcionNegocio(st);
+            forzarVistaSoloSuscripcion(estado.habilitado);
+            if (!estado.habilitado) {
+                renderSuscripcion();
+                verificarBloqueoNegocioActivo();
+                return;
+            }
+            aplicarPermisosRolUI();
             actualizarResumenYGraficas();
             renderInventario();
+            actualizarSelectVentas();
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
             renderDeudas();
             renderVentas();
+            actualizarSelectDanados();
             renderCaja();
             renderSuscripcion();
             renderAjustes();
             renderSolicitudesQRParaDueno();
-            aplicarPermisosRolUI();
+            verificarBloqueoNegocioActivo();
         }
 
         (async function initApp() {
             cambiarIdioma(currentLang);
             actualizarIndicadorConexion();
+            if (navigator.onLine && typeof window.sincronizarHoraServidorNube === 'function') {
+                await window.sincronizarHoraServidorNube();
+            }
 
             if (pendingWaitingApproval && pendingWaitingApproval.storeId && pendingWaitingApproval.uid) {
                 document.getElementById('auth-screen').classList.remove('hidden');
                 document.getElementById('app-header').classList.add('hidden');
                 document.getElementById('app-main').classList.add('hidden');
                 document.getElementById('qr-waiting-detalle').innerHTML =
-                    `Tu solicitud para <b>${pendingWaitingApproval.storeName || pendingWaitingApproval.storeId}</b> (${pendingWaitingApproval.role.toUpperCase()}) está pendiente de aprobación por el dueño.`;
+                    `Tu solicitud para <b>${pendingWaitingApproval.storeName || pendingWaitingApproval.storeId}</b> como <b>${(pendingWaitingApproval.role || '').toUpperCase()}</b> sigue pendiente de aceptación por el dueño.`;
                 irPasoAuth('qr-waiting');
-                if (navigator.onLine && typeof window.escucharMiSolicitudIngresoQR === 'function') {
+                if (typeof window.escucharMiSolicitudIngresoQR === 'function') {
                     window.escucharMiSolicitudIngresoQR(pendingWaitingApproval.storeId, pendingWaitingApproval.uid);
                 }
                 return;
             }
 
             if (currentUser && stores.length > 0) {
-                await entrarAppPrincipal();
+                entrarAppPrincipal();
             } else {
                 document.getElementById('auth-screen').classList.remove('hidden');
                 irPasoAuth('welcome');
             }
         })();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
