@@ -22,6 +22,7 @@
             #print-area { position: absolute; left: 0; top: 0; width: 100%; }
         }
     </style>
+    <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
 
@@ -210,7 +211,7 @@
                         📷 <span data-i18n="btn_scan_team_txt">Escanear QR para Unirme (Socio / Encargado / Empleado)</span>
                     </button>
                 </div>
-                <p data-i18n="dev_credit" class="text-[10px] text-center text-slate-400">Desarrollado por Joelvy José Salazar Vargas</p>
+                <p data-i18n="dev_credit" class="text-[10px] text-center text-slate-400">Desarrollado por Joelbi José Salazar Vargas</p>
             </div>
         </div>
 
@@ -361,7 +362,7 @@
                 <button type="button" onclick="cerrarModalTerminos()" class="text-slate-500 font-bold px-2">✕</button>
             </div>
             <div class="p-4 overflow-y-auto text-xs text-slate-600 space-y-2.5 leading-relaxed">
-                <p><b>1. Titular y Distribución GitHub:</b> GestorPro es desarrollado por <b>Joelvy José Salazar Vargas</b> y se distribuye directamente desde GitHub, sin publicidad, AdMob ni Google Play.</p>
+                <p><b>1. Titular y Distribución GitHub:</b> GestorPro es desarrollado por <b>Joelbi José Salazar Vargas</b> y se distribuye directamente desde GitHub, sin publicidad, AdMob ni Google Play.</p>
                 <p><b>2. Almacenamiento en Firebase y Recuperación:</b> Todos los registros de cuentas, negocios, inventario, ventas, fiados y caja se guardan en Firebase para recuperar tu sesión con tu correo electrónico si pierdes el teléfono. Solo los archivos PDF descargados se guardan en tu teléfono o computadora.</p>
                 <p><b>3. ID Único por Negocio, Fecha de Ingreso y Prueba Gratis:</b> Cada negocio tiene su propio ID único y una fecha de ingreso inmutable. Cada negocio incluye <b>1 mes gratis de prueba</b> con todas las funciones habilitadas.</p>
                 <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar el mes de prueba, cada negocio paga su suscripción por separado en el día de su fecha de ingreso o antes según su plan: <b>Plan 1 Individual ($6/mes, 1 teléfono)</b>, <b>Plan 2 Negocio ($10/mes, Dueño + hasta 2 empleados)</b> o <b>Plan 3 Empresa ($23/mes, Dueños/Socios + Encargado + hasta 5 empleados)</b>, más <b>$2/mes adicionales</b> por cada empleado extra sincronizado, al precio del Banco de Venezuela (BCV) del día del pago. Si no paga o el desarrollador inhabilita la cuenta, se restringe el acceso a todos los vinculados a ese negocio.</p>
@@ -424,7 +425,7 @@
 
         <div class="p-3 border-t border-slate-200 space-y-2">
             <button type="button" onclick="cerrarSesion()" class="w-full py-2 text-xs font-bold text-red-600 bg-red-50 rounded-xl hover:bg-red-100" data-i18n="btn_logout">🚪 Cerrar Sesión</button>
-            <p data-i18n="dev_credit" class="text-[9px] text-center text-slate-400">© Joelvy José Salazar Vargas</p>
+            <p data-i18n="dev_credit" class="text-[9px] text-center text-slate-400">© Joelbi José Salazar Vargas</p>
         </div>
     </aside>
 
@@ -1458,7 +1459,7 @@
                 btn_save: "Guardar",
                 btn_create: "Crear",
                 btn_close: "✕ Cerrar",
-                dev_credit: "Desarrollado por Joelvy José Salazar Vargas",
+                dev_credit: "Desarrollado por Joelbi José Salazar Vargas",
                 welcome_title: "Administra tu negocio fácil y seguro",
                 welcome_sub: "Controla ventas, fiados, caja multimoneda e inventario. 1 mes de prueba gratis por negocio.",
                 btn_start: "Empezar (Crear Cuenta Nueva)",
@@ -1604,9 +1605,9 @@
                 sync_title: "🔗 Sincronización de Equipo por QR",
                 sync_desc: "Al escanear este QR en inicio, el usuario deberá registrarse con correo y contraseña para vincularse a",
                 lbl_select_role: "Selecciona el rol del dispositivo a vincular:",
-                role_opt_emp: "👷 Empleado (Máx. 2 por negocio)",
-                role_opt_mgr: "📋 Encargado (Máx. 1 por negocio)",
-                role_opt_ptr: "🤝 Socio (Máx. 3 por negocio)",
+                role_opt_emp: "👷 Empleado (Plan 2: hasta 2 • Plan 3: hasta 5 + extras)",
+                role_opt_mgr: "📋 Encargado (Solo Plan 3: máx. 1)",
+                role_opt_ptr: "🤝 Socio (Solo Plan 3)",
                 btn_scan_other_qr: "📷 Escanear QR de otro Negocio",
                 sub_section_title: "💳 Suscripción del Negocio",
                 lbl_biz_id: "ID del Negocio:",
@@ -1614,7 +1615,7 @@
                 pm_data_title: "🏦 Datos de Pago Móvil",
                 qr_image_label: "📱 Código QR de Pago Móvil",
                 lbl_plan_select: "Plan *",
-                sub_plan_note: "Son $6 mensuales o $15 por 3 meses a precios del Banco Central de Venezuela.",
+                sub_plan_note: "Plan 1: $6/mes • Plan 2: $10/mes • Plan 3: $23/mes (+$2/mes por empleado extra) a tasa del Banco Central de Venezuela.",
                 lbl_ref_number: "Número de Referencia del Pago Móvil *",
                 btn_send_wa_sub: "📲 Enviar Confirmación por WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Enviar Confirmación por Correo (joelvysalazar0406@gmail.com)",
@@ -1631,12 +1632,12 @@
                 my_businesses_title: "🏢 Mis Negocios Independientes",
                 my_businesses_desc: "Cada negocio recibe su propio ID único, fecha de ingreso y suscripción independiente.",
                 linked_devices_title: "👥 Dispositivos Vinculados a este Negocio",
-                role_limits_txt: "Límites: Máx. 2 Empleados, 1 Encargado, 3 Socios.",
+                role_limits_txt: "Plan 1: Solo Dueño • Plan 2: Dueño + hasta 2 Empleados • Plan 3: Dueños/Socios + Encargado + hasta 5 Empleados (+$2/mes por empleado extra).",
                 mgr_perms_title: "🛡️ Autorizaciones del Encargado",
                 perm_inv: "Gestionar Inventario y Precios",
                 perm_cash: "Registrar Gastos, Dañados y Ver Caja",
                 perm_pdf: "Descargar Reportes PDF",
-                perm_sync_emp: "Autorizar sincronizar Empleados (máx. 2)",
+                perm_sync_emp: "Autorizar sincronizar Empleados (según cupo del plan)",
                 data_privacy_title: "🗂️ Datos del Negocio, Soporte y Privacidad",
                 btn_delete_biz_data: "🗑️ Eliminar Datos de este Negocio",
                 btn_send_suggestion: "💡 Enviar Sugerencias a Soporte",
@@ -1656,7 +1657,7 @@
                 btn_save: "Save",
                 btn_create: "Create",
                 btn_close: "✕ Close",
-                dev_credit: "Developed by Joelvy José Salazar Vargas",
+                dev_credit: "Developed by Joelbi José Salazar Vargas",
                 welcome_title: "Manage your business easily and safely",
                 welcome_sub: "Control sales, credits, multi-currency cash and inventory. 1 free trial month per business.",
                 btn_start: "Get Started (Create Account)",
@@ -1802,9 +1803,9 @@
                 sync_title: "🔗 Team QR Synchronization",
                 sync_desc: "When scanning this QR on start, the user must register with email and password to link to",
                 lbl_select_role: "Select the role for the device to link:",
-                role_opt_emp: "👷 Employee (Max. 2 per business)",
-                role_opt_mgr: "📋 Manager (Max. 1 per business)",
-                role_opt_ptr: "🤝 Partner (Max. 3 per business)",
+                role_opt_emp: "👷 Employee (Plan 2: up to 2 • Plan 3: up to 5 + extras)",
+                role_opt_mgr: "📋 Manager (Plan 3 only: max. 1)",
+                role_opt_ptr: "🤝 Partner (Plan 3 only)",
                 btn_scan_other_qr: "📷 Scan Another Business QR",
                 sub_section_title: "💳 Business Subscription",
                 lbl_biz_id: "Business ID:",
@@ -1812,7 +1813,7 @@
                 pm_data_title: "🏦 Pago Móvil Details",
                 qr_image_label: "📱 Pago Móvil QR Code",
                 lbl_plan_select: "Plan *",
-                sub_plan_note: "It is $6 per month or $15 for 3 months at Banco Central de Venezuela prices.",
+                sub_plan_note: "Plan 1: $6/mo • Plan 2: $10/mo • Plan 3: $23/mo (+$2/mo per extra employee) at Banco Central de Venezuela rate.",
                 lbl_ref_number: "Pago Móvil Reference Number *",
                 btn_send_wa_sub: "📲 Send Confirmation via WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Send Confirmation via Email (joelvysalazar0406@gmail.com)",
@@ -1829,12 +1830,12 @@
                 my_businesses_title: "🏢 My Independent Businesses",
                 my_businesses_desc: "Each business receives its own unique ID, join date and separate subscription.",
                 linked_devices_title: "👥 Devices Linked to This Business",
-                role_limits_txt: "Limits: Max. 2 Employees, 1 Manager, 3 Partners.",
+                role_limits_txt: "Plan 1: Owner Only • Plan 2: Owner + up to 2 Employees • Plan 3: Owners/Partners + Manager + up to 5 Employees (+$2/mo per extra employee).",
                 mgr_perms_title: "🛡️ Manager Permissions",
                 perm_inv: "Manage Inventory & Prices",
                 perm_cash: "Record Expenses, Damaged & View Cash",
                 perm_pdf: "Download PDF Reports",
-                perm_sync_emp: "Authorize syncing Employees (max. 2)",
+                perm_sync_emp: "Authorize syncing Employees (per plan limit)",
                 data_privacy_title: "🗂️ Business Data, Support & Privacy",
                 btn_delete_biz_data: "🗑️ Delete Data of This Business",
                 btn_send_suggestion: "💡 Send Suggestions to Support",
@@ -1854,7 +1855,7 @@
                 btn_save: "Salvar",
                 btn_create: "Criar",
                 btn_close: "✕ Fechar",
-                dev_credit: "Desenvolvido por Joelvy José Salazar Vargas",
+                dev_credit: "Desenvolvido por Joelbi José Salazar Vargas",
                 welcome_title: "Gerencie seu negócio com facilidade e segurança",
                 welcome_sub: "Controle vendas, fiados, caixa multimoeda e estoque. 1 mês grátis de teste por negócio.",
                 btn_start: "Começar (Criar Conta Nova)",
@@ -2000,9 +2001,9 @@
                 sync_title: "🔗 Sincronização de Equipe por QR",
                 sync_desc: "Ao escanear este QR no início, o usuário deverá cadastrar-se com e-mail e senha para vincular-se a",
                 lbl_select_role: "Selecione o cargo do aparelho a vincular:",
-                role_opt_emp: "👷 Funcionário (Máx. 2 por negócio)",
-                role_opt_mgr: "📋 Gerente (Máx. 1 por negócio)",
-                role_opt_ptr: "🤝 Sócio (Máx. 3 por negócio)",
+                role_opt_emp: "👷 Funcionário (Plano 2: até 2 • Plano 3: até 5 + extras)",
+                role_opt_mgr: "📋 Gerente (Apenas Plano 3: máx. 1)",
+                role_opt_ptr: "🤝 Sócio (Apenas Plano 3)",
                 btn_scan_other_qr: "📷 Escanear QR de outro Negocio",
                 sub_section_title: "💳 Assinatura do Negócio",
                 lbl_biz_id: "ID do Negócio:",
@@ -2010,7 +2011,7 @@
                 pm_data_title: "🏦 Dados do Pago Móvil",
                 qr_image_label: "📱 Código QR do Pago Móvil",
                 lbl_plan_select: "Plano *",
-                sub_plan_note: "São $6 mensais ou $15 por 3 meses a preços do Banco Central da Venezuela.",
+                sub_plan_note: "Plano 1: $6/mês • Plano 2: $10/mês • Plano 3: $23/mês (+$2/mês por funcionário extra) na taxa do Banco Central da Venezuela.",
                 lbl_ref_number: "Número de Referência do Pago Móvil *",
                 btn_send_wa_sub: "📲 Enviar Confirmação por WhatsApp (04121988110)",
                 btn_send_email_sub: "✉️ Enviar Confirmação por E-mail (joelvysalazar0406@gmail.com)",
@@ -2027,12 +2028,12 @@
                 my_businesses_title: "🏢 Meus Negócios Independentes",
                 my_businesses_desc: "Cada negócio recebe seu próprio ID único, data de entrada e assinatura separada.",
                 linked_devices_title: "👥 Aparelhos Vinculados a este Negócio",
-                role_limits_txt: "Limites: Máx. 2 Funcionários, 1 Gerente, 3 Sócios.",
+                role_limits_txt: "Plano 1: Apenas Dono • Plano 2: Dono + até 2 Funcionários • Plano 3: Donos/Sócios + Gerente + até 5 Funcionários (+$2/mês por funcionário extra).",
                 mgr_perms_title: "🛡️ Permissões do Gerente",
                 perm_inv: "Gerenciar Estoque e Preços",
                 perm_cash: "Registrar Despesas, Danificados e Ver Caixa",
                 perm_pdf: "Baixar Relatórios PDF",
-                perm_sync_emp: "Autorizar sincronizar Funcionários (máx. 2)",
+                perm_sync_emp: "Autorizar sincronizar Funcionários (conforme limite do plano)",
                 data_privacy_title: "🗂️ Dados do Negócio, Suporte e Privacidade",
                 btn_delete_biz_data: "🗑️ Excluir Dados deste Negocio",
                 btn_send_suggestion: "💡 Enviar Sugestões ao Suporte",
@@ -2362,7 +2363,7 @@
                 memberUids: [ownerUid],
                 nombre,
                 docIdentidad: docIdentidad || '',
-                ownerName: (ownerProfile && ownerProfile.name) || 'Joelvy José Salazar Vargas',
+                ownerName: (ownerProfile && ownerProfile.name) || 'Joelbi José Salazar Vargas',
                 ownerEmail: (ownerProfile && ownerProfile.email) || '',
                 createdAt: ahora,
                 trialEndsAt: trialEndsAt,
@@ -3189,7 +3190,7 @@
             const uid = pendingReg.uid || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || ('local_' + Date.now());
             currentUser = {
                 uid: uid,
-                name: 'Joelvy José Salazar Vargas',
+                name: 'Joelbi José Salazar Vargas',
                 email: pendingReg.email || '',
                 role: 'dueno',
                 createdAt: Date.now()
@@ -4393,7 +4394,7 @@
                     ${v.comprobante ? `<p><b>Ref. Pago:</b> ${v.comprobante}</p>` : ''}
                     <hr style="margin:6px 0;border-top:1px dashed #000;">
                     <p style="font-size:14px;font-weight:bold;">TOTAL: ${formatLocal(v.total)}</p>
-                    <p style="text-align:center;margin-top:8px;font-size:10px;">GestorPro • Joelvy José Salazar Vargas</p>
+                    <p style="text-align:center;margin-top:8px;font-size:10px;">GestorPro • Joelbi José Salazar Vargas</p>
                 </div>
             `;
             window.print();
@@ -4891,7 +4892,7 @@
                         <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Monto</th></tr>
                         ${filasFinanzas || '<tr><td colspan="4">Sin registros</td></tr>'}
                     </table>
-                    <p style="margin-top:14px;font-size:10px;color:#64748b;">Generado por GestorPro • Desarrollado por Joelvy José Salazar Vargas</p>
+                    <p style="margin-top:14px;font-size:10px;color:#64748b;">Generado por GestorPro • Desarrollado por Joelbi José Salazar Vargas</p>
                 </div>
             `;
             window.print();

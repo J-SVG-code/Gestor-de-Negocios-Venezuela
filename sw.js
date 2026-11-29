@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gestorpro-v10-github';
+const CACHE_NAME = 'gestorpro-v11-github';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './styles.css',
   './icono-192.png',
   './icono-512.png',
   './qr-pago-movil.jpg',
