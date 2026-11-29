@@ -34,7 +34,7 @@
                 <p id="bloqueo-biz-id" class="text-[11px] font-mono bg-slate-100 text-slate-700 py-1 px-2.5 rounded-lg inline-block font-bold"></p>
             </div>
             <p id="bloqueo-motivo-texto" data-i18n="locked_desc" class="text-xs text-slate-600 leading-relaxed">
-                El periodo de prueba o suscripción de este negocio ha finalizado o fue inhabilitado. El acceso está restringido para todos los usuarios vinculados a este negocio hasta regularizar el pago ($6 por 1 mes o $15 por 3 meses a tasa BCV).
+                El periodo de prueba o suscripción de este negocio ha finalizado o fue inhabilitado. El acceso está restringido para todos los usuarios vinculados a este negocio hasta regularizar el pago (Plan 1: $6/mes, Plan 2: $10/mes o Plan 3: $23/mes + $2/mes por empleado extra a tasa BCV).
             </p>
             <div class="space-y-2 pt-1">
                 <button id="btn-ir-suscripcion-bloqueo" type="button" onclick="irASuscripcionDesdeBloqueo()" data-i18n="btn_go_subscription" class="w-full bg-blue-900 text-white font-extrabold py-3 rounded-xl text-xs hover:bg-blue-800 transition">
@@ -364,7 +364,7 @@
                 <p><b>1. Titular y Distribución GitHub:</b> GestorPro es desarrollado por <b>Joelvy José Salazar Vargas</b> y se distribuye directamente desde GitHub, sin publicidad, AdMob ni Google Play.</p>
                 <p><b>2. Almacenamiento en Firebase y Recuperación:</b> Todos los registros de cuentas, negocios, inventario, ventas, fiados y caja se guardan en Firebase para recuperar tu sesión con tu correo electrónico si pierdes el teléfono. Solo los archivos PDF descargados se guardan en tu teléfono o computadora.</p>
                 <p><b>3. ID Único por Negocio, Fecha de Ingreso y Prueba Gratis:</b> Cada negocio tiene su propio ID único y una fecha de ingreso inmutable. Cada negocio incluye <b>1 mes gratis de prueba</b> con todas las funciones habilitadas.</p>
-                <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar el mes de prueba, cada negocio paga su suscripción por separado en el día de su fecha de ingreso o antes: <b>$6 por 1 mes</b> o <b>$15 por 3 meses</b> al precio del Banco de Venezuela (BCV) del día del pago. Si no paga o el desarrollador inhabilita la cuenta, se restringe el acceso a todos los vinculados a ese negocio.</p>
+                <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar el mes de prueba, cada negocio paga su suscripción por separado en el día de su fecha de ingreso o antes según su plan: <b>Plan 1 Individual ($6/mes, 1 teléfono)</b>, <b>Plan 2 Negocio ($10/mes, Dueño + hasta 2 empleados)</b> o <b>Plan 3 Empresa ($23/mes, Dueños/Socios + Encargado + hasta 5 empleados)</b>, más <b>$2/mes adicionales</b> por cada empleado extra sincronizado, al precio del Banco de Venezuela (BCV) del día del pago. Si no paga o el desarrollador inhabilita la cuenta, se restringe el acceso a todos los vinculados a ese negocio.</p>
                 <p><b>5. Vinculación por QR y Privacidad:</b> Al escanear un QR de socio, encargado o empleado, el usuario debe registrarse con correo y contraseña y esperar la aceptación del dueño del negocio hasta que el dueño desvincule el dispositivo. Desde Ajustes puedes eliminar los datos del negocio o solicitar la eliminación completa de tus datos a <b>joelvysalazar0406@gmail.com</b>.</p>
                 <p id="terms-3m-clause"><b>6. Eliminación por Impago de Suscripción:</b> Al pasarse 3 meses sin pagar la suscripción de la cuenta, la cuenta será eliminada por completo.</p>
             </div>
@@ -852,9 +852,9 @@
                 <div>
                     <label data-i18n="lbl_select_role" class="block text-[11px] font-bold text-slate-700 mb-1">Selecciona el rol del dispositivo a vincular:</label>
                     <select id="qr-invite-role" onchange="generarQRPorRol()" class="w-full p-2.5 text-xs border-2 border-blue-600 rounded-xl bg-blue-50 font-bold text-blue-950">
-                        <option value="empleado" data-i18n="role_opt_emp">👷 Empleado (Máx. 2 por negocio)</option>
-                        <option value="encargado" data-i18n="role_opt_mgr">📋 Encargado (Máx. 1 por negocio)</option>
-                        <option value="socio" data-i18n="role_opt_ptr">🤝 Socio (Máx. 3 por negocio)</option>
+                        <option value="empleado">👷 Empleado (Según plan + extras)</option>
+                        <option value="encargado">📋 Encargado (Solo Plan 3)</option>
+                        <option value="socio">🤝 Socio (Solo Plan 3)</option>
                     </select>
                 </div>
 
@@ -893,6 +893,10 @@
                 <p class="text-xs font-mono bg-white/10 px-3 py-2 rounded-xl">
                     <b data-i18n="lbl_biz_id">ID del Negocio:</b> <span id="sub-biz-id" class="text-amber-300 font-bold">--</span>
                 </p>
+                <div class="bg-white/10 px-3 py-2 rounded-xl text-[11px] space-y-0.5">
+                    <p><b>Plan actual del negocio:</b> <span id="sub-plan-actual-nombre" class="text-amber-300 font-extrabold">Plan 1 - Individual ($6/mes)</span></p>
+                    <p class="text-blue-100"><b>Cupo de sincronización:</b> <span id="sub-plan-actual-cupo">1 teléfono (Solo Dueño)</span></p>
+                </div>
                 <p class="text-[11px] text-blue-100 leading-relaxed">
                     <b data-i18n="lbl_join_date">Fecha de ingreso:</b> <span id="sub-fecha-ingreso">--</span>
                 </p>
@@ -903,7 +907,7 @@
                     ⏳ Conteo regresivo: <span id="sub-countdown-bloqueo">--d --h --m --s</span>
                 </p>
                 <p data-i18n="sub_rules_info" class="text-[11px] text-amber-200 leading-relaxed">
-                    Son $6 mensuales o $15 por 3 meses a precios del Banco Central de Venezuela.
+                    Todos los planes incluyen sincronización en la nube y todas las funciones. Solo cambia el límite de teléfonos sincronizados por negocio (+$2/mes por empleado extra).
                 </p>
             </div>
 
@@ -925,12 +929,23 @@
 
                 <div class="space-y-3 pt-1">
                     <div>
-                        <label data-i18n="lbl_plan_select" class="block text-[11px] font-bold text-slate-700 mb-1">Plan *</label>
-                        <select id="sub-plan-select" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
-                            <option value="1_mes|$6|1 mes">$6 mensuales</option>
-                            <option value="3_meses|$15|3 meses">$15 por 3 meses</option>
+                        <label data-i18n="lbl_plan_select" class="block text-[11px] font-bold text-slate-700 mb-1">Selecciona tu Plan Mensual *</label>
+                        <select id="sub-plan-select" onchange="actualizarResumenPlanSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
+                            <option value="plan1">Plan 1 ($6/mes) - Solo Dueño (1 teléfono)</option>
+                            <option value="plan2">Plan 2 ($10/mes) - Dueño + hasta 2 Empleados</option>
+                            <option value="plan3">Plan 3 ($23/mes) - Dueños/Socios + Encargado + hasta 5 Empleados</option>
                         </select>
-                        <p data-i18n="sub_plan_note" class="text-[11px] font-bold text-slate-600 mt-1">Son $6 mensuales o $15 por 3 meses a precios del Banco Central de Venezuela.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Empleados Extra Adicionales (+$2/mes cada uno)</label>
+                        <input type="number" id="sub-extra-emp-input" min="0" max="50" value="0" oninput="actualizarResumenPlanSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
+                    </div>
+
+                    <div id="sub-plan-resumen-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1 text-emerald-950">
+                        <p id="sub-plan-detalle-alcance" class="font-bold">Incluye: Solo Dueño (1 dispositivo) • Nube activa</p>
+                        <p id="sub-plan-total-usd" class="text-sm font-black text-emerald-800">Total mensual: $6.00 USD (a tasa BCV)</p>
+                        <p id="sub-plan-total-bs" class="text-[11px] font-bold text-slate-700">Equivalente estimado: Bs. 6.00</p>
                     </div>
 
                     <div>
@@ -1016,7 +1031,7 @@
 
             <div id="owner-team-control-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <h2 data-i18n="linked_devices_title" class="text-xs font-extrabold text-slate-800">👥 Dispositivos Vinculados a este Negocio</h2>
-                <p data-i18n="role_limits_txt" class="text-[11px] text-slate-500">Límites: Máx. 2 Empleados, 1 Encargado, 3 Socios.</p>
+                <p id="ajustes-plan-limits-txt" class="text-[11px] text-slate-600 font-bold">Límites según el plan activo de este negocio (+$2/mes por empleado extra).</p>
                 <div id="lista-equipo-vinculado" class="space-y-2"></div>
 
                 <div class="pt-3 border-t border-slate-100 space-y-2">
@@ -1024,7 +1039,7 @@
                     <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="perm-enc-inv" onchange="guardarPermisosEncargado()"> <span data-i18n="perm_inv">Gestionar Inventario y Precios</span></label>
                     <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="perm-enc-caja" onchange="guardarPermisosEncargado()"> <span data-i18n="perm_cash">Registrar Gastos, Dañados y Ver Caja</span></label>
                     <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="perm-enc-pdf" onchange="guardarPermisosEncargado()"> <span data-i18n="perm_pdf">Descargar Reportes PDF</span></label>
-                    <label class="flex items-center gap-2 text-xs font-bold text-blue-800"><input type="checkbox" id="perm-enc-sync-emp" onchange="guardarPermisosEncargado()"> <span data-i18n="perm_sync_emp">Autorizar sincronizar Empleados (máx. 2)</span></label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-blue-800"><input type="checkbox" id="perm-enc-sync-emp" onchange="guardarPermisosEncargado()"> <span data-i18n="perm_sync_emp">Autorizar sincronizar Empleados (según límite del plan)</span></label>
                 </div>
             </div>
 
@@ -1595,7 +1610,7 @@
                 btn_scan_other_qr: "📷 Escanear QR de otro Negocio",
                 sub_section_title: "💳 Suscripción del Negocio",
                 lbl_biz_id: "ID del Negocio:",
-                sub_rules_info: "Son $6 mensuales o $15 por 3 meses a precios del Banco Central de Venezuela.",
+                sub_rules_info: "Todos los planes incluyen sincronización en la nube y todas las funciones. Solo cambia el límite de teléfonos sincronizados por negocio (+$2/mes por empleado extra).",
                 pm_data_title: "🏦 Datos de Pago Móvil",
                 qr_image_label: "📱 Código QR de Pago Móvil",
                 lbl_plan_select: "Plan *",
@@ -1793,7 +1808,7 @@
                 btn_scan_other_qr: "📷 Scan Another Business QR",
                 sub_section_title: "💳 Business Subscription",
                 lbl_biz_id: "Business ID:",
-                sub_rules_info: "It is $6 per month or $15 for 3 months at Banco Central de Venezuela prices.",
+                sub_rules_info: "All plans include cloud sync and all features. Only the synced phone limit per business changes (+$2/month per extra employee).",
                 pm_data_title: "🏦 Pago Móvil Details",
                 qr_image_label: "📱 Pago Móvil QR Code",
                 lbl_plan_select: "Plan *",
@@ -1991,7 +2006,7 @@
                 btn_scan_other_qr: "📷 Escanear QR de outro Negocio",
                 sub_section_title: "💳 Assinatura do Negócio",
                 lbl_biz_id: "ID do Negócio:",
-                sub_rules_info: "São $6 mensais ou $15 por 3 meses a preços do Banco Central da Venezuela.",
+                sub_rules_info: "Todos os planos incluem sincronização na nuvem e todas as funções. Apenas o limite de celulares sincronizados por negócio muda (+$2/mês por funcionário extra).",
                 pm_data_title: "🏦 Dados do Pago Móvil",
                 qr_image_label: "📱 Código QR do Pago Móvil",
                 lbl_plan_select: "Plano *",
@@ -2215,6 +2230,112 @@
         let pendingWaitingApproval = JSON.parse(localStorage.getItem('gp_pending_qr_approval') || 'null');
         let solicitudesQrPendientes = [];
 
+
+        const PLANES_GESTOR_PRO = {
+            plan1: {
+                id: 'plan1',
+                nombre: 'Plan 1 - Individual',
+                precioBase: 6,
+                maxEmpleadosBase: 0,
+                maxEncargados: 0,
+                maxSocios: 0,
+                descripcion: '1 usuario (Dueño) • Nube y todas las funciones activas'
+            },
+            plan2: {
+                id: 'plan2',
+                nombre: 'Plan 2 - Negocio',
+                precioBase: 10,
+                maxEmpleadosBase: 2,
+                maxEncargados: 0,
+                maxSocios: 0,
+                descripcion: 'Dueño + hasta 2 Empleados • Nube y todas las funciones activas'
+            },
+            plan3: {
+                id: 'plan3',
+                nombre: 'Plan 3 - Empresa',
+                precioBase: 23,
+                maxEmpleadosBase: 5,
+                maxEncargados: 1,
+                maxSocios: 3,
+                descripcion: 'Dueños/Socios + Encargado + hasta 5 Empleados • Nube y todas las funciones activas'
+            }
+        };
+
+        function obtenerConfigPlanNegocio(st) {
+            const planId = (st && PLANES_GESTOR_PRO[st.planId]) ? st.planId : 'plan1';
+            const plan = PLANES_GESTOR_PRO[planId];
+            const extraEmployees = Math.max(0, parseInt((st && st.extraEmployees) || 0, 10) || 0);
+            const maxEmpleados = plan.maxEmpleadosBase + extraEmployees;
+            const maxEncargados = plan.maxEncargados;
+            const maxSocios = plan.maxSocios;
+            const totalMensualUsd = plan.precioBase + (extraEmployees * 2);
+            return {
+                planId,
+                nombre: plan.nombre,
+                precioBase: plan.precioBase,
+                extraEmployees,
+                maxEmpleados,
+                maxEncargados,
+                maxSocios,
+                totalMensualUsd,
+                descripcion: plan.descripcion
+            };
+        }
+
+        function validarCupoRolNegocio(st, role) {
+            const cfg = obtenerConfigPlanNegocio(st);
+            const equipo = (st && st.equipo) || [];
+            if (role === 'empleado') {
+                const actuales = equipo.filter(m => m.role === 'empleado').length;
+                if (cfg.maxEmpleados <= 0) {
+                    return {
+                        ok: false,
+                        motivo: `Tu negocio tiene activo el ${cfg.nombre} ($${cfg.precioBase}/mes), que solo permite el teléfono del Dueño. Para sincronizar empleados, sube al Plan 2 ($10/mes) o agrega un empleado extra por $2/mes.`
+                    };
+                }
+                if (actuales >= cfg.maxEmpleados) {
+                    return {
+                        ok: false,
+                        motivo: `Ya alcanzaste el límite de ${cfg.maxEmpleados} empleado(s) de tu ${cfg.nombre}${cfg.extraEmployees > 0 ? ` (+${cfg.extraEmployees} extra)` : ''}. Puedes agregar otro empleado por $2/mes adicionales o subir de plan.`
+                    };
+                }
+                return { ok: true };
+            }
+            if (role === 'encargado') {
+                const actuales = equipo.filter(m => m.role === 'encargado').length;
+                if (cfg.maxEncargados <= 0) {
+                    return {
+                        ok: false,
+                        motivo: `El rol Encargado está disponible únicamente en el Plan 3 - Empresa ($23/mes). Actualmente este negocio está en ${cfg.nombre}.`
+                    };
+                }
+                if (actuales >= cfg.maxEncargados) {
+                    return {
+                        ok: false,
+                        motivo: `Este negocio ya alcanzó el máximo de ${cfg.maxEncargados} Encargado permitido.`
+                    };
+                }
+                return { ok: true };
+            }
+            if (role === 'socio') {
+                const actuales = equipo.filter(m => m.role === 'socio').length;
+                if (cfg.maxSocios <= 0) {
+                    return {
+                        ok: false,
+                        motivo: `El rol Socio está disponible únicamente en el Plan 3 - Empresa ($23/mes). Actualmente este negocio está en ${cfg.nombre}.`
+                    };
+                }
+                if (actuales >= cfg.maxSocios) {
+                    return {
+                        ok: false,
+                        motivo: `Este negocio ya alcanzó el máximo de ${cfg.maxSocios} Socios permitido.`
+                    };
+                }
+                return { ok: true };
+            }
+            return { ok: false, motivo: 'Rol no válido.' };
+        }
+
         function generarIdNegocioUnico() {
             return 'BIZ-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
         }
@@ -2247,6 +2368,8 @@
                 trialEndsAt: trialEndsAt,
                 paidUntil: 0,
                 lockDateMs: trialEndsAt,
+                planId: 'plan1',
+                extraEmployees: 0,
                 status: 'trial',
                 suspended: false,
                 tasaUsdLocal: 1,
@@ -2291,6 +2414,8 @@
                 if (!st.trialEndsAt) st.trialEndsAt = Number(st.createdAt) + (30 * 24 * 60 * 60 * 1000);
                 if (typeof st.suspended !== 'boolean') st.suspended = false;
                 if (!st.status) st.status = 'trial';
+                if (!st.planId || !PLANES_GESTOR_PRO[st.planId]) st.planId = 'plan1';
+                if (typeof st.extraEmployees !== 'number') st.extraEmployees = Math.max(0, parseInt(st.extraEmployees || 0, 10) || 0);
                 if (!st.saldos) st.saldos = { efectivo_local: 0, efectivo_usd: 0, banco: 0 };
                 if (!st.equipo) st.equipo = [];
                 if (!st.memberUids) st.memberUids = st.ownerUid ? [st.ownerUid] : [];
@@ -2433,7 +2558,7 @@
                 return {
                     habilitado: false,
                     etiqueta: 'VENCIDO',
-                    detalle: `Cuota vencida el ${refFechas.vencStr}. Regulariza el pago ($6 por 1 mes o $15 por 3 meses).`,
+                    detalle: `Cuota vencida el ${refFechas.vencStr}. Regulariza el pago de tu plan mensual a tasa BCV.`,
                     vencidoPorFecha: true,
                     relojAlterado: false,
                     inhabilitadoManual: false
@@ -2515,7 +2640,7 @@
                     if (tituloEl) tituloEl.innerText = '⏳ Suscripción Vencida / Bloqueada';
                     if (motivoEl) {
                         motivoEl.innerText =
-                            `El plazo de este negocio venció el ${refFechas.vencStr}. El acceso operativo queda bloqueado (con o sin internet) hasta regularizar el pago ($6 por 1 mes o $15 por 3 meses a tasa BCV).`;
+                            `El plazo de este negocio venció el ${refFechas.vencStr}. El acceso operativo queda bloqueado (con o sin internet) hasta regularizar el pago de tu plan (Plan 1: $6, Plan 2: $10, Plan 3: $23 + $2 por empleado extra a tasa BCV).`;
                     }
                 } else {
                     if (tituloEl) tituloEl.innerText = '🔒 Negocio Inhabilitado';
@@ -2597,6 +2722,12 @@
             }
             if (lockData.motivoBloqueo) {
                 stores[idx].motivoBloqueo = lockData.motivoBloqueo;
+            }
+            if (lockData.planId && PLANES_GESTOR_PRO[lockData.planId]) {
+                stores[idx].planId = lockData.planId;
+            }
+            if (lockData.extraEmployees !== undefined && lockData.extraEmployees !== null) {
+                stores[idx].extraEmployees = Math.max(0, parseInt(lockData.extraEmployees, 10) || 0);
             }
             localStorage.setItem('gp_stores', JSON.stringify(stores));
 
@@ -2854,10 +2985,9 @@
                 return;
             }
 
-            const countRole = equipo.filter(m => m.role === assignedRole).length;
-            const maxLimits = { empleado: 2, encargado: 1, socio: 3 };
-            if (countRole >= (maxLimits[assignedRole] || 1)) {
-                return mostrarAviso(`Este negocio ya alcanzó el máximo permitido (${maxLimits[assignedRole]}) para el rol ${assignedRole}.`, 'Límite de Equipo');
+            const validacionCupo = validarCupoRolNegocio(remoteStore, assignedRole);
+            if (!validacionCupo.ok) {
+                return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
             }
 
             const reqObj = {
@@ -3011,10 +3141,9 @@
 
             const equipo = st.equipo || [];
             const memberUids = st.memberUids || [];
-            const countRole = equipo.filter(m => m.role === req.role).length;
-            const maxLimits = { empleado: 2, encargado: 1, socio: 3 };
-            if (countRole >= (maxLimits[req.role] || 1)) {
-                return mostrarAviso(`Ya alcanzaste el límite máximo para el rol ${req.role}.`, 'Límite Alcanzado');
+            const validacionCupo = validarCupoRolNegocio(st, req.role);
+            if (!validacionCupo.ok) {
+                return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
             }
 
             if (!equipo.some(m => m.uid === req.uid)) {
@@ -3380,19 +3509,31 @@
         function generarQRPorRol() {
             const st = obtenerTiendaActiva();
             if (!st) return;
+            const cfg = obtenerConfigPlanNegocio(st);
             document.getElementById('sync-store-name').innerText = st.nombre;
             document.getElementById('sync-store-id').innerText = st.storeId;
             const role = document.getElementById('qr-invite-role').value;
+            const validacion = validarCupoRolNegocio(st, role);
+
             const payload = `GP_SYNC|${st.storeId}|${role}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(payload)}`;
-            document.getElementById('qr-image-box').innerHTML = `<img src="${qrUrl}" alt="QR Sincronización" class="rounded-xl border p-1.5 bg-white shadow-sm">`;
-            document.getElementById('qr-text-code').innerText = payload;
+            const qrImgBox = document.getElementById('qr-image-box');
+            const qrTextBox = document.getElementById('qr-text-code');
+
+            if (!validacion.ok) {
+                qrImgBox.innerHTML = `<div class="bg-amber-50 border border-amber-300 text-amber-950 p-3 rounded-xl text-xs font-bold leading-relaxed">${validacion.motivo}</div>`;
+                qrTextBox.innerText = 'Cupo no disponible en el plan actual';
+            } else {
+                qrImgBox.innerHTML = `<img src="${qrUrl}" alt="QR Sincronización" class="rounded-xl border p-1.5 bg-white shadow-sm">`;
+                qrTextBox.innerText = payload;
+            }
 
             const equipo = st.equipo || [];
             const empCount = equipo.filter(m => m.role === 'empleado').length;
             const encCount = equipo.filter(m => m.role === 'encargado').length;
             const socCount = equipo.filter(m => m.role === 'socio').length;
-            document.getElementById('qr-limits-info').innerText = `Ocupados: Empleados ${empCount}/2 • Encargado ${encCount}/1 • Socios ${socCount}/3`;
+            document.getElementById('qr-limits-info').innerText =
+                `${cfg.nombre}${cfg.extraEmployees > 0 ? ` (+${cfg.extraEmployees} extra)` : ''} • Ocupados: Empleados ${empCount}/${cfg.maxEmpleados} • Encargado ${encCount}/${cfg.maxEncargados} • Socios ${socCount}/${cfg.maxSocios}`;
         }
 
         // ==================== PRECIOS ANCLADOS EN USD Y CONVERSIÓN A BOLÍVARES ====================
@@ -4555,13 +4696,67 @@
         }
 
         // ==================== SUSCRIPCIÓN Y PAGO MÓVIL ====================
+        function actualizarResumenPlanSuscripcion() {
+            const st = obtenerTiendaActiva();
+            const tasa = obtenerTasaLocal(st);
+            const planId = document.getElementById('sub-plan-select')?.value || 'plan1';
+            const plan = PLANES_GESTOR_PRO[planId] || PLANES_GESTOR_PRO.plan1;
+            const extraEmp = Math.max(0, parseInt(document.getElementById('sub-extra-emp-input')?.value || '0', 10) || 0);
+            const totalUsd = plan.precioBase + (extraEmp * 2);
+            const totalBs = totalUsd * tasa;
+            const totalEmpleados = plan.maxEmpleadosBase + extraEmp;
+
+            let alcanceTxt = '';
+            if (planId === 'plan1') {
+                alcanceTxt = extraEmp > 0
+                    ? `Incluye: Dueño + ${extraEmp} empleado(s) extra (${1 + extraEmp} teléfonos en total)`
+                    : 'Incluye: Solo Dueño (1 teléfono)';
+            } else if (planId === 'plan2') {
+                alcanceTxt = `Incluye: Dueño + hasta ${totalEmpleados} empleados (${1 + totalEmpleados} teléfonos en total)`;
+            } else {
+                alcanceTxt = `Incluye: Dueños/Socios (hasta 3) + Encargado (1) + hasta ${totalEmpleados} empleados`;
+            }
+
+            const elAlc = document.getElementById('sub-plan-detalle-alcance');
+            const elUsd = document.getElementById('sub-plan-total-usd');
+            const elBs = document.getElementById('sub-plan-total-bs');
+            if (elAlc) elAlc.innerText = alcanceTxt;
+            if (elUsd) elUsd.innerText = `Total mensual: $${totalUsd.toFixed(2)} USD ($${plan.precioBase} base${extraEmp > 0 ? ` + $${extraEmp * 2} por ${extraEmp} extra` : ''})`;
+            if (elBs) elBs.innerText = `Equivalente a tasa BCV (${formatLocal(tasa)}): ${formatLocal(totalBs)}`;
+        }
+
         function renderSuscripcion() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const estado = evaluarEstadoSuscripcionNegocio(st);
+            const cfg = obtenerConfigPlanNegocio(st);
+
             document.getElementById('sub-biz-id').innerText = st.storeId;
             document.getElementById('sub-fecha-ingreso').innerText = new Date(Number(st.createdAt)).toLocaleDateString();
             document.getElementById('sub-fecha-vencimiento').innerText = estado.vencStr || new Date(obtenerFechaVencimientoMs(st)).toLocaleString();
+
+            const elPlanNom = document.getElementById('sub-plan-actual-nombre');
+            const elPlanCupo = document.getElementById('sub-plan-actual-cupo');
+            if (elPlanNom) {
+                elPlanNom.innerText = `${cfg.nombre} ($${cfg.totalMensualUsd}/mes)`;
+            }
+            if (elPlanCupo) {
+                if (cfg.planId === 'plan1') {
+                    elPlanCupo.innerText = cfg.extraEmployees > 0
+                        ? `Dueño + ${cfg.extraEmployees} empleado(s) extra`
+                        : '1 teléfono (Solo Dueño)';
+                } else if (cfg.planId === 'plan2') {
+                    elPlanCupo.innerText = `Dueño + hasta ${cfg.maxEmpleados} empleado(s)`;
+                } else {
+                    elPlanCupo.innerText = `Socios (hasta ${cfg.maxSocios}) + Encargado (${cfg.maxEncargados}) + Empleados (hasta ${cfg.maxEmpleados})`;
+                }
+            }
+
+            const selPlan = document.getElementById('sub-plan-select');
+            const inpExtra = document.getElementById('sub-extra-emp-input');
+            if (selPlan && document.activeElement !== selPlan) selPlan.value = cfg.planId;
+            if (inpExtra && document.activeElement !== inpExtra) inpExtra.value = cfg.extraEmployees;
+            actualizarResumenPlanSuscripcion();
             actualizarConteoRegresivoUI();
 
             const badge = document.getElementById('sub-estado-badge');
@@ -4602,19 +4797,22 @@
                 return mostrarAviso('Debes ingresar primero el número de referencia del Pago Móvil para enviar la confirmación.', 'Referencia Requerida');
             }
 
-            const planRaw = document.getElementById('sub-plan-select').value.split('|');
-            const montoUsd = planRaw[1];
-            const duracionTxt = planRaw[2];
+            const planId = document.getElementById('sub-plan-select').value;
+            const plan = PLANES_GESTOR_PRO[planId] || PLANES_GESTOR_PRO.plan1;
+            const extraEmp = Math.max(0, parseInt(document.getElementById('sub-extra-emp-input')?.value || '0', 10) || 0);
+            const totalUsd = plan.precioBase + (extraEmp * 2);
             const tasa = obtenerTasaLocal(st);
-            const usdNum = montoUsd === '$15' ? 15 : 6;
-            const montoLocalAprox = usdNum * tasa;
+            const montoLocalAprox = totalUsd * tasa;
 
             if (typeof window.registrarSolicitudSuscripcionNube === 'function') {
                 window.registrarSolicitudSuscripcionNube({
                     storeId: st.storeId,
                     storeName: st.nombre,
-                    plan: planRaw[0],
-                    montoUsd: montoUsd,
+                    planId: plan.id,
+                    planNombre: plan.nombre,
+                    extraEmployees: extraEmp,
+                    montoUsd: `$${totalUsd}`,
+                    totalUsdNumber: totalUsd,
                     tasaBcv: tasa,
                     montoLocalAprox: montoLocalAprox,
                     referencia: ref,
@@ -4627,14 +4825,16 @@
                 `• ID del Negocio: ${st.storeId}\n` +
                 `• Negocio: ${st.nombre}\n` +
                 `• Fecha de Ingreso: ${new Date(Number(st.createdAt)).toLocaleDateString()}\n` +
-                `• Plan: ${montoUsd} (${duracionTxt}) a tasa BCV\n` +
+                `• Plan: ${plan.nombre} ($${plan.precioBase}/mes)\n` +
+                `• Empleados Extra: ${extraEmp} (+$${extraEmp * 2}/mes)\n` +
+                `• Total a pagar: $${totalUsd.toFixed(2)} USD a tasa BCV\n` +
                 `• Tasa BCV registrada: ${formatLocal(tasa)} (Aprox: ${formatLocal(montoLocalAprox)})\n` +
                 `• Referencia Pago Móvil: ${ref}`;
 
             if (canal === 'whatsapp') {
                 window.open(`https://wa.me/${SOPORTE_WHATSAPP}?text=${encodeURIComponent(resumen)}`, '_blank');
             } else {
-                const subject = encodeURIComponent(`Pago Suscripción GestorPro - ID ${st.storeId} - Ref ${ref}`);
+                const subject = encodeURIComponent(`Pago Suscripción GestorPro - ID ${st.storeId} - ${plan.nombre} - Ref ${ref}`);
                 window.location.href = `mailto:${SOPORTE_EMAIL}?subject=${subject}&body=${encodeURIComponent(resumen)}`;
             }
         }
@@ -4872,13 +5072,20 @@
                 if (el) el.checked = !!(st.ivaConfig.metodos && st.ivaConfig.metodos[m]);
             });
 
+            const cfgActiva = obtenerConfigPlanNegocio(st);
+            const elLimitsTxt = document.getElementById('ajustes-plan-limits-txt');
+            if (elLimitsTxt) {
+                elLimitsTxt.innerText = `Plan activo (${cfgActiva.nombre}${cfgActiva.extraEmployees > 0 ? ` +${cfgActiva.extraEmployees} extra` : ''}): Máx. ${cfgActiva.maxEmpleados} Empleado(s), ${cfgActiva.maxEncargados} Encargado, ${cfgActiva.maxSocios} Socio(s).`;
+            }
+
             document.getElementById('lista-negocios-admin').innerHTML = stores.map(s => {
                 const est = evaluarEstadoSuscripcionNegocio(s);
+                const cPlan = obtenerConfigPlanNegocio(s);
                 return `
                     <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs gap-2">
                         <div class="min-w-0">
                             <p class="font-extrabold truncate">${s.nombre}</p>
-                            <p class="text-[10px] font-mono text-slate-500">ID: ${s.storeId} • ${est.etiqueta}</p>
+                            <p class="text-[10px] font-mono text-slate-500">ID: ${s.storeId} • ${cPlan.nombre} ($${cPlan.totalMensualUsd}/mes) • ${est.etiqueta}</p>
                         </div>
                         <span class="text-[10px] font-bold text-blue-700 shrink-0">${s.storeId === activeStoreId ? 'Activo' : ''}</span>
                     </div>
