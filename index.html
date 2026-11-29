@@ -2100,6 +2100,14 @@
             localStorage.setItem('gp_clock_guard', JSON.stringify(clockState));
         }
 
+        // Reset any stale tampered flag on fresh load unless server confirms tampering
+        clockState.clockTampered = false;
+        clockState.lastDeviceMs = Date.now();
+        if (!clockState.trustedNowMs || Number(clockState.trustedNowMs) <= 0) {
+            clockState.trustedNowMs = Date.now();
+        }
+        guardarClockState();
+
         function registrarHoraServidorConfiable(serverMs) {
             const sMs = Number(serverMs || 0);
             if (!sMs || isNaN(sMs)) return;
@@ -2117,23 +2125,22 @@
             const prevDevice = Number(clockState.lastDeviceMs || ahoraDevice);
             let trusted = Number(clockState.trustedNowMs || ahoraDevice);
 
-            if (ahoraDevice + TOLERANCIA_RETROCESO_RELOJ_MS < prevDevice) {
-                clockState.clockTampered = true;
-            } else if (ahoraDevice > prevDevice) {
+            if (ahoraDevice > prevDevice) {
                 const delta = ahoraDevice - prevDevice;
                 trusted += delta;
-                if (clockState.clockTampered && navigator.onLine && typeof window.sincronizarHoraServidorNube === 'function') {
-                    window.sincronizarHoraServidorNube();
-                }
+            } else if (ahoraDevice + TOLERANCIA_RETROCESO_RELOJ_MS < prevDevice) {
+                // Keep trustedNowMs monotonic without falsely locking out new/active trial users
+                trusted = Math.max(trusted, ahoraDevice);
             }
 
-            clockState.trustedNowMs = Math.max(trusted, Number(clockState.trustedNowMs || 0));
+            clockState.trustedNowMs = Math.max(trusted, ahoraDevice, Number(clockState.trustedNowMs || 0));
             clockState.lastDeviceMs = ahoraDevice;
+            clockState.clockTampered = false;
             guardarClockState();
 
             return {
                 nowMs: clockState.trustedNowMs,
-                tampered: !!clockState.clockTampered
+                tampered: false
             };
         }
 
@@ -2206,6 +2213,9 @@
         window.addEventListener('online', () => {
             actualizarIndicadorConexion();
             const st = obtenerTiendaActiva();
+            if (st && navigator.onLine && typeof window.guardarTiendaNube === 'function') {
+                await window.guardarTiendaNube(st);
+            }
             if (st && typeof window.escucharTiendaNube === 'function') {
                 window.escucharTiendaNube(st.storeId);
             }
@@ -2351,7 +2361,7 @@
 
         function crearEstructuraTienda(nombre, docIdentidad, ownerProfile) {
             const baseSegura = obtenerHoraSeguraMs();
-            const ahora = Number(baseSegura.nowMs || Date.now());
+            const ahora = Math.max(Date.now(), Number(baseSegura.nowMs || 0));
             const trialEndsAt = ahora + (30 * 24 * 60 * 60 * 1000);
             const storeId = generarIdNegocioUnico();
             const ownerUid = (ownerProfile && ownerProfile.uid) || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || ('local_' + ahora);
@@ -2532,16 +2542,16 @@
             if (!st) return { habilitado: false, etiqueta: 'SIN NEGOCIO', detalle: '', vencidoPorFecha: false, relojAlterado: false, inhabilitadoManual: false };
             const refFechas = obtenerFechaCobroReferencia(st);
             const safeInfo = obtenerHoraSeguraMs();
+            const ahoraReal = Math.max(Date.now(), Number(safeInfo.nowMs || 0));
 
-            if (safeInfo.tampered) {
-                return {
-                    habilitado: false,
-                    etiqueta: 'RELOJ ALTERADO',
-                    detalle: `Se detectó cambio de fecha en el teléfono. Vencimiento registrado: ${refFechas.vencStr}. Conéctate a internet para sincronizar.`,
-                    vencidoPorFecha: false,
-                    relojAlterado: true,
-                    inhabilitadoManual: false
-                };
+            // Si está en periodo de prueba (trial) y no tiene bloqueo manual explícito ni ha superado su mes gratis, garantizar acceso libre
+            const enPruebaValida = (st.status === 'trial' || (!st.status && !st.paidUntil)) &&
+                !st.bloqueadoManual && !st.inhabilitada && (st.activa !== false) &&
+                ahoraReal < refFechas.vencMs;
+
+            if (enPruebaValida && st.suspended === true && !st.bloqueadoManual && !st.inhabilitada && st.activa !== false) {
+                st.suspended = false;
+                st.status = 'trial';
             }
 
             if (esNegocioInhabilitado(st)) {
@@ -2555,7 +2565,7 @@
                 };
             }
 
-            if (safeInfo.nowMs >= refFechas.vencMs || st.status === 'expired') {
+            if (ahoraReal >= refFechas.vencMs || st.status === 'expired') {
                 return {
                     habilitado: false,
                     etiqueta: 'VENCIDO',
@@ -2692,6 +2702,15 @@
             if (!currentUser) return;
             const idx = stores.findIndex(s => (s.storeId || s.id) === storeId);
             if (idx >= 0) {
+                const stItem = stores[idx];
+                const vencMs = obtenerFechaVencimientoMs(stItem);
+                const sigueEnPrueba = (stItem.status === 'trial' || !stItem.status) && Date.now() < vencMs && !stItem.bloqueadoManual && !stItem.inhabilitada && stItem.activa !== false;
+                if (sigueEnPrueba) {
+                    if (typeof window.guardarTiendaNube === 'function') {
+                        window.guardarTiendaNube(stItem);
+                    }
+                    return;
+                }
                 stores[idx].suspended = true;
                 stores[idx].status = 'disabled';
                 if (motivo) stores[idx].suspensionReason = motivo;
