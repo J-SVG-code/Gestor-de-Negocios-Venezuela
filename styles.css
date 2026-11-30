@@ -1,54 +1,15 @@
-@layer base {
-  :root {
-    --gp-bg: #0f172a;
-    --gp-panel: #1e293b;
-    --gp-panel-2: #0b1220;
-    --gp-text: #f8fafc;
-    --gp-muted: #94a3b8;
-    --gp-border: #334155;
-    --gp-primary: #2563eb;
-    --gp-success: #16a34a;
-    --gp-danger: #dc2626;
-    --gp-warn: #d97706;
-  }
+/* Estilos adicionales de GestorPro */
+.app-section {
+  animation: gpFadeIn 0.16s ease-out;
+}
 
-  * {
-    box-sizing: border-box;
+@keyframes gpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
-
-  body {
-    line-height: 1.45;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
-
-.gp-topbar {
-  background: var(--gp-panel-2);
-  border-bottom: 1px solid var(--gp-border);
-  padding: 16px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.gp-card {
-  background: var(--gp-panel);
-  border: 1px solid var(--gp-border);
-  border-radius: 12px;
-  padding: 18px;
-  color: var(--gp-text);
-}
-
-.gp-badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.gp-badge-ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
-.gp-badge-trial { background: rgba(37, 99, 235, 0.2); color: #60a5fa; }
-.gp-badge-bad { background: rgba(220, 38, 38, 0.22); color: #f87171; }
-.gp-badge-warn { background: rgba(217, 119, 6, 0.22); color: #fbbf24; }

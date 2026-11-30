@@ -1,13 +1,13 @@
 {
-  "name": "GestorPro",
+  "name": "GestorPro - Gestión Empresarial",
   "short_name": "GestorPro",
+  "description": "Administra ventas, fiados, caja multimoneda, inventario y equipo en tiempo real.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
+  "background_color": "#f8fafc",
   "theme_color": "#1e3a8a",
-  "description": "Gestión de inventario, ventas múltiples, fiados y caja multimoneda con sincronización en Firebase.",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "./icono-192.png",
