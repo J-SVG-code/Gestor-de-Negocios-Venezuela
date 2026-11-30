@@ -620,13 +620,27 @@
                     </button>
                 </div>
 
-                <div class="flex items-center justify-between bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-xs">
+                                <div class="flex items-center justify-between bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-xs">
                     <span data-i18n="lbl_reg_currency" class="font-bold text-blue-950">Moneda de registro:</span>
                     <select id="prod-moneda-input" onchange="calcularPreviewProducto()" class="bg-white border border-blue-300 rounded-lg px-2 py-1 font-bold text-blue-900 outline-none">
                         <option value="local" data-i18n="opt_local_rate">Moneda Local (Tasa activa)</option>
                         <option value="usd" data-i18n="opt_usd_to_local">Dólar</option>
                     </select>
                 </div>
+
+                <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="prod-metodo-compra" class="font-bold text-slate-800">💳 Método de compra:</label>
+                        <select id="prod-metodo-compra" onchange="toggleMetodoCompraProducto(this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold text-slate-900 outline-none">
+                            <option value="efectivo_local">💵 Efectivo (Moneda Local)</option>
+                            <option value="efectivo_usd">💲 Efectivo en Dólares (USD)</option>
+                            <option value="banco">🏦 Cuenta de Banco</option>
+                            <option value="fiado">⏳ Mercancía Fiada (Crédito)</option>
+                        </select>
+                    </div>
+                    <p id="prod-metodo-compra-hint" class="text-[10px] text-slate-500">Se descontará del saldo de Efectivo en Moneda Local.</p>
+                </div>
+
 
                 <form id="form-producto" class="space-y-3">
                     <div class="grid grid-cols-2 gap-2">
