@@ -1,12 +1,12 @@
 /* Estilos adicionales de GestorPro */
 .app-section {
-  animation: gpFadeIn 0.16s ease-out;
+  animation: gpFadeIn 0.14s ease-out;
 }
 
 @keyframes gpFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;

@@ -2,7 +2,7 @@
   "name": "GestorPro - Gestión Empresarial",
   "short_name": "GestorPro",
   "description": "Administra ventas, fiados, caja multimoneda, inventario y equipo en tiempo real.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f8fafc",
