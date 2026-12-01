@@ -1163,3 +1163,3612 @@
                         </div>
                         <p class="text-[10px] text-slate-500">Fuera del horario programado o cuando cierres manualmente, se bloquean nuevas ventas y movimientos de caja hasta abrir de nuevo.</p>
                     </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                        <p class="text-[11px] font-extrabold text-slate-800">📢 Avisos Importantes Anclados en Inicio</p>
+                        <input type="text" id="aviso-anclado-texto" placeholder="Ej. Recordar revisar inventario de bebidas mañana a las 8am" class="w-full p-2 text-xs border rounded-xl bg-white">
+                        <button type="button" onclick="agregarAvisoAnclado()" class="w-full bg-blue-800 text-white font-bold py-2 rounded-xl text-xs">
+                            + Publicar Aviso en Inicio
+                        </button>
+                        <div id="lista-avisos-anclados" class="space-y-1.5"></div>
+                    </div>
+
+                    <button type="button" onclick="resetearPruebaSuscripcion()" data-i18n="btn_reset_trial" class="w-full bg-amber-100 text-amber-950 border border-amber-300 font-bold py-2.5 rounded-xl text-xs">
+                        🔄 Reiniciar 1 Mes de Prueba Gratis (Desde Hoy)
+                    </button>
+                    <button type="button" onclick="eliminarDatosNegocioActual()" data-i18n="btn_delete_biz_data" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-red-700 transition">
+                        🗑️ Eliminar Todos los Datos de Este Negocio
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t space-y-2">
+                    <button type="button" onclick="abrirModalSoporte('sugerencia')" data-i18n="btn_support_sug" class="w-full bg-blue-50 text-blue-900 border border-blue-200 font-bold py-2.5 rounded-xl text-xs">
+                        ✉️ Enviar Sugerencia o Soporte
+                    </button>
+                    <button type="button" onclick="abrirModalSoporte('eliminacion')" data-i18n="btn_request_delete" class="w-full bg-red-50 text-red-700 border border-red-200 font-bold py-2.5 rounded-xl text-xs">
+                        🛡️ Solicitar Eliminación Completa de Datos
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t space-y-1.5 text-[11px] text-slate-600">
+                    <p><b data-i18n="lbl_developer">Desarrollador:</b> Joelvy José Salazar Vargas</p>
+                    <p><b data-i18n="lbl_contact">Correo oficial:</b> joelvysalazar0406@gmail.com</p>
+                    <button type="button" onclick="abrirModalTerminos()" data-i18n="terms_link" class="underline font-bold text-blue-700">Ver Términos, Condiciones y Política de Privacidad</button>
+                </div>
+
+                <div class="pt-3 border-t space-y-1.5">
+                    <p data-i18n="sw_label" class="text-[11px] font-bold text-slate-700">Código Service Worker (sw.js):</p>
+                    <textarea id="sw-code-box" rows="6" readonly class="w-full p-2 text-[10px] font-mono bg-slate-900 text-emerald-300 rounded-xl"></textarea>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ÁREA DE IMPRESIÓN (PDF / TICKET / FACTURA) ==================== -->
+    <div id="print-area" class="hidden p-6 bg-white text-slate-900"></div>
+
+    <script>
+        const SOPORTE_EMAIL = "joelvysalazar0406@gmail.com";
+        const STORAGE_KEY = "gestorpro_db_v4_1";
+        const SESSION_KEY = "gestorpro_active_session_v4_1";
+        const QR_PENDING_KEY = "gestorpro_qr_pending_v4_1";
+        const PLANES_BASE = {
+            plan1: { id: "plan1", nombre: "Plan 1: Individual", usd: 6, maxEmpleados: 0, maxDispositivos: 1 },
+            plan2: { id: "plan2", nombre: "Plan 2: Negocio", usd: 10, maxEmpleados: 2, maxDispositivos: 3 },
+            plan3: { id: "plan3", nombre: "Plan 3: Empresa", usd: 23, maxEmpleados: 5, maxDispositivos: 8 }
+        };
+        const PRECIO_EMPLEADO_EXTRA_USD = 2;
+
+        const TRANSLATIONS = {
+            es: {
+                app_subtitle: "Gestión Empresarial",
+                welcome_title: "Administra tu negocio fácil y seguro",
+                welcome_sub: "Lleva el control de tus ventas, deudas, caja multimoneda e inventario sin estrés. 1 mes de prueba gratis por negocio.",
+                btn_start: "Empezar (Crear Cuenta Nueva)",
+                btn_have_account: "Ya tengo una cuenta",
+                btn_scan_team_txt: "Escanear QR para Unirme (Socio / Encargado / Empleado)",
+                dev_credit: "Desarrollado por Joelvy José Salazar Vargas",
+                reg1_title: "Tu información siempre segura",
+                reg1_sub: "Crea tu cuenta con tu correo electrónico y contraseña para respaldar y recuperar tus datos en cualquier dispositivo.",
+                lbl_email: "Correo Electrónico *",
+                lbl_pass: "Contraseña Segura *",
+                accept_terms_1: "Acepto los",
+                terms_link: "Términos, Condiciones y Política de Privacidad",
+                accept_terms_2: "y autorizo el tratamiento de mis datos.",
+                btn_continue: "Continuar",
+                verify_email_title: "Verifica tu Correo Electrónico",
+                verify_email_sub: "Te enviamos un enlace de verificación a",
+                verify_step1: "1. Abre tu correo (revisa Bandeja de entrada o Spam).",
+                verify_step2: "2. Toca el enlace de verificación de GestorPro.",
+                verify_step3: "3. Regresa aquí y pulsa Ya verifiqué, continuar.",
+                btn_resend_verify: "🔄 Reenviar correo de verificación",
+                btn_verified_continue: "Ya verifiqué, continuar",
+                biz_setup_title: "Cuéntanos sobre ti y tu negocio",
+                biz_setup_sub: "Se asignará un ID único a tu negocio y 1 mes gratis de prueba desde la fecha de ingreso.",
+                lbl_biz_name: "Nombre de tu negocio *",
+                lbl_biz_rif: "Cédula o RIF del negocio *",
+                btn_finish_reg: "Crear Mi Negocio",
+                login_title: "Ingresa a tu cuenta",
+                login_sub: "Recupera todos tus negocios y registros guardados (funciona con o sin internet si ya ingresaste en este equipo).",
+                forgot_pass: "¿Olvidaste tu contraseña? Recupérala aquí",
+                btn_login: "Iniciar Sesión",
+                rec_title: "Recuperar Contraseña",
+                rec_sub: "Ingresa tu correo electrónico registrado para recibir el enlace de restablecimiento.",
+                btn_send_reset: "Enviar Enlace de Recuperación",
+                btn_back_login: "Volver a Iniciar Sesión",
+                terms_modal_title: "📜 Términos de Uso y Política de Privacidad",
+                btn_accept_close: "Entendido y Aceptar",
+                scanner_title: "📷 Escáner de Cámara",
+                btn_close: "✕ Cerrar",
+                scanner_hint: "Enfoca el código de barras o código QR con la cámara.",
+                menu_home: "Inicio y Gráficas",
+                menu_inv: "Inventario y Códigos",
+                menu_sales: "Ventas, Fiados y Devoluciones",
+                menu_cash: "Caja Multimoneda y Nómina",
+                menu_sync: "Sincronizar Equipo (QR)",
+                menu_subscription: "Suscripción y Pago Móvil",
+                menu_settings: "Ajustes, Negocios y Datos",
+                btn_logout: "🚪 Cerrar Sesión",
+                home_summary_title: "📊 Resumen Financiero en Vivo",
+                lbl_join_date: "Fecha de ingreso:",
+                lbl_init_cap: "Capital Inicial:",
+                lbl_inv_prod: "Invertido en Stock:",
+                lbl_tot_sales: "Ventas Totales:",
+                lbl_net_profit: "Ganancia / Pérdida Neta:",
+                lbl_money_location: "💼 Ubicación Exacta del Dinero Disponible:",
+                lbl_cash_local: "💵 Efectivo Moneda Local:",
+                lbl_cash_usd: "💲 Efectivo en Dólares (USD):",
+                lbl_bank: "🏦 Cuenta de Banco:",
+                lbl_receivable: "⏳ Por Cobrar (Clientes Fiados):",
+                lbl_losses: "⚠️ Pérdidas (Dañados/Mermas):",
+                lbl_stock_to_sell: "📦 Mercancía por Vender:",
+                chart_title: "📈 Ingresos, Gastos y Ganancias/Pérdidas",
+                range_week: "Última semana",
+                range_month: "Último mes",
+                range_year: "Último año",
+                top_title: "🏆 Más Vendidos y Mayor Ganancia",
+                top_sold_lbl: "🔥 Productos Más Vendidos",
+                top_profit_lbl: "💎 Mayor Ganancia Generada",
+                pdf_report_title: "📄 Reporte Ejecutivo Completo (PDF)",
+                pdf_report_desc: "Descarga el reporte PDF directamente a tu dispositivo (no se guarda en Firebase).",
+                btn_download_pdf: "📥 Descargar Reporte PDF Completo",
+                reg_prod_title: "📦 Registrar Producto",
+                btn_scan_barcode: "📷 Escanear Barra",
+                lbl_reg_currency: "Moneda de registro:",
+                opt_local_rate: "Moneda Local (Tasa activa)",
+                opt_usd_to_local: "Dólar",
+                opt_usd_fixed: "Dólar (USD)",
+                lbl_barcode: "Código de Barras",
+                lbl_name_req: "Nombre *",
+                lbl_buy_req: "Compra *",
+                lbl_sell_req: "Venta *",
+                lbl_stock_req: "Cantidad *",
+                lbl_expiry: "Fecha Caducidad",
+                lbl_supplier: "Proveedor",
+                lbl_supplier_phone: "Teléfono Proveedor",
+                btn_save_prod: "+ Guardar Producto en Inventario",
+                alerts_title: "⚠️ Alertas de Caducidad y Bajo Stock",
+                inv_list_title: "📋 Inventario Actual",
+                search_prod_ph: "Buscar por nombre, código o proveedor...",
+                new_sale_title: "🤝 Registrar Venta",
+                btn_scan_code: "📷 Escanear Código",
+                lbl_select_prod: "Buscar o Seleccionar Producto *",
+                lbl_qty: "Cantidad *",
+                lbl_sale_currency: "Moneda de Cobro:",
+                lbl_unit_price_edit: "Precio Unitario (Editable):",
+                lbl_total_sale: "Total Venta:",
+                lbl_sale_type: "Tipo de Operación *",
+                opt_cash_sale: "💵 Venta de Contado",
+                opt_credit_sale: "⏳ Venta a Crédito (Fiado)",
+                lbl_payment_method_req: "Método de Pago *",
+                pm_local: "💵 Efectivo (Moneda Local)",
+                pm_usd: "💲 Efectivo en Dólares (USD)",
+                pm_mobile: "📲 Pago Móvil (Banco)",
+                pm_transfer: "🏦 Transferencia Bancaria (Banco)",
+                lbl_ref_req: "Número de Referencia *",
+                credit_client_hint: "Datos del Cliente Fiado (obligatorio para cobrar):",
+                ph_client_name: "Nombre y apellido del cliente *",
+                ph_client_phone: "Teléfono / WhatsApp *",
+                ph_init_installment: "Abono inicial (opcional, en moneda de venta)",
+                btn_register_sale: "✓ Registrar Venta",
+                return_title: "↩️ Registrar Devolución de Venta",
+                return_desc: "Devuelve mercancía al stock y ajusta caja o deuda.",
+                ph_return_qty: "Cantidad a devolver",
+                opt_good_stock: "✅ Reingresar a Stock Bueno",
+                opt_damaged_merma: "⚠️ Producto Dañado / Merma",
+                btn_process_return: "↩️ Procesar Devolución",
+                receivables_title: "⏳ Cuentas por Cobrar (Clientes Fiados)",
+                sales_history_title: "🧾 Historial de Ventas y Devoluciones",
+                cash_title: "💰 Caja Multimoneda y Capital",
+                cash_badge: "En Vivo",
+                lbl_cash_local_short: "Efectivo Moneda Local",
+                lbl_cash_usd_short: "Efectivo Dólares (USD)",
+                lbl_bank_short: "Banco (Transferencia/PM)",
+                lbl_set_init_cap: "Establecer / Ajustar Capital Inicial (USD)",
+                btn_save_cap: "Guardar",
+                lbl_exchange_rate: "Tasa de Cambio (1 USD = X Moneda Local)",
+                btn_update_rate: "Actualizar",
+                expense_title: "💸 Registrar Gasto Operativo",
+                ph_expense_concept: "Concepto (Ej. Alquiler, luz, bolsas)",
+                ph_amount: "Monto",
+                opt_local: "Moneda Local",
+                opt_usd: "Dólar (USD)",
+                opt_cash_box: "Descontar de Efectivo en Caja",
+                opt_bank_box: "Descontar de Banco",
+                btn_register_expense: "- Registrar Gasto",
+                payroll_title: "👷 Nómina y Pago a Empleados",
+                ph_emp_name: "Nombre del empleado",
+                ph_salary_bonus: "Monto sueldo / bono",
+                btn_pay_emp: "✓ Registrar Pago a Empleado",
+                damaged_title: "⚠️ Productos Dañados, Vencidos o Mermas",
+                damaged_desc: "Descuenta unidades dañadas del inventario y las contabiliza como pérdida.",
+                ph_damaged_qty: "Cant. dañada",
+                ph_damaged_reason: "Motivo (Ej. Envase roto, vencido, humedad)",
+                btn_register_damaged: "⚠️ Registrar Pérdida por Daño",
+                cash_history_title: "📜 Movimientos de Caja, Gastos y Nómina",
+                sync_title: "🔗 Sincronizar Equipo y Dispositivos (QR)",
+                role_employee: "👷 Empleado",
+                role_manager: "🧭 Encargado",
+                role_partner: "🤝 Socio",
+                ph_member_name: "Nombre de la persona *",
+                btn_gen_qr: "📱 Generar QR",
+                linked_devices_title: "👥 Usuarios / Dispositivos Vinculados",
+                sub_title: "💳 Suscripción y Planes de GestorPro",
+                settings_title: "⚙️ Ajustes, Negocios y Privacidad",
+                lbl_language: "Idioma de la Aplicación",
+                lbl_add_biz: "➕ Crear Nuevo Negocio (1 mes gratis por negocio)",
+                ph_new_biz_name: "Nombre del nuevo negocio *",
+                ph_new_biz_rif: "Cédula o RIF del negocio *",
+                btn_create_biz: "+ Crear Negocio con ID Propio",
+                owner_panel_title: "👑 Control del Dueño del Negocio",
+                btn_reset_trial: "🔄 Reiniciar 1 Mes de Prueba Gratis (Desde Hoy)",
+                btn_delete_biz_data: "🗑️ Eliminar Todos los Datos de Este Negocio",
+                btn_support_sug: "✉️ Enviar Sugerencia o Soporte",
+                btn_request_delete: "🛡️ Solicitar Eliminación Completa de Datos",
+                lbl_developer: "Desarrollador:",
+                lbl_contact: "Correo oficial:",
+                sw_label: "Código Service Worker (sw.js):",
+                notice_title: "Aviso de GestorPro",
+                btn_understood: "Entendido",
+                edit_prod_title: "✏️ Editar Producto",
+                btn_cancel: "Cancelar",
+                btn_save_changes: "Guardar Cambios",
+                pay_installment_title: "💵 Registrar Abono a Fiado",
+                lbl_installment_amount: "Monto del Abono *",
+                btn_apply_installment: "Aplicar Abono",
+                lbl_message: "Mensaje / Detalle *",
+                btn_send_email: "Enviar a Soporte",
+                qr_pending_msg: "Vinculación por QR pendiente:",
+                locked_title: "Negocio Inhabilitado o Suscripción Vencida",
+                locked_desc: "El periodo de prueba o suscripción de este negocio ha finalizado o fue inhabilitado. El acceso está restringido para todos los vinculados a este negocio hasta regularizar el pago (Plan 1: $6/mes, Plan 2: $10/mes o Plan 3: $23/mes + $2/mes por empleado extra a tasa BCV).",
+                btn_go_subscription: "💳 Ir a Suscripción y Pago Móvil"
+            },
+            en: {
+                app_subtitle: "Business Management",
+                welcome_title: "Manage your business easily and safely",
+                welcome_sub: "Track sales, credit, multi-currency cash, and inventory stress-free. 1 free trial month per business.",
+                btn_start: "Get Started (Create Account)",
+                btn_have_account: "I already have an account",
+                btn_scan_team_txt: "Scan QR to Join (Partner / Manager / Staff)",
+                dev_credit: "Developed by Joelvy José Salazar Vargas",
+                reg1_title: "Your information is always safe",
+                reg1_sub: "Create your account with email and password to back up and recover your data on any device.",
+                lbl_email: "Email Address *",
+                lbl_pass: "Strong Password *",
+                accept_terms_1: "I accept the",
+                terms_link: "Terms, Conditions & Privacy Policy",
+                accept_terms_2: "and authorize data processing.",
+                btn_continue: "Continue",
+                verify_email_title: "Verify Your Email Address",
+                verify_email_sub: "We sent a verification link to",
+                verify_step1: "1. Open your inbox (check Inbox or Spam).",
+                verify_step2: "2. Tap the GestorPro verification link.",
+                verify_step3: "3. Come back here and tap I already verified, continue.",
+                btn_resend_verify: "🔄 Resend verification email",
+                btn_verified_continue: "I already verified, continue",
+                biz_setup_title: "Tell us about your business",
+                biz_setup_sub: "A unique Business ID and 1 free trial month will be assigned from your join date.",
+                lbl_biz_name: "Business name *",
+                lbl_biz_rif: "Business ID / Tax ID *",
+                btn_finish_reg: "Create My Business",
+                login_title: "Sign in to your account",
+                login_sub: "Recover all your businesses and saved records (works offline too if already signed in on this device).",
+                forgot_pass: "Forgot your password? Recover it here",
+                btn_login: "Sign In",
+                rec_title: "Recover Password",
+                rec_sub: "Enter your registered email to receive the password reset link.",
+                btn_send_reset: "Send Reset Link",
+                btn_back_login: "Back to Sign In",
+                terms_modal_title: "📜 Terms of Use & Privacy Policy",
+                btn_accept_close: "Understood & Accept",
+                scanner_title: "📷 Camera Scanner",
+                btn_close: "✕ Close",
+                scanner_hint: "Point the camera at the barcode or QR code.",
+                menu_home: "Home & Charts",
+                menu_inv: "Inventory & Barcodes",
+                menu_sales: "Sales, Credit & Returns",
+                menu_cash: "Multi-Currency Cash & Payroll",
+                menu_sync: "Team Sync (QR)",
+                menu_subscription: "Subscription & Mobile Pay",
+                menu_settings: "Settings, Businesses & Data",
+                btn_logout: "🚪 Sign Out",
+                home_summary_title: "📊 Live Financial Summary",
+                lbl_join_date: "Join date:",
+                lbl_init_cap: "Initial Capital:",
+                lbl_inv_prod: "Stock Investment:",
+                lbl_tot_sales: "Total Sales:",
+                lbl_net_profit: "Net Profit / Loss:",
+                lbl_money_location: "💼 Exact Cash & Asset Breakdown:",
+                lbl_cash_local: "💵 Local Cash:",
+                lbl_cash_usd: "💲 US Dollar Cash (USD):",
+                lbl_bank: "🏦 Bank Account:",
+                lbl_receivable: "⏳ Accounts Receivable (Credit):",
+                lbl_losses: "⚠️ Losses (Damaged/Shrinkage):",
+                lbl_stock_to_sell: "📦 Stock Value to Sell:",
+                chart_title: "📈 Revenue, Expenses & Profit/Loss",
+                range_week: "Last week",
+                range_month: "Last month",
+                range_year: "Last year",
+                top_title: "🏆 Top Selling & Highest Profit",
+                top_sold_lbl: "🔥 Top Selling Products",
+                top_profit_lbl: "💎 Highest Profit Generated",
+                pdf_report_title: "📄 Full Executive Report (PDF)",
+                pdf_report_desc: "Download the PDF report directly to your device (not stored in Firebase).",
+                btn_download_pdf: "📥 Download Full PDF Report",
+                reg_prod_title: "📦 Register Product",
+                btn_scan_barcode: "📷 Scan Barcode",
+                lbl_reg_currency: "Entry currency:",
+                opt_local_rate: "Local Currency (Active rate)",
+                opt_usd_to_local: "Dollar",
+                opt_usd_fixed: "Dollar (USD)",
+                lbl_barcode: "Barcode",
+                lbl_name_req: "Name *",
+                lbl_buy_req: "Buy *",
+                lbl_sell_req: "Sell *",
+                lbl_stock_req: "Quantity *",
+                lbl_expiry: "Expiration Date",
+                lbl_supplier: "Supplier",
+                lbl_supplier_phone: "Supplier Phone",
+                btn_save_prod: "+ Save Product to Inventory",
+                alerts_title: "⚠️ Expiration & Low Stock Alerts",
+                inv_list_title: "📋 Current Inventory",
+                search_prod_ph: "Search by name, barcode or supplier...",
+                new_sale_title: "🤝 Register Sale",
+                btn_scan_code: "📷 Scan Code",
+                lbl_select_prod: "Search or Select Product *",
+                lbl_qty: "Quantity *",
+                lbl_sale_currency: "Billing Currency:",
+                lbl_unit_price_edit: "Unit Price (Editable):",
+                lbl_total_sale: "Sale Total:",
+                lbl_sale_type: "Operation Type *",
+                opt_cash_sale: "💵 Cash Sale",
+                opt_credit_sale: "⏳ Credit Sale",
+                lbl_payment_method_req: "Payment Method *",
+                pm_local: "💵 Cash (Local Currency)",
+                pm_usd: "💲 Cash in US Dollars (USD)",
+                pm_mobile: "📲 Mobile Payment (Bank)",
+                pm_transfer: "🏦 Bank Transfer",
+                lbl_ref_req: "Reference Number *",
+                credit_client_hint: "Credit Client Info (required to collect):",
+                ph_client_name: "Client full name *",
+                ph_client_phone: "Phone / WhatsApp *",
+                ph_init_installment: "Initial payment (optional, in sale currency)",
+                btn_register_sale: "✓ Register Sale",
+                return_title: "↩️ Register Sale Return",
+                return_desc: "Return goods to stock and adjust cash or debt.",
+                ph_return_qty: "Return quantity",
+                opt_good_stock: "✅ Return to Good Stock",
+                opt_damaged_merma: "⚠️ Damaged / Shrinkage",
+                btn_process_return: "↩️ Process Return",
+                receivables_title: "⏳ Accounts Receivable (Credit Clients)",
+                sales_history_title: "🧾 Sales & Returns History",
+                cash_title: "💰 Multi-Currency Cash & Capital",
+                cash_badge: "Live",
+                lbl_cash_local_short: "Local Currency Cash",
+                lbl_cash_usd_short: "US Dollar Cash (USD)",
+                lbl_bank_short: "Bank (Transfer/Mobile)",
+                lbl_set_init_cap: "Set / Adjust Initial Capital (USD)",
+                btn_save_cap: "Save",
+                lbl_exchange_rate: "Exchange Rate (1 USD = X Local Currency)",
+                btn_update_rate: "Update",
+                expense_title: "💸 Register Operating Expense",
+                ph_expense_concept: "Concept (e.g. Rent, power, bags)",
+                ph_amount: "Amount",
+                opt_local: "Local Currency",
+                opt_usd: "US Dollar (USD)",
+                opt_cash_box: "Deduct from Cash Box",
+                opt_bank_box: "Deduct from Bank",
+                btn_register_expense: "- Register Expense",
+                payroll_title: "👷 Payroll & Employee Payments",
+                ph_emp_name: "Employee name",
+                ph_salary_bonus: "Salary / bonus amount",
+                btn_pay_emp: "✓ Register Employee Payment",
+                damaged_title: "⚠️ Damaged, Expired or Shrinkage Items",
+                damaged_desc: "Deducts damaged units from inventory and logs them as loss.",
+                ph_damaged_qty: "Damaged qty",
+                ph_damaged_reason: "Reason (e.g. Broken seal, expired, moisture)",
+                btn_register_damaged: "⚠️ Register Damage Loss",
+                cash_history_title: "📜 Cash, Expense & Payroll Movements",
+                sync_title: "🔗 Team & Device Sync (QR)",
+                role_employee: "👷 Employee",
+                role_manager: "🧭 Manager",
+                role_partner: "🤝 Partner",
+                ph_member_name: "Person's name *",
+                btn_gen_qr: "📱 Generate QR",
+                linked_devices_title: "👥 Linked Users / Devices",
+                sub_title: "💳 GestorPro Subscription & Plans",
+                settings_title: "⚙️ Settings, Businesses & Privacy",
+                lbl_language: "App Language",
+                lbl_add_biz: "➕ Create New Business (1 free month per business)",
+                ph_new_biz_name: "New business name *",
+                ph_new_biz_rif: "Business ID / Tax ID *",
+                btn_create_biz: "+ Create Business with Unique ID",
+                owner_panel_title: "👑 Business Owner Controls",
+                btn_reset_trial: "🔄 Reset 1-Month Free Trial (From Today)",
+                btn_delete_biz_data: "🗑️ Delete All Data for This Business",
+                btn_support_sug: "✉️ Send Suggestion or Support",
+                btn_request_delete: "🛡️ Request Complete Data Deletion",
+                lbl_developer: "Developer:",
+                lbl_contact: "Official email:",
+                sw_label: "Service Worker Code (sw.js):",
+                notice_title: "GestorPro Notice",
+                btn_understood: "Got it",
+                edit_prod_title: "✏️ Edit Product",
+                btn_cancel: "Cancel",
+                btn_save_changes: "Save Changes",
+                pay_installment_title: "💵 Register Credit Payment",
+                lbl_installment_amount: "Payment Amount *",
+                btn_apply_installment: "Apply Payment",
+                lbl_message: "Message / Details *",
+                btn_send_email: "Send to Support",
+                qr_pending_msg: "Pending QR link:",
+                locked_title: "Business Disabled or Subscription Expired",
+                locked_desc: "This business trial or subscription has ended or been disabled. Access is restricted for all linked users until payment is completed (Plan 1: $6/mo, Plan 2: $10/mo, or Plan 3: $23/mo + $2/mo per extra employee at BCV rate).",
+                btn_go_subscription: "💳 Go to Subscription & Mobile Pay"
+            },
+            pt: {
+                app_subtitle: "Gestão Empresarial",
+                welcome_title: "Administre seu negócio com facilidade e segurança",
+                welcome_sub: "Controle vendas, fiados, caixa multimeda e estoque sem estresse. 1 mês grátis por negócio.",
+                btn_start: "Começar (Criar Conta)",
+                btn_have_account: "Já tenho uma conta",
+                btn_scan_team_txt: "Escanear QR para Entrar (Sócio / Gerente / Equipe)",
+                dev_credit: "Desenvolvido por Joelvy José Salazar Vargas",
+                reg1_title: "Suas informações sempre seguras",
+                reg1_sub: "Crie sua conta com e-mail e senha para salvar e recuperar seus dados em qualquer dispositivo.",
+                lbl_email: "E-mail *",
+                lbl_pass: "Senha Segura *",
+                accept_terms_1: "Aceito os",
+                terms_link: "Termos, Condições e Política de Privacidade",
+                accept_terms_2: "e autorizo o tratamento dos dados.",
+                btn_continue: "Continuar",
+                verify_email_title: "Verifique seu E-mail",
+                verify_email_sub: "Enviamos um link de verificação para",
+                verify_step1: "1. Abra sua caixa de entrada (ou Spam).",
+                verify_step2: "2. Toque no link de verificação do GestorPro.",
+                verify_step3: "3. Volte aqui e toque em Já verifiquei, continuar.",
+                btn_resend_verify: "🔄 Reenviar e-mail de verificação",
+                btn_verified_continue: "Já verifiquei, continuar",
+                biz_setup_title: "Conte-nos sobre seu negócio",
+                biz_setup_sub: "Um ID único e 1 mês grátis de teste serão atribuídos a partir da data de entrada.",
+                lbl_biz_name: "Nome do negócio *",
+                lbl_biz_rif: "Documento / CNPJ / RIF *",
+                btn_finish_reg: "Criar Meu Negócio",
+                login_title: "Entre na sua conta",
+                login_sub: "Recupere todos os seus negócios e registros salvos (funciona offline se já entrou neste aparelho).",
+                forgot_pass: "Esqueceu sua senha? Recupere aqui",
+                btn_login: "Entrar",
+                rec_title: "Recuperar Senha",
+                rec_sub: "Digite seu e-mail cadastrado para receber o link de redefinição.",
+                btn_send_reset: "Enviar Link de Recuperação",
+                btn_back_login: "Voltar para Entrar",
+                terms_modal_title: "📜 Termos de Uso e Política de Privacidade",
+                btn_accept_close: "Entendi e Aceitar",
+                scanner_title: "📷 Leitor de Câmera",
+                btn_close: "✕ Fechar",
+                scanner_hint: "Aponte a câmera para o código de barras ou QR.",
+                menu_home: "Início e Gráficos",
+                menu_inv: "Estoque e Códigos",
+                menu_sales: "Vendas, Fiados e Devoluções",
+                menu_cash: "Caixa Multimeda e Folha",
+                menu_sync: "Sincronizar Equipe (QR)",
+                menu_subscription: "Assinatura e Pagamento Móvel",
+                menu_settings: "Ajustes, Negócios e Dados",
+                btn_logout: "🚪 Sair",
+                home_summary_title: "📊 Resumo Financeiro ao Vivo",
+                lbl_join_date: "Data de entrada:",
+                lbl_init_cap: "Capital Inicial:",
+                lbl_inv_prod: "Investido em Estoque:",
+                lbl_tot_sales: "Vendas Totais:",
+                lbl_net_profit: "Lucro / Prejuízo Líquido:",
+                lbl_money_location: "💼 Detalhamento do Dinheiro Disponível:",
+                lbl_cash_local: "💵 Dinheiro Moeda Local:",
+                lbl_cash_usd: "💲 Dinheiro em Dólares (USD):",
+                lbl_bank: "🏦 Conta Bancária:",
+                lbl_receivable: "⏳ A Receber (Clientes Fiados):",
+                lbl_losses: "⚠️ Perdas (Avarias/Quebras):",
+                lbl_stock_to_sell: "📦 Estoque a Vender:",
+                chart_title: "📈 Receitas, Despesas e Lucro/Prejuízo",
+                range_week: "Última semana",
+                range_month: "Último mês",
+                range_year: "Último ano",
+                top_title: "🏆 Mais Vendidos e Maior Lucro",
+                top_sold_lbl: "🔥 Produtos Mais Vendidos",
+                top_profit_lbl: "💎 Maior Lucro Gerado",
+                pdf_report_title: "📄 Relatório Executivo Completo (PDF)",
+                pdf_report_desc: "Baixe o PDF diretamente no seu dispositivo (não fica salvo no Firebase).",
+                btn_download_pdf: "📥 Baixar Relatório PDF Completo",
+                reg_prod_title: "📦 Cadastrar Produto",
+                btn_scan_barcode: "📷 Ler Código de Barras",
+                lbl_reg_currency: "Moeda de cadastro:",
+                opt_local_rate: "Moeda Local (Taxa ativa)",
+                opt_usd_to_local: "Dólar",
+                opt_usd_fixed: "Dólar (USD)",
+                lbl_barcode: "Código de Barras",
+                lbl_name_req: "Nome *",
+                lbl_buy_req: "Compra *",
+                lbl_sell_req: "Venda *",
+                lbl_stock_req: "Quantidade *",
+                lbl_expiry: "Validade",
+                lbl_supplier: "Fornecedor",
+                lbl_supplier_phone: "Telefone Fornecedor",
+                btn_save_prod: "+ Salvar Produto no Estoque",
+                alerts_title: "⚠️ Alertas de Validade e Estoque Baixo",
+                inv_list_title: "📋 Estoque Atual",
+                search_prod_ph: "Buscar por nome, código ou fornecedor...",
+                new_sale_title: "🤝 Registrar Venda",
+                btn_scan_code: "📷 Ler Código",
+                lbl_select_prod: "Buscar ou Selecionar Produto *",
+                lbl_qty: "Quantidade *",
+                lbl_sale_currency: "Moeda da Venda:",
+                lbl_unit_price_edit: "Preço Unitário (Editável):",
+                lbl_total_sale: "Total da Venda:",
+                lbl_sale_type: "Tipo de Operação *",
+                opt_cash_sale: "💵 Venda à Vista",
+                opt_credit_sale: "⏳ Venda a Prazo (Fiado)",
+                lbl_payment_method_req: "Forma de Pagamento *",
+                pm_local: "💵 Dinheiro (Moeda Local)",
+                pm_usd: "💲 Dinheiro em Dólares (USD)",
+                pm_mobile: "📲 Pagamento Móvel (Banco)",
+                pm_transfer: "🏦 Transferência Bancária",
+                lbl_ref_req: "Número de Referência *",
+                credit_client_hint: "Dados do Cliente Fiado (obrigatório para cobrar):",
+                ph_client_name: "Nome completo do cliente *",
+                ph_client_phone: "Telefone / WhatsApp *",
+                ph_init_installment: "Entrada inicial (opcional, na moeda da venda)",
+                btn_register_sale: "✓ Registrar Venda",
+                return_title: "↩️ Registrar Devolução de Venda",
+                return_desc: "Devolve mercadoria ao estoque e ajusta caixa ou dívida.",
+                ph_return_qty: "Qtd. a devolver",
+                opt_good_stock: "✅ Retornar ao Estoque Bom",
+                opt_damaged_merma: "⚠️ Produto Danificado / Perda",
+                btn_process_return: "↩️ Processar Devolução",
+                receivables_title: "⏳ Contas a Receber (Clientes Fiados)",
+                sales_history_title: "🧾 Histórico de Vendas e Devoluções",
+                cash_title: "💰 Caixa Multimeda e Capital",
+                cash_badge: "Ao Vivo",
+                lbl_cash_local_short: "Dinheiro Moeda Local",
+                lbl_cash_usd_short: "Dinheiro em Dólares (USD)",
+                lbl_bank_short: "Banco (Transf./Móvel)",
+                lbl_set_init_cap: "Definir / Ajustar Capital Inicial (USD)",
+                btn_save_cap: "Salvar",
+                lbl_exchange_rate: "Taxa de Câmbio (1 USD = X Moeda Local)",
+                btn_update_rate: "Atualizar",
+                expense_title: "💸 Registrar Despesa Operacional",
+                ph_expense_concept: "Descrição (Ex. Aluguel, luz, sacolas)",
+                ph_amount: "Valor",
+                opt_local: "Moeda Local",
+                opt_usd: "Dólar (USD)",
+                opt_cash_box: "Descontar do Caixa Físico",
+                opt_bank_box: "Descontar do Banco",
+                btn_register_expense: "- Registrar Despesa",
+                payroll_title: "👷 Folha e Pagamento a Funcionários",
+                ph_emp_name: "Nome do funcionário",
+                ph_salary_bonus: "Valor salário / bônus",
+                btn_pay_emp: "✓ Registrar Pagamento a Funcionário",
+                damaged_title: "⚠️ Produtos Danificados, Vencidos ou Perdas",
+                damaged_desc: "Desconta unidades danificadas do estoque e registra como perda.",
+                ph_damaged_qty: "Qtd. danificada",
+                ph_damaged_reason: "Motivo (Ex. Embalagem aberta, vencido, umidade)",
+                btn_register_damaged: "⚠️ Registrar Perda por Dano",
+                cash_history_title: "📜 Movimentos de Caixa, Despesas e Folha",
+                sync_title: "🔗 Sincronizar Equipe e Dispositivos (QR)",
+                role_employee: "👷 Funcionário",
+                role_manager: "🧭 Gerente",
+                role_partner: "🤝 Sócio",
+                ph_member_name: "Nome da pessoa *",
+                btn_gen_qr: "📱 Gerar QR",
+                linked_devices_title: "👥 Usuários / Dispositivos Vinculados",
+                sub_title: "💳 Assinatura e Planos GestorPro",
+                settings_title: "⚙️ Ajustes, Negócios e Privacidade",
+                lbl_language: "Idioma do Aplicativo",
+                lbl_add_biz: "➕ Criar Novo Negócio (1 mês grátis por negócio)",
+                ph_new_biz_name: "Nome do novo negócio *",
+                ph_new_biz_rif: "Documento / CNPJ / RIF *",
+                btn_create_biz: "+ Criar Negócio com ID Próprio",
+                owner_panel_title: "👑 Controles do Dono do Negócio",
+                btn_reset_trial: "🔄 Reiniciar 1 Mês Grátis (A Partir de Hoje)",
+                btn_delete_biz_data: "🗑️ Excluir Todos os Dados Deste Negócio",
+                btn_support_sug: "✉️ Enviar Sugestão ou Suporte",
+                btn_request_delete: "🛡️ Solicitar Exclusão Completa de Dados",
+                lbl_developer: "Desenvolvedor:",
+                lbl_contact: "E-mail oficial:",
+                sw_label: "Código Service Worker (sw.js):",
+                notice_title: "Aviso do GestorPro",
+                btn_understood: "Entendido",
+                edit_prod_title: "✏️ Editar Produto",
+                btn_cancel: "Cancelar",
+                btn_save_changes: "Salvar Alterações",
+                pay_installment_title: "💵 Registrar Abono de Fiado",
+                lbl_installment_amount: "Valor do Abono *",
+                btn_apply_installment: "Aplicar Abono",
+                lbl_message: "Mensagem / Detalhes *",
+                btn_send_email: "Enviar ao Suporte",
+                qr_pending_msg: "Vínculo por QR pendente:",
+                locked_title: "Negócio Desativado ou Assinatura Vencida",
+                locked_desc: "O período de teste ou assinatura deste negócio terminou ou foi desativado. O acesso está bloqueado para todos os vinculados até regularizar o pagamento (Plano 1: $6/mês, Plano 2: $10/mês ou Plano 3: $23/mês + $2/mês por funcionário extra na taxa BCV).",
+                btn_go_subscription: "💳 Ir para Assinatura e Pagamento Móvel"
+            }
+        };
+
+        const SW_CODE = `const CACHE_NAME = 'gestorpro-v4-1';
+const ASSETS = ['./', './index.html', './manifest.json', './icono-192.png'];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) => Promise.all(
+            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        ))
+    );
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
+    event.respondWith(
+        caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            return fetch(event.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                return res;
+            }).catch(() => cached || Response.error());
+        })
+    );
+});`;
+
+        let fbAuth = null;
+        let fbDb = null;
+        let firebaseListo = false;
+        let db = { usuarios: {} };
+        let sesionActiva = { email: null, negocioId: null };
+        let qrPendiente = null;
+        let planSeleccionado = { id: "plan1", usd: 6 };
+        let chartInstance = null;
+        let html5QrCode = null;
+        let modoEscanerActual = null;
+        let seccionActual = "inicio";
+        let ultimoBloqueoRazon = null;
+        let ultimaVerificacionHoraServer = null;
+        let clockDriftSegundos = 0;
+
+        function mostrarAvisoApp(mensaje, titulo = null) {
+            const modal = document.getElementById("modal-aviso-app");
+            const titEl = document.getElementById("aviso-app-titulo");
+            const msgEl = document.getElementById("aviso-app-mensaje");
+            const lang = db.usuarios?.[sesionActiva.email]?.idioma || "es";
+            titEl.textContent = titulo || TRANSLATIONS[lang]?.notice_title || "Aviso de GestorPro";
+            msgEl.textContent = mensaje;
+            modal.classList.remove("hidden");
+        }
+
+        function cerrarAvisoApp() {
+            document.getElementById("modal-aviso-app").classList.add("hidden");
+        }
+
+        function escaparHTML(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function obtenerHoraConfiableMs() {
+            const rawLocal = Date.now();
+            if (typeof clockDriftSegundos === "number" && !Number.isNaN(clockDriftSegundos)) {
+                return rawLocal + (clockDriftSegundos * 1000);
+            }
+            return rawLocal;
+        }
+
+        function formatearFechaCorta(ms) {
+            try {
+                const d = new Date(ms);
+                if (isNaN(d.getTime())) return "--";
+                return d.toLocaleDateString("es-VE", { day: "2-digit", month: "2-digit", year: "numeric" });
+            } catch {
+                return "--";
+            }
+        }
+
+        function cargarDBLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object" && parsed.usuarios) {
+                        db = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("Error cargando DB local:", e);
+            }
+            try {
+                const rawSes = localStorage.getItem(SESSION_KEY);
+                if (rawSes) {
+                    const pSes = JSON.parse(rawSes);
+                    if (pSes && typeof pSes === "object") sesionActiva = pSes;
+                }
+            } catch {}
+            try {
+                const rawQr = sessionStorage.getItem(QR_PENDING_KEY) || localStorage.getItem(QR_PENDING_KEY);
+                if (rawQr) qrPendiente = JSON.parse(rawQr);
+            } catch {}
+        }
+
+        function guardarDBLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                console.warn("Error guardando DB local:", e);
+            }
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify(sesionActiva));
+            } catch {}
+        }
+
+        function actualizarIndicadorRed() {
+            const pill = document.getElementById("offline-status-pill");
+            if (!pill) return;
+            if (navigator.onLine) {
+                pill.textContent = "ONLINE";
+                pill.className = "text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold";
+            } else {
+                pill.textContent = "OFFLINE";
+                pill.className = "text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold";
+            }
+        }
+
+        function detectarIdiomaDispositivo() {
+            try {
+                const navLang = (navigator.language || "es").toLowerCase();
+                if (navLang.startsWith("en")) return "en";
+                if (navLang.startsWith("pt")) return "pt";
+                return "es";
+            } catch {
+                return "es";
+            }
+        }
+
+        function aplicarIdiomaUI(lang) {
+            const dict = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            document.documentElement.lang = lang;
+            document.querySelectorAll("[data-i18n]").forEach((el) => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key] !== undefined) el.textContent = dict[key];
+            });
+            document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+                const key = el.getAttribute("data-i18n-placeholder");
+                if (dict[key] !== undefined) el.placeholder = dict[key];
+            });
+            const authSel = document.getElementById("auth-lang-select");
+            const appSel = document.getElementById("app-lang-select");
+            if (authSel) authSel.value = lang;
+            if (appSel) appSel.value = lang;
+        }
+
+        function cambiarIdioma(lang) {
+            const clean = ["es", "en", "pt"].includes(lang) ? lang : "es";
+            if (sesionActiva.email && db.usuarios[sesionActiva.email]) {
+                db.usuarios[sesionActiva.email].idioma = clean;
+                guardarDBLocal();
+                sincronizarUsuarioNube(db.usuarios[sesionActiva.email]).catch(() => {});
+            }
+            aplicarIdiomaUI(clean);
+            if (sesionActiva.email && sesionActiva.negocioId) {
+                renderizarTodo();
+            }
+        }
+
+        async function inicializarFirebase() {
+            const cfg = window.FIREBASE_CONFIG;
+            if (!cfg || !cfg.apiKey) return;
+            try {
+                const [{ initializeApp }, { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged }, { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp }] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+                ]);
+                const app = initializeApp(cfg);
+                fbAuth = getAuth(app);
+                fbDb = getFirestore(app);
+                window._fbOps = {
+                    createUserWithEmailAndPassword,
+                    signInWithEmailAndPassword,
+                    sendEmailVerification,
+                    sendPasswordResetEmail,
+                    signOut,
+                    onAuthStateChanged,
+                    doc,
+                    getDoc,
+                    setDoc,
+                    collection,
+                    query,
+                    where,
+                    getDocs,
+                    serverTimestamp
+                };
+                firebaseListo = true;
+            } catch (e) {
+                console.warn("Firebase no disponible o sin red:", e);
+            }
+        }
+
+        async function sincronizarHoraServidor() {
+            if (!firebaseListo || !fbDb || !window._fbOps || !navigator.onLine) return;
+            try {
+                const { doc, setDoc, getDoc, serverTimestamp } = window._fbOps;
+                const ref = doc(fbDb, "system_time", "probe");
+                await setDoc(ref, { ts: serverTimestamp() }, { merge: true });
+                const snap = await getDoc(ref);
+                const ts = snap.data()?.ts;
+                if (ts && typeof ts.toMillis === "function") {
+                    const serverMs = ts.toMillis();
+                    const localMs = Date.now();
+                    clockDriftSegundos = Math.round((serverMs - localMs) / 1000);
+                    ultimaVerificacionHoraServer = serverMs;
+                }
+            } catch (e) {
+                console.warn("No se pudo sincronizar hora del servidor:", e);
+            }
+        }
+
+        function crearEstructuraNegocio(nombre, rif, emailDueno, idPersonalizado = null, fechaIngresoMs = null) {
+            const ahora = fechaIngresoMs || obtenerHoraConfiableMs();
+            const unMesMs = 30 * 24 * 60 * 60 * 1000;
+            const id = idPersonalizado || ("NEG-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + String(ahora).slice(-4));
+            return {
+                id,
+                nombre: (nombre || "Mi Negocio").trim(),
+                rif: (rif || "N/A").trim().toUpperCase(),
+                duenoEmail: (emailDueno || "").toLowerCase().trim(),
+                fechaIngreso: ahora,
+                finPrueba: ahora + unMesMs,
+                finSuscripcion: 0,
+                planActivo: "prueba",
+                empleadosExtra: 0,
+                inhabilitadoPorDev: false,
+                tasaCambio: 45.0,
+                capitalInicialUSD: 0,
+                cajaLocal: 0,
+                cajaUSD: 0,
+                cajaBanco: 0,
+                productos: [],
+                ventas: [],
+                deudasClientes: [],
+                deudasProveedores: [],
+                movimientosCaja: [],
+                danados: [],
+                dispositivosVinculados: [],
+                solicitudesQR: [],
+                horarioTienda: {
+                    apertura: "08:00",
+                    cierre: "20:00",
+                    cerradoManual: false
+                },
+                avisosAnclados: [],
+                historialPagosSuscripcion: []
+            };
+        }
+
+        function normalizarNegocio(biz, emailDuenoFallback = "") {
+            const base = crearEstructuraNegocio(biz?.nombre, biz?.rif, biz?.duenoEmail || emailDuenoFallback, biz?.id, biz?.fechaIngreso || obtenerHoraConfiableMs());
+            const merged = Object.assign({}, base, biz || {});
+            merged.productos = Array.isArray(biz?.productos) ? biz.productos : [];
+            merged.ventas = Array.isArray(biz?.ventas) ? biz.ventas : [];
+            merged.deudasClientes = Array.isArray(biz?.deudasClientes) ? biz.deudasClientes : [];
+            merged.deudasProveedores = Array.isArray(biz?.deudasProveedores) ? biz.deudasProveedores : [];
+            merged.movimientosCaja = Array.isArray(biz?.movimientosCaja) ? biz.movimientosCaja : [];
+            merged.danados = Array.isArray(biz?.danados) ? biz.danados : [];
+            merged.dispositivosVinculados = Array.isArray(biz?.dispositivosVinculados) ? biz.dispositivosVinculados : [];
+            merged.solicitudesQR = Array.isArray(biz?.solicitudesQR) ? biz.solicitudesQR : [];
+            merged.horarioTienda = Object.assign({ apertura: "08:00", cierre: "20:00", cerradoManual: false }, biz?.horarioTienda || {});
+            merged.avisosAnclados = Array.isArray(biz?.avisosAnclados) ? biz.avisosAnclados : [];
+            merged.historialPagosSuscripcion = Array.isArray(biz?.historialPagosSuscripcion) ? biz.historialPagosSuscripcion : [];
+            if (!merged.finPrueba && merged.fechaIngreso) {
+                merged.finPrueba = merged.fechaIngreso + (30 * 24 * 60 * 60 * 1000);
+            }
+            return merged;
+        }
+
+        function obtenerNegocioActual() {
+            const u = db.usuarios?.[sesionActiva.email];
+            if (!u || !Array.isArray(u.negocios) || !u.negocios.length) return null;
+            let biz = u.negocios.find((n) => n.id === sesionActiva.negocioId);
+            if (!biz) {
+                biz = u.negocios[0];
+                sesionActiva.negocioId = biz.id;
+            }
+            const idx = u.negocios.findIndex((n) => n.id === biz.id);
+            u.negocios[idx] = normalizarNegocio(biz, u.email);
+            return u.negocios[idx];
+        }
+
+        function esDuenoNegocio(biz, email) {
+            if (!biz || !email) return false;
+            return (biz.duenoEmail || "").toLowerCase().trim() === email.toLowerCase().trim();
+        }
+
+        function obtenerRolUsuarioEnNegocio(biz, email) {
+            if (!biz || !email) return "empleado";
+            if (esDuenoNegocio(biz, email)) return "dueno";
+            const dev = (biz.dispositivosVinculados || []).find((d) => (d.email || "").toLowerCase().trim() === email.toLowerCase().trim());
+            return dev?.rol || "empleado";
+        }
+
+        function obtenerPermisosEfectivos(biz, email) {
+            const rol = obtenerRolUsuarioEnNegocio(biz, email);
+            if (rol === "dueno") {
+                return {
+                    inicio: true,
+                    verDinero: true,
+                    inventario: true,
+                    ventas: true,
+                    caja: true,
+                    sync: true,
+                    pdf: true,
+                    suscripcion: true
+                };
+            }
+            const dev = (biz?.dispositivosVinculados || []).find((d) => (d.email || "").toLowerCase().trim() === (email || "").toLowerCase().trim());
+            const custom = dev?.permisos || {};
+            const basePorRol = rol === "socio"
+                ? { inicio: true, verDinero: true, inventario: true, ventas: true, caja: true, sync: true, pdf: true, suscripcion: false }
+                : rol === "encargado"
+                    ? { inicio: true, verDinero: false, inventario: true, ventas: true, caja: true, sync: false, pdf: false, suscripcion: false }
+                    : { inicio: true, verDinero: false, inventario: false, ventas: true, caja: false, sync: false, pdf: false, suscripcion: false };
+            return Object.assign({}, basePorRol, custom);
+        }
+
+        function evaluarEstadoSuscripcionYReloj(biz, email) {
+            const ahora = obtenerHoraConfiableMs();
+            if (!biz) return { bloqueado: false };
+
+            if (!esDuenoNegocio(biz, email)) {
+                const vinculacion = (biz.dispositivosVinculados || []).find((d) => (d.email || "").toLowerCase().trim() === (email || "").toLowerCase().trim());
+                if (!vinculacion || vinculacion.revocado) {
+                    return {
+                        bloqueado: true,
+                        razon: "revocado",
+                        titulo: "Acceso Revocado por el Dueño",
+                        mensaje: "Tu acceso o dispositivo fue desvinculado de este negocio. Contacta al dueño del negocio para solicitar una nueva vinculación."
+                    };
+                }
+            }
+
+            if (biz.inhabilitadoPorDev) {
+                return {
+                    bloqueado: true,
+                    razon: "inhabilitado_dev",
+                    titulo: "Negocio Inhabilitado",
+                    mensaje: "Este negocio fue inhabilitado. Contacta a soporte (joelvysalazar0406@gmail.com) o regulariza el estado del negocio."
+                };
+            }
+
+            const finPrueba = Number(biz.finPrueba || 0);
+            const finSub = Number(biz.finSuscripcion || 0);
+            const vigenciaHasta = Math.max(finPrueba, finSub);
+
+            if (ahora > vigenciaHasta) {
+                return {
+                    bloqueado: true,
+                    razon: "vencida",
+                    titulo: "Suscripción / Prueba Vencida",
+                    mensaje: "El periodo de prueba o suscripción de este negocio ha vencido. Regulariza el pago de tu plan (Plan 1: $6/mes, Plan 2: $10/mes o Plan 3: $23/mes + $2/mes por empleado extra a tasa BCV) para continuar."
+                };
+            }
+
+            if (ahora < Number(biz.fechaIngreso || 0) - (10 * 60 * 1000)) {
+                return {
+                    bloqueado: true,
+                    razon: "reloj_atrasado",
+                    titulo: "Fecha / Hora del Dispositivo Alterada",
+                    mensaje: "Se detectó que la fecha u hora de tu dispositivo es anterior a la fecha de ingreso del negocio. Conéctate a internet y sincroniza la hora para continuar."
+                };
+            }
+
+            return { bloqueado: false, vigenciaHasta };
+        }
+
+        function estaTiendaAbierta(biz) {
+            if (!biz) return true;
+            const cfg = biz.horarioTienda || { apertura: "08:00", cierre: "20:00", cerradoManual: false };
+            if (cfg.cerradoManual) return false;
+            const ahora = new Date(obtenerHoraConfiableMs());
+            const minsActual = ahora.getHours() * 60 + ahora.getMinutes();
+            const [apH, apM] = String(cfg.apertura || "08:00").split(":").map(Number);
+            const [ciH, ciM] = String(cfg.cierre || "20:00").split(":").map(Number);
+            const minsAp = (Number.isFinite(apH) ? apH : 8) * 60 + (Number.isFinite(apM) ? apM : 0);
+            const minsCi = (Number.isFinite(ciH) ? ciH : 20) * 60 + (Number.isFinite(ciM) ? ciM : 0);
+            if (minsAp === minsCi) return true;
+            if (minsAp < minsCi) {
+                return minsActual >= minsAp && minsActual <= minsCi;
+            }
+            return minsActual >= minsAp || minsActual <= minsCi;
+        }
+
+        function verificarBloqueosGlobales() {
+            const biz = obtenerNegocioActual();
+            const modal = document.getElementById("modal-bloqueo-negocio");
+            if (!biz || !sesionActiva.email) {
+                modal.classList.add("hidden");
+                return false;
+            }
+            const evalRes = evaluarEstadoSuscripcionYReloj(biz, sesionActiva.email);
+            if (evalRes.bloqueado) {
+                ultimoBloqueoRazon = evalRes.razon;
+                document.getElementById("bloqueo-titulo-texto").textContent = evalRes.titulo;
+                document.getElementById("bloqueo-biz-id").textContent = `Negocio: ${biz.nombre} (${biz.id})`;
+                document.getElementById("bloqueo-motivo-texto").textContent = evalRes.mensaje;
+                const btnSub = document.getElementById("btn-ir-suscripcion-bloqueo");
+                const btnSyncClock = document.getElementById("btn-revalidar-hora-bloqueo");
+                btnSub.classList.toggle("hidden", !esDuenoNegocio(biz, sesionActiva.email));
+                btnSyncClock.classList.toggle("hidden", evalRes.razon !== "reloj_atrasado");
+                modal.classList.remove("hidden");
+                return true;
+            }
+            ultimoBloqueoRazon = null;
+            modal.classList.add("hidden");
+            return false;
+        }
+
+        function irASuscripcionDesdeBloqueo() {
+            document.getElementById("modal-bloqueo-negocio").classList.add("hidden");
+            navegarSeccion("suscripcion");
+        }
+
+        async function revalidarHoraYEstadoNube() {
+            await sincronizarHoraServidor();
+            await sincronizarNegocioDesdeNube();
+            verificarBloqueosGlobales();
+            renderizarTodo();
+        }
+
+        function irPasoAuth(paso) {
+            ["welcome", "register-1", "verify-email", "register-2", "qr-waiting", "login", "recover"].forEach((p) => {
+                const el = document.getElementById(`auth-step-${p}`);
+                if (el) el.classList.toggle("hidden", p !== paso);
+            });
+            const banner = document.getElementById("qr-pending-banner");
+            const info = document.getElementById("qr-pending-info");
+            if (banner && info) {
+                if (qrPendiente && qrPendiente.bizId) {
+                    banner.classList.remove("hidden");
+                    info.textContent = `${qrPendiente.bizNombre || qrPendiente.bizId} — Rol: ${qrPendiente.rol || "empleado"}`;
+                } else {
+                    banner.classList.add("hidden");
+                }
+            }
+        }
+
+        function abrirModalTerminos() {
+            document.getElementById("modal-terminos").classList.remove("hidden");
+        }
+
+        function cerrarModalTerminos() {
+            document.getElementById("modal-terminos").classList.add("hidden");
+        }
+
+        function aceptarYCerrarTerminos() {
+            const chk = document.getElementById("reg-terms");
+            if (chk) chk.checked = true;
+            cerrarModalTerminos();
+        }
+
+        function iniciarFlujoQRRegistroObligatorio() {
+            abrirEscanerQR("qr-vinculacion");
+        }
+
+        async function registrarCuentaCorreo() {
+            const email = (document.getElementById("reg-email")?.value || "").trim().toLowerCase();
+            const pass = document.getElementById("reg-pass")?.value || "";
+            const terms = document.getElementById("reg-terms")?.checked;
+            if (!email || !email.includes("@")) {
+                mostrarAvisoApp("Ingresa un correo electrónico válido.");
+                return;
+            }
+            if (pass.length < 6) {
+                mostrarAvisoApp("La contraseña debe tener al menos 6 caracteres.");
+                return;
+            }
+            if (!terms) {
+                mostrarAvisoApp("Debes aceptar los Términos, Condiciones y Política de Privacidad para continuar.");
+                return;
+            }
+
+            const lang = detectarIdiomaDispositivo();
+            if (!db.usuarios[email]) {
+                db.usuarios[email] = {
+                    email,
+                    passHash: btoa(unescape(encodeURIComponent(pass))),
+                    idioma: lang,
+                    verificado: !firebaseListo,
+                    negocios: []
+                };
+            }
+            sesionActiva.email = email;
+            guardarDBLocal();
+            aplicarIdiomaUI(lang);
+
+            if (firebaseListo && fbAuth && window._fbOps && navigator.onLine) {
+                try {
+                    const { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword } = window._fbOps;
+                    let cred;
+                    try {
+                        cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
+                    } catch (errCreate) {
+                        if (errCreate.code === "auth/email-already-in-use") {
+                            cred = await signInWithEmailAndPassword(fbAuth, email, pass);
+                        } else {
+                            throw errCreate;
+                        }
+                    }
+                    if (cred?.user && !cred.user.emailVerified) {
+                        await sendEmailVerification(cred.user);
+                        document.getElementById("verify-email-address").textContent = email;
+                        irPasoAuth("verify-email");
+                        return;
+                    }
+                    db.usuarios[email].verificado = true;
+                    guardarDBLocal();
+                } catch (e) {
+                    console.warn("Error auth registro:", e);
+                    mostrarAvisoApp(e.message || "No se pudo registrar con el servidor. Verifica tu conexión.");
+                    return;
+                }
+            }
+
+            if (qrPendiente && qrPendiente.bizId) {
+                await enviarSolicitudQRConCuenta(email);
+                return;
+            }
+            irPasoAuth("register-2");
+        }
+
+        async function reenviarCorreoVerificacionUI() {
+            if (!firebaseListo || !fbAuth?.currentUser || !window._fbOps) {
+                mostrarAvisoApp("Conéctate a internet para reenviar el correo de verificación.");
+                return;
+            }
+            try {
+                await window._fbOps.sendEmailVerification(fbAuth.currentUser);
+                mostrarAvisoApp("Correo de verificación reenviado. Revisa tu bandeja de entrada o spam.");
+            } catch (e) {
+                mostrarAvisoApp(e.message || "Espera unos segundos antes de reenviar.");
+            }
+        }
+
+        async function verificarCorreoYContinuar() {
+            const email = sesionActiva.email;
+            if (!email) return;
+            if (firebaseListo && fbAuth?.currentUser) {
+                try {
+                    await fbAuth.currentUser.reload();
+                    if (!fbAuth.currentUser.emailVerified) {
+                        mostrarAvisoApp("Tu correo aún no aparece verificado. Abre el enlace enviado a tu correo y vuelve a intentar.");
+                        return;
+                    }
+                    db.usuarios[email].verificado = true;
+                    guardarDBLocal();
+                } catch (e) {
+                    mostrarAvisoApp("No se pudo verificar el estado del correo. Revisa tu conexión.");
+                    return;
+                }
+            }
+            if (qrPendiente && qrPendiente.bizId) {
+                await enviarSolicitudQRConCuenta(email);
+                return;
+            }
+            irPasoAuth("register-2");
+        }
+
+        async function enviarSolicitudQRConCuenta(emailSolicitante) {
+            const qr = qrPendiente;
+            if (!qr || !qr.bizId) {
+                irPasoAuth("register-2");
+                return;
+            }
+            const solicitud = {
+                id: "SOL-" + Date.now(),
+                email: emailSolicitante.toLowerCase().trim(),
+                nombre: qr.nombre || emailSolicitante.split("@")[0],
+                rol: qr.rol || "empleado",
+                estado: "pendiente",
+                fecha: obtenerHoraConfiableMs()
+            };
+
+            let duenoEmail = qr.duenoEmail || "";
+            if (firebaseListo && fbDb && window._fbOps && navigator.onLine) {
+                try {
+                    const { doc, getDoc, setDoc } = window._fbOps;
+                    const bizRef = doc(fbDb, "businesses", qr.bizId);
+                    const snap = await getDoc(bizRef);
+                    if (snap.exists()) {
+                        const bizData = snap.data();
+                        duenoEmail = bizData.duenoEmail || duenoEmail;
+                        const sols = Array.isArray(bizData.solicitudesQR) ? bizData.solicitudesQR : [];
+                        const sinDuplicar = sols.filter((s) => !(s.email === solicitud.email && s.estado === "pendiente"));
+                        sinDuplicar.push(solicitud);
+                        await setDoc(bizRef, { solicitudesQR: sinDuplicar }, { merge: true });
+                    }
+                } catch (e) {
+                    console.warn("Error enviando solicitud QR a Firestore:", e);
+                }
+            }
+
+            if (db.usuarios[duenoEmail]) {
+                const bizLocal = (db.usuarios[duenoEmail].negocios || []).find((n) => n.id === qr.bizId);
+                if (bizLocal) {
+                    bizLocal.solicitudesQR = Array.isArray(bizLocal.solicitudesQR) ? bizLocal.solicitudesQR : [];
+                    bizLocal.solicitudesQR = bizLocal.solicitudesQR.filter((s) => !(s.email === solicitud.email && s.estado === "pendiente"));
+                    bizLocal.solicitudesQR.push(solicitud);
+                    guardarDBLocal();
+                }
+            }
+
+            qrPendiente.duenoEmail = duenoEmail;
+            qrPendiente.solicitudId = solicitud.id;
+            sessionStorage.setItem(QR_PENDING_KEY, JSON.stringify(qrPendiente));
+
+            document.getElementById("qr-waiting-detalle").textContent =
+                `Cuenta ${emailSolicitante} registrada. Solicitud enviada al negocio ${qr.bizNombre || qr.bizId} (Rol: ${solicitud.rol}). Espera a que el dueño acepte tu ingreso.`;
+            irPasoAuth("qr-waiting");
+        }
+
+        function abrirCorreoNotificacionQR() {
+            const qr = qrPendiente || {};
+            const emailSol = sesionActiva.email || "";
+            const para = qr.duenoEmail || "";
+            const asunto = encodeURIComponent(`Solicitud de Acceso por QR - ${qr.bizNombre || qr.bizId || "GestorPro"}`);
+            const cuerpo = encodeURIComponent(
+                `Hola, el usuario ${emailSol} se registró y solicita unirse al negocio ${qr.bizNombre || ""} (${qr.bizId || ""}) con rol de ${qr.rol || "empleado"}. Por favor revisa la sección Sincronizar Equipo (QR) en GestorPro.`
+            );
+            window.location.href = `mailto:${para}?subject=${asunto}&body=${cuerpo}`;
+        }
+
+        async function verificarEstadoSolicitudQRManual() {
+            const qr = qrPendiente;
+            const email = sesionActiva.email;
+            if (!qr || !qr.bizId || !email) return;
+
+            await sincronizarHoraServidor();
+            if (firebaseListo && fbDb && window._fbOps && navigator.onLine) {
+                try {
+                    const { doc, getDoc } = window._fbOps;
+                    const bizRef = doc(fbDb, "businesses", qr.bizId);
+                    const snap = await getDoc(bizRef);
+                    if (snap.exists()) {
+                        const bizNube = normalizarNegocio(snap.data(), snap.data().duenoEmail);
+                        const aprobado = (bizNube.dispositivosVinculados || []).find(
+                            (d) => (d.email || "").toLowerCase().trim() === email.toLowerCase().trim() && !d.revocado
+                        );
+                        if (aprobado) {
+                            const u = db.usuarios[email];
+                            u.negocios = Array.isArray(u.negocios) ? u.negocios : [];
+                            const idx = u.negocios.findIndex((n) => n.id === bizNube.id);
+                            if (idx >= 0) u.negocios[idx] = bizNube;
+                            else u.negocios.push(bizNube);
+                            sesionActiva.negocioId = bizNube.id;
+                            qrPendiente = null;
+                            sessionStorage.removeItem(QR_PENDING_KEY);
+                            localStorage.removeItem(QR_PENDING_KEY);
+                            guardarDBLocal();
+                            entrarALaApp();
+                            return;
+                        }
+                        const sol = (bizNube.solicitudesQR || []).find((s) => s.email === email);
+                        if (sol && sol.estado === "rechazada") {
+                            mostrarAvisoApp("Tu solicitud de ingreso fue rechazada por el dueño del negocio.");
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Error verificando solicitud QR:", e);
+                }
+            }
+            mostrarAvisoApp("Aún está pendiente la aprobación del dueño del negocio.");
+        }
+
+        function cancelarEsperaQR() {
+            qrPendiente = null;
+            sessionStorage.removeItem(QR_PENDING_KEY);
+            localStorage.removeItem(QR_PENDING_KEY);
+            irPasoAuth("welcome");
+        }
+
+        async function finalizarRegistroCuenta() {
+            const email = sesionActiva.email;
+            const bizName = (document.getElementById("reg-biz-name")?.value || "").trim();
+            const bizRif = (document.getElementById("reg-biz-rif")?.value || "").trim();
+            if (!email || !db.usuarios[email]) {
+                irPasoAuth("register-1");
+                return;
+            }
+            if (!bizName || !bizRif) {
+                mostrarAvisoApp("Completa el nombre y cédula o RIF de tu negocio.");
+                return;
+            }
+
+            await sincronizarHoraServidor();
+            const nuevoNegocio = crearEstructuraNegocio(bizName, bizRif, email);
+            db.usuarios[email].negocios = Array.isArray(db.usuarios[email].negocios) ? db.usuarios[email].negocios : [];
+            db.usuarios[email].negocios.push(nuevoNegocio);
+            sesionActiva.negocioId = nuevoNegocio.id;
+            guardarDBLocal();
+
+            await sincronizarNegocioANube(nuevoNegocio);
+            await sincronizarUsuarioNube(db.usuarios[email]);
+            entrarALaApp();
+        }
+
+        async function iniciarSesionCorreo() {
+            const email = (document.getElementById("login-email")?.value || "").trim().toLowerCase();
+            const pass = document.getElementById("login-pass")?.value || "";
+            if (!email || !pass) {
+                mostrarAvisoApp("Ingresa tu correo y contraseña.");
+                return;
+            }
+
+            await sincronizarHoraServidor();
+
+            if (firebaseListo && fbAuth && window._fbOps && navigator.onLine) {
+                try {
+                    const { signInWithEmailAndPassword } = window._fbOps;
+                    await signInWithEmailAndPassword(fbAuth, email, pass);
+                } catch (e) {
+                    const localUser = db.usuarios?.[email];
+                    const hashIntento = btoa(unescape(encodeURIComponent(pass)));
+                    if (!localUser || localUser.passHash !== hashIntento) {
+                        mostrarAvisoApp("Correo o contraseña incorrectos.");
+                        return;
+                    }
+                }
+            } else {
+                const localUser = db.usuarios?.[email];
+                const hashIntento = btoa(unescape(encodeURIComponent(pass)));
+                if (!localUser || localUser.passHash !== hashIntento) {
+                    mostrarAvisoApp("No se encontró una sesión local válida para este usuario y sin conexión no se puede autenticar.");
+                    return;
+                }
+            }
+
+            if (!db.usuarios[email]) {
+                db.usuarios[email] = {
+                    email,
+                    passHash: btoa(unescape(encodeURIComponent(pass))),
+                    idioma: detectarIdiomaDispositivo(),
+                    verificado: true,
+                    negocios: []
+                };
+            }
+            sesionActiva.email = email;
+            guardarDBLocal();
+
+            await sincronizarUsuarioDesdeNube(email);
+            await sincronizarNegocioDesdeNube();
+
+            const u = db.usuarios[email];
+            if (qrPendiente && qrPendiente.bizId) {
+                await enviarSolicitudQRConCuenta(email);
+                return;
+            }
+
+            if (!u.negocios || !u.negocios.length) {
+                irPasoAuth("register-2");
+                return;
+            }
+            sesionActiva.negocioId = u.negocios[0].id;
+            guardarDBLocal();
+            entrarALaApp();
+        }
+
+        async function enviarCodigoRecuperacion() {
+            const email = (document.getElementById("rec-target-input")?.value || "").trim().toLowerCase();
+            if (!email || !email.includes("@")) {
+                mostrarAvisoApp("Ingresa un correo electrónico válido.");
+                return;
+            }
+            if (firebaseListo && fbAuth && window._fbOps && navigator.onLine) {
+                try {
+                    await window._fbOps.sendPasswordResetEmail(fbAuth, email);
+                    const box = document.getElementById("rec-code-box");
+                    const alertBox = document.getElementById("rec-code-alert");
+                    alertBox.textContent = `Se envió un enlace de restablecimiento de contraseña a ${email}. Revisa tu bandeja de entrada o spam.`;
+                    box.classList.remove("hidden");
+                } catch (e) {
+                    mostrarAvisoApp(e.message || "No se pudo enviar el correo de recuperación.");
+                }
+            } else {
+                mostrarAvisoApp("Necesitas conexión a internet para enviar el correo de recuperación.");
+            }
+        }
+
+        async function cerrarSesion() {
+            toggleMenuLateral(false);
+            if (firebaseListo && fbAuth && window._fbOps && navigator.onLine) {
+                try {
+                    await window._fbOps.signOut(fbAuth);
+                } catch {}
+            }
+            sesionActiva = { email: null, negocioId: null };
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById("app-header").classList.add("hidden");
+            document.getElementById("app-main").classList.add("hidden");
+            document.getElementById("modal-bloqueo-negocio").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            irPasoAuth("welcome");
+        }
+
+        async function sincronizarNegocioANube(biz) {
+            if (!firebaseListo || !fbDb || !window._fbOps || !navigator.onLine || !biz || !biz.id) return;
+            try {
+                const { doc, setDoc } = window._fbOps;
+                await setDoc(doc(fbDb, "businesses", biz.id), JSON.parse(JSON.stringify(biz)), { merge: true });
+            } catch (e) {
+                console.warn("Error subiendo negocio a Firestore:", e);
+            }
+        }
+
+        async function sincronizarUsuarioNube(userObj) {
+            if (!firebaseListo || !fbDb || !window._fbOps || !navigator.onLine || !userObj || !userObj.email) return;
+            try {
+                const { doc, setDoc } = window._fbOps;
+                const safeCopy = JSON.parse(JSON.stringify(userObj));
+                await setDoc(doc(fbDb, "users", safeCopy.email), safeCopy, { merge: true });
+            } catch (e) {
+                console.warn("Error subiendo usuario a Firestore:", e);
+            }
+        }
+
+        async function sincronizarUsuarioDesdeNube(email) {
+            if (!firebaseListo || !fbDb || !window._fbOps || !navigator.onLine || !email) return;
+            try {
+                const { doc, getDoc } = window._fbOps;
+                const snap = await getDoc(doc(fbDb, "users", email));
+                if (snap.exists()) {
+                    const remoteUser = snap.data();
+                    const localUser = db.usuarios[email] || { email, negocios: [] };
+                    db.usuarios[email] = Object.assign({}, localUser, remoteUser, {
+                        negocios: Array.isArray(remoteUser.negocios) ? remoteUser.negocios : (localUser.negocios || [])
+                    });
+                    guardarDBLocal();
+                }
+            } catch (e) {
+                console.warn("Error leyendo usuario desde nube:", e);
+            }
+        }
+
+        async function sincronizarNegocioDesdeNube() {
+            if (!firebaseListo || !fbDb || !window._fbOps || !navigator.onLine || !sesionActiva.email) return;
+            const u = db.usuarios[sesionActiva.email];
+            if (!u) return;
+
+            const biz = obtenerNegocioActual();
+            if (biz && biz.id) {
+                try {
+                    const { doc, getDoc } = window._fbOps;
+                    const snap = await getDoc(doc(fbDb, "businesses", biz.id));
+                    if (snap.exists()) {
+                        const remoteBiz = normalizarNegocio(snap.data(), snap.data().duenoEmail);
+                        const idx = u.negocios.findIndex((n) => n.id === biz.id);
+                        if (idx >= 0) u.negocios[idx] = remoteBiz;
+                        guardarDBLocal();
+                    }
+                } catch (e) {
+                    console.warn("Error sincronizando negocio actual:", e);
+                }
+            }
+
+            try {
+                const { collection, query, where, getDocs } = window._fbOps;
+                const q = query(collection(fbDb, "businesses"), where("duenoEmail", "==", sesionActiva.email));
+                const querySnap = await getDocs(q);
+                u.negocios = Array.isArray(u.negocios) ? u.negocios : [];
+                querySnap.forEach((docSnap) => {
+                    const rem = normalizarNegocio(docSnap.data(), sesionActiva.email);
+                    const i = u.negocios.findIndex((n) => n.id === rem.id);
+                    if (i >= 0) u.negocios[i] = rem;
+                    else u.negocios.push(rem);
+                });
+                guardarDBLocal();
+            } catch (e) {
+                console.warn("Error consultando negocios por dueño:", e);
+            }
+        }
+
+        async function sincronizarSolicitudesQRNube() {
+            await sincronizarNegocioDesdeNube();
+            renderizarSolicitudesQR();
+            mostrarAvisoApp("Solicitudes de vinculación por QR actualizadas.");
+        }
+
+        function entrarALaApp() {
+            const email = sesionActiva.email;
+            const u = db.usuarios?.[email];
+            if (!u || !Array.isArray(u.negocios) || !u.negocios.length) {
+                irPasoAuth("register-2");
+                return;
+            }
+            aplicarIdiomaUI(u.idioma || detectarIdiomaDispositivo());
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-header").classList.remove("hidden");
+            document.getElementById("app-main").classList.remove("hidden");
+            const swBox = document.getElementById("sw-code-box");
+            if (swBox) swBox.value = SW_CODE;
+
+            poblarSelectorNegocios();
+            verificarBloqueosGlobales();
+            renderizarTodo();
+            navegarSeccion("inicio");
+        }
+
+        function poblarSelectorNegocios() {
+            const u = db.usuarios?.[sesionActiva.email];
+            const sel = document.getElementById("select-negocio-activo");
+            if (!u || !sel) return;
+            sel.innerHTML = "";
+            (u.negocios || []).forEach((n) => {
+                const opt = document.createElement("option");
+                opt.value = n.id;
+                opt.textContent = `${n.nombre} (${n.id})`;
+                if (n.id === sesionActiva.negocioId) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        async function cambiarNegocioActivo(negocioId) {
+            sesionActiva.negocioId = negocioId;
+            guardarDBLocal();
+            await sincronizarNegocioDesdeNube();
+            verificarBloqueosGlobales();
+            renderizarTodo();
+        }
+
+        function toggleMenuLateral(abrir) {
+            const drawer = document.getElementById("side-drawer");
+            const overlay = document.getElementById("drawer-overlay");
+            if (!drawer || !overlay) return;
+            if (abrir) {
+                drawer.classList.remove("translate-x-full");
+                overlay.classList.remove("hidden");
+            } else {
+                drawer.classList.add("translate-x-full");
+                overlay.classList.add("hidden");
+            }
+        }
+
+        function navegarSeccion(sec) {
+            const biz = obtenerNegocioActual();
+            const perms = obtenerPermisosEfectivos(biz, sesionActiva.email);
+            const mapPermiso = {
+                inicio: perms.inicio,
+                inventario: perms.inventario,
+                ventas: perms.ventas,
+                caja: perms.caja,
+                sincronizar: perms.sync,
+                suscripcion: perms.suscripcion,
+                ajustes: true
+            };
+            if (mapPermiso[sec] === false) {
+                mostrarAvisoApp("No tienes permiso asignado para acceder a esta sección.");
+                return;
+            }
+
+            seccionActual = sec;
+            document.querySelectorAll(".app-section").forEach((el) => el.classList.add("hidden"));
+            const target = document.getElementById(`sec-${sec}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-item").forEach((btn) => {
+                btn.classList.remove("bg-blue-50", "text-blue-800", "font-bold");
+                btn.classList.add("text-slate-700", "font-semibold");
+            });
+            const activeBtn = document.getElementById(`nav-${sec}`);
+            if (activeBtn) {
+                activeBtn.classList.add("bg-blue-50", "text-blue-800", "font-bold");
+                activeBtn.classList.remove("text-slate-700", "font-semibold");
+            }
+            toggleMenuLateral(false);
+            renderizarTodo();
+        }
+
+        function aplicarPermisosEnInterfaz() {
+            const biz = obtenerNegocioActual();
+            const perms = obtenerPermisosEfectivos(biz, sesionActiva.email);
+            const rol = obtenerRolUsuarioEnNegocio(biz, sesionActiva.email);
+
+            const badge = document.getElementById("drawer-role-badge");
+            const drawerBizId = document.getElementById("drawer-biz-id");
+            if (badge) {
+                badge.textContent = rol === "dueno" ? "👑 Dueño" : rol === "socio" ? "🤝 Socio" : rol === "encargado" ? "🧭 Encargado" : "👷 Empleado";
+            }
+            if (drawerBizId && biz) drawerBizId.textContent = `ID: ${biz.id}`;
+
+            document.getElementById("nav-inicio")?.classList.toggle("hidden", !perms.inicio);
+            document.getElementById("nav-inventario")?.classList.toggle("hidden", !perms.inventario);
+            document.getElementById("nav-ventas")?.classList.toggle("hidden", !perms.ventas);
+            document.getElementById("nav-caja")?.classList.toggle("hidden", !perms.caja);
+            document.getElementById("nav-sincronizar")?.classList.toggle("hidden", !perms.sync);
+            document.getElementById("nav-suscripcion")?.classList.toggle("hidden", !perms.suscripcion);
+
+            document.getElementById("inicio-bloque-cifras-dinero")?.classList.toggle("hidden", !perms.verDinero);
+            document.getElementById("inicio-top-ganancia-box")?.classList.toggle("hidden", !perms.verDinero);
+            document.getElementById("inicio-pdf-card")?.classList.toggle("hidden", !perms.pdf);
+
+            const panelDueno = document.getElementById("panel-control-dueno");
+            if (panelDueno) panelDueno.classList.toggle("hidden", rol !== "dueno");
+        }
+
+        function calcularMetricasFinancieras(biz) {
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const capitalInicialUSD = Number(biz.capitalInicialUSD || 0);
+
+            let invertidoStockUSD = 0;
+            let valorVentaStockUSD = 0;
+            (biz.productos || []).forEach((p) => {
+                const stock = Math.max(0, Number(p.stock || 0));
+                invertidoStockUSD += stock * Number(p.precioCompraUSD || 0);
+                valorVentaStockUSD += stock * Number(p.precioVentaUSD || 0);
+            });
+
+            let ventasTotalesUSD = 0;
+            let costoVendidoUSD = 0;
+            let devolucionesMontoUSD = 0;
+            (biz.ventas || []).forEach((v) => {
+                const totalUSD = v.moneda === "usd" ? Number(v.total || 0) : Number(v.total || 0) / tasa;
+                if (v.tipo === "devolucion") {
+                    devolucionesMontoUSD += Math.abs(totalUSD);
+                } else {
+                    ventasTotalesUSD += totalUSD;
+                    const prod = (biz.productos || []).find((p) => p.id === v.productoId);
+                    const costoUnit = prod ? Number(prod.precioCompraUSD || 0) : 0;
+                    costoVendidoUSD += costoUnit * Number(v.cantidad || 0);
+                }
+            });
+
+            let gastosUSD = 0;
+            let nominaUSD = 0;
+            (biz.movimientosCaja || []).forEach((m) => {
+                const montoUSD = m.moneda === "usd" ? Number(m.monto || 0) : Number(m.monto || 0) / tasa;
+                if (m.categoria === "gasto") gastosUSD += Math.abs(montoUSD);
+                if (m.categoria === "nomina") nominaUSD += Math.abs(montoUSD);
+            });
+
+            let porCobrarUSD = 0;
+            (biz.deudasClientes || []).forEach((d) => {
+                const saldo = Math.max(0, Number(d.saldo || 0));
+                porCobrarUSD += d.moneda === "usd" ? saldo : saldo / tasa;
+            });
+
+            let porPagarProveedoresUSD = 0;
+            (biz.deudasProveedores || []).forEach((dp) => {
+                const saldo = Math.max(0, Number(dp.saldo || 0));
+                porPagarProveedoresUSD += dp.moneda === "usd" ? saldo : saldo / tasa;
+            });
+
+            let perdidasDanadosUSD = 0;
+            (biz.danados || []).forEach((da) => {
+                perdidasDanadosUSD += Number(da.costoTotalUSD || 0);
+            });
+
+            const gananciaBrutaVentasUSD = ventasTotalesUSD - costoVendidoUSD;
+            const gananciaNetaUSD = gananciaBrutaVentasUSD - gastosUSD - nominaUSD - perdidasDanadosUSD - devolucionesMontoUSD;
+
+            const cajaLocalNum = Number(biz.cajaLocal || 0);
+            const cajaUSDNum = Number(biz.cajaUSD || 0);
+            const cajaBancoUSDNum = Number(biz.cajaBanco || 0);
+
+            return {
+                tasa,
+                capitalInicialUSD,
+                invertidoStockUSD,
+                valorVentaStockUSD,
+                ventasTotalesUSD,
+                gananciaNetaUSD,
+                cajaLocalNum,
+                cajaUSDNum,
+                cajaBancoUSDNum,
+                porCobrarUSD,
+                porPagarProveedoresUSD,
+                perdidasDanadosUSD
+            };
+        }
+
+        function actualizarCuentaRegresivaBloqueo() {
+            const biz = obtenerNegocioActual();
+            const el = document.getElementById("res-countdown-bloqueo");
+            if (!el || !biz) return;
+            const vigenciaHasta = Math.max(Number(biz.finPrueba || 0), Number(biz.finSuscripcion || 0));
+            const diff = vigenciaHasta - obtenerHoraConfiableMs();
+            if (biz.inhabilitadoPorDev || diff <= 0) {
+                el.textContent = "00d 00h 00m 00s (VENCIDO)";
+                return;
+            }
+            const segTotal = Math.floor(diff / 1000);
+            const dias = Math.floor(segTotal / 86400);
+            const horas = Math.floor((segTotal % 86400) / 3600);
+            const mins = Math.floor((segTotal % 3600) / 60);
+            const segs = segTotal % 60;
+            el.textContent = `${dias}d ${String(horas).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(segs).padStart(2, "0")}s`;
+        }
+
+        function renderizarSolicitudesQR() {
+            const biz = obtenerNegocioActual();
+            const esDueno = biz && esDuenoNegocio(biz, sesionActiva.email);
+            const pendientes = (biz?.solicitudesQR || []).filter((s) => s.estado === "pendiente");
+
+            const bannerInicio = document.getElementById("banner-solicitudes-qr-inicio");
+            const listaInicio = document.getElementById("lista-solicitudes-qr-inicio");
+            const listaSync = document.getElementById("lista-solicitudes-qr-sync");
+
+            if (bannerInicio && listaInicio) {
+                if (esDueno && pendientes.length > 0) {
+                    bannerInicio.classList.remove("hidden");
+                    listaInicio.innerHTML = pendientes.map((s) => `
+                        <div class="bg-white p-2.5 rounded-xl border border-indigo-200 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 truncate">${escaparHTML(s.nombre || s.email)} (${escaparHTML(s.rol)})</p>
+                                <p class="text-[10px] text-slate-500 truncate">${escaparHTML(s.email)}</p>
+                            </div>
+                            <div class="flex gap-1.5 shrink-0">
+                                <button type="button" onclick="decidirSolicitudQR('${escaparHTML(s.id)}', true)" class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">✓ Aceptar</button>
+                                <button type="button" onclick="decidirSolicitudQR('${escaparHTML(s.id)}', false)" class="bg-red-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">✕</button>
+                            </div>
+                        </div>
+                    `).join("");
+                } else {
+                    bannerInicio.classList.add("hidden");
+                    listaInicio.innerHTML = "";
+                }
+            }
+
+            if (listaSync) {
+                if (!pendientes.length) {
+                    listaSync.innerHTML = `<p class="text-xs text-slate-400">No hay solicitudes pendientes por QR en este momento.</p>`;
+                } else {
+                    listaSync.innerHTML = pendientes.map((s) => `
+                        <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div>
+                                <p class="font-extrabold text-slate-900">${escaparHTML(s.nombre || s.email)} — <span class="uppercase text-indigo-800">${escaparHTML(s.rol)}</span></p>
+                                <p class="text-[11px] text-slate-600">${escaparHTML(s.email)} • ${formatearFechaCorta(s.fecha)}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="decidirSolicitudQR('${escaparHTML(s.id)}', true)" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✓ Aceptar Ingreso</button>
+                                <button type="button" onclick="decidirSolicitudQR('${escaparHTML(s.id)}', false)" class="bg-red-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✕ Rechazar</button>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+            }
+        }
+
+        async function decidirSolicitudQR(solicitudId, aceptar) {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+
+            const sol = (biz.solicitudesQR || []).find((s) => s.id === solicitudId);
+            if (!sol) return;
+
+            if (aceptar) {
+                const limitInfo = obtenerLimiteDispositivosPlan(biz);
+                const activos = (biz.dispositivosVinculados || []).filter((d) => !d.revocado);
+                if (activos.length >= limitInfo.maxTotal) {
+                    mostrarAvisoApp(`Has alcanzado el límite de dispositivos sincronizados de tu plan (${limitInfo.maxTotal}). Mejora tu plan o agrega empleados extra en Suscripción.`);
+                    return;
+                }
+                sol.estado = "aceptada";
+                biz.dispositivosVinculados = biz.dispositivosVinculados || [];
+                const existenteIdx = biz.dispositivosVinculados.findIndex((d) => (d.email || "").toLowerCase() === (sol.email || "").toLowerCase());
+                const nuevoDisp = {
+                    id: "DEV-" + Date.now(),
+                    nombre: sol.nombre || sol.email,
+                    email: sol.email,
+                    rol: sol.rol || "empleado",
+                    fechaVinculacion: obtenerHoraConfiableMs(),
+                    revocado: false,
+                    permisos: {}
+                };
+                if (existenteIdx >= 0) biz.dispositivosVinculados[existenteIdx] = nuevoDisp;
+                else biz.dispositivosVinculados.push(nuevoDisp);
+
+                if (db.usuarios[sol.email]) {
+                    const uSol = db.usuarios[sol.email];
+                    uSol.negocios = Array.isArray(uSol.negocios) ? uSol.negocios : [];
+                    const iBiz = uSol.negocios.findIndex((n) => n.id === biz.id);
+                    const copiaBiz = JSON.parse(JSON.stringify(biz));
+                    if (iBiz >= 0) uSol.negocios[iBiz] = copiaBiz;
+                    else uSol.negocios.push(copiaBiz);
+                    await sincronizarUsuarioNube(uSol);
+                }
+            } else {
+                sol.estado = "rechazada";
+            }
+
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+            mostrarAvisoApp(aceptar ? `Ingreso aprobado para ${sol.email}.` : `Solicitud de ${sol.email} rechazada.`);
+        }
+
+        function actualizarResumenYGraficas() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+
+            const m = calcularMetricasFinancieras(biz);
+            const abierta = estaTiendaAbierta(biz);
+
+            document.getElementById("badge-biz-id").textContent = `ID: ${biz.id}`;
+            document.getElementById("res-fecha-ingreso").textContent = formatearFechaCorta(biz.fechaIngreso);
+
+            const vigenciaHasta = Math.max(Number(biz.finPrueba || 0), Number(biz.finSuscripcion || 0));
+            const diasRestantes = Math.max(0, Math.ceil((vigenciaHasta - obtenerHoraConfiableMs()) / (24 * 60 * 60 * 1000)));
+            const esPrueba = Number(biz.finSuscripcion || 0) <= obtenerHoraConfiableMs();
+
+            const subPill = document.getElementById("header-sub-pill");
+            const storePill = document.getElementById("header-store-open-pill");
+            if (subPill) {
+                subPill.textContent = biz.inhabilitadoPorDev ? "BLOQUEADO" : (esPrueba ? `PRUEBA (${diasRestantes}d)` : `ACTIVO (${diasRestantes}d)`);
+                subPill.className = biz.inhabilitadoPorDev
+                    ? "text-[9px] px-1.5 py-0.5 rounded bg-red-600 text-white font-extrabold"
+                    : "text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-white font-extrabold";
+            }
+            if (storePill) {
+                storePill.textContent = abierta ? "ABIERTO" : "CERRADO";
+                storePill.className = abierta
+                    ? "text-[9px] px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-950 font-black"
+                    : "text-[9px] px-1.5 py-0.5 rounded bg-rose-200 text-rose-950 font-black";
+            }
+
+            document.getElementById("res-vencimiento-texto").textContent =
+                `Vence: ${formatearFechaCorta(vigenciaHasta)} (${diasRestantes} días)`;
+
+            const banner3d = document.getElementById("banner-aviso-vencimiento-3d");
+            const texto3d = document.getElementById("texto-aviso-vencimiento-3d");
+            if (banner3d && texto3d) {
+                if (!biz.inhabilitadoPorDev && diasRestantes <= 3) {
+                    banner3d.classList.remove("hidden");
+                    texto3d.textContent = `Tu ${esPrueba ? "mes de prueba" : "suscripción"} de "${biz.nombre}" vence en ${diasRestantes} día(s) (${formatearFechaCorta(vigenciaHasta)}). Realiza tu pago móvil a tasa BCV antes del vencimiento para evitar bloqueos.`;
+                } else {
+                    banner3d.classList.add("hidden");
+                }
+            }
+
+            const panelAvisos = document.getElementById("panel-alertas-ancladas");
+            const avisos = biz.avisosAnclados || [];
+            if (panelAvisos) {
+                if (avisos.length) {
+                    panelAvisos.classList.remove("hidden");
+                    panelAvisos.innerHTML = avisos.map((av) => `
+                        <div class="bg-blue-50 border border-blue-200 text-blue-950 p-3 rounded-2xl text-xs flex items-center justify-between gap-2">
+                            <span class="font-bold">📌 ${escaparHTML(av.texto)}</span>
+                            <span class="text-[10px] text-blue-700 shrink-0">${formatearFechaCorta(av.fecha)}</span>
+                        </div>
+                    `).join("");
+                } else {
+                    panelAvisos.classList.add("hidden");
+                    panelAvisos.innerHTML = "";
+                }
+            }
+
+            document.getElementById("res-capital-inicial").textContent = `$${m.capitalInicialUSD.toFixed(2)}`;
+            document.getElementById("res-invertido-prod").textContent = `$${m.invertidoStockUSD.toFixed(2)}`;
+            document.getElementById("res-ventas").textContent = `$${m.ventasTotalesUSD.toFixed(2)}`;
+            const ganEl = document.getElementById("res-ganancia");
+            ganEl.textContent = `${m.gananciaNetaUSD >= 0 ? "+" : ""}$${m.gananciaNetaUSD.toFixed(2)}`;
+            ganEl.className = `text-sm font-extrabold ${m.gananciaNetaUSD >= 0 ? "text-emerald-300" : "text-rose-300"}`;
+
+            document.getElementById("res-caja-local").textContent = `${m.cajaLocalNum.toFixed(2)}`;
+            document.getElementById("res-caja-usd").textContent = `$${m.cajaUSDNum.toFixed(2)}`;
+            document.getElementById("res-caja-banco").textContent = `$${m.cajaBancoUSDNum.toFixed(2)}`;
+            document.getElementById("res-deudas").textContent = `$${m.porCobrarUSD.toFixed(2)}`;
+            document.getElementById("res-deudas-proveedores").textContent = `$${m.porPagarProveedoresUSD.toFixed(2)}`;
+            document.getElementById("res-perdidas-danados").textContent = `$${m.perdidasDanadosUSD.toFixed(2)}`;
+            document.getElementById("res-falta-vender").textContent = `$${m.valorVentaStockUSD.toFixed(2)}`;
+
+            renderizarGraficaFinanzas(biz, m);
+            renderizarTopProductos(biz, m);
+        }
+
+        function filtrarPorRangoDias(fechaMs, rango) {
+            const dias = rango === "semana" ? 7 : rango === "año" ? 365 : 30;
+            const limite = obtenerHoraConfiableMs() - (dias * 24 * 60 * 60 * 1000);
+            return Number(fechaMs || 0) >= limite;
+        }
+
+        function renderizarGraficaFinanzas(biz, m) {
+            const canvas = document.getElementById("financeChart");
+            if (!canvas || typeof Chart === "undefined") return;
+            const rango = document.getElementById("inicio-rango-grafica")?.value || "mes";
+
+            let ingresosUSD = 0;
+            (biz.ventas || []).forEach((v) => {
+                if (v.tipo !== "devolucion" && filtrarPorRangoDias(v.fecha, rango)) {
+                    ingresosUSD += v.moneda === "usd" ? Number(v.total || 0) : Number(v.total || 0) / m.tasa;
+                }
+            });
+
+            let gastosUSD = 0;
+            (biz.movimientosCaja || []).forEach((mov) => {
+                if (filtrarPorRangoDias(mov.fecha, rango)) {
+                    gastosUSD += mov.moneda === "usd" ? Number(mov.monto || 0) : Number(mov.monto || 0) / m.tasa;
+                }
+            });
+
+            const gananciaPeriodoUSD = ingresosUSD - gastosUSD;
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            chartInstance = new Chart(canvas.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: ["Ingresos", "Gastos / Nómina", "Ganancia / Pérdida"],
+                    datasets: [{
+                        label: "USD",
+                        data: [Number(ingresosUSD.toFixed(2)), Number(gastosUSD.toFixed(2)), Number(gananciaPeriodoUSD.toFixed(2))],
+                        backgroundColor: ["#10b981", "#ef4444", gananciaPeriodoUSD >= 0 ? "#1d4ed8" : "#f59e0b"],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderizarTopProductos(biz, m) {
+            const rango = document.getElementById("inicio-rango-top")?.value || "mes";
+            const mapa = {};
+            (biz.ventas || []).forEach((v) => {
+                if (v.tipo === "devolucion" || !filtrarPorRangoDias(v.fecha, rango)) return;
+                const key = v.productoNombre || "Producto";
+                if (!mapa[key]) mapa[key] = { nombre: key, unidades: 0, gananciaUSD: 0 };
+                const cant = Number(v.cantidad || 0);
+                const totalUSD = v.moneda === "usd" ? Number(v.total || 0) : Number(v.total || 0) / m.tasa;
+                const prod = (biz.productos || []).find((p) => p.id === v.productoId);
+                const costoUSD = (prod ? Number(prod.precioCompraUSD || 0) : 0) * cant;
+                mapa[key].unidades += cant;
+                mapa[key].gananciaUSD += (totalUSD - costoUSD);
+            });
+
+            const items = Object.values(mapa);
+            const topVendidos = [...items].sort((a, b) => b.unidades - a.unidades).slice(0, 4);
+            const topGanancia = [...items].sort((a, b) => b.gananciaUSD - a.gananciaUSD).slice(0, 4);
+
+            const elVend = document.getElementById("lista-top-vendidos");
+            const elGan = document.getElementById("lista-top-ganancia");
+
+            if (elVend) {
+                elVend.innerHTML = topVendidos.length
+                    ? topVendidos.map((x, idx) => `<div class="flex justify-between"><span>${idx + 1}. <b>${escaparHTML(x.nombre)}</b></span><span class="font-bold text-blue-800">${x.unidades} uds</span></div>`).join("")
+                    : `<p class="text-slate-400">Sin ventas en este periodo.</p>`;
+            }
+            if (elGan) {
+                elGan.innerHTML = topGanancia.length
+                    ? topGanancia.map((x, idx) => `<div class="flex justify-between"><span>${idx + 1}. <b>${escaparHTML(x.nombre)}</b></span><span class="font-bold text-emerald-700">$${x.gananciaUSD.toFixed(2)}</span></div>`).join("")
+                    : `<p class="text-slate-400">Sin ganancias registradas en este periodo.</p>`;
+            }
+        }
+
+        function toggleOrigenPagoProducto(val) {
+            const box = document.getElementById("box-prod-fiado-info");
+            if (box) box.classList.toggle("hidden", val !== "fiado_proveedor");
+            calcularPreviewProducto();
+        }
+
+        function calcularPreviewProducto() {
+            const biz = obtenerNegocioActual();
+            const preview = document.getElementById("prod-preview-box");
+            if (!biz || !preview) return;
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const moneda = document.getElementById("prod-moneda-input")?.value || "local";
+            const compra = Number(document.getElementById("prod-compra")?.value || 0);
+            const venta = Number(document.getElementById("prod-venta")?.value || 0);
+            const stock = Math.max(0, Number(document.getElementById("prod-stock")?.value || 0));
+            const origen = document.getElementById("prod-origen-pago")?.value || "efectivo_local";
+            const abono = Math.max(0, Number(document.getElementById("prod-abono-proveedor")?.value || 0));
+
+            document.getElementById("box-prod-abono-cuenta")?.classList.toggle("hidden", abono <= 0);
+
+            const compraUSD = moneda === "usd" ? compra : compra / tasa;
+            const ventaUSD = moneda === "usd" ? venta : venta / tasa;
+            const totalCompraUSD = compraUSD * stock;
+            const totalVentaUSD = ventaUSD * stock;
+            const gananciaUnitUSD = ventaUSD - compraUSD;
+
+            let lineaPago = "";
+            if (origen === "fiado_proveedor") {
+                const abonoUSD = moneda === "usd" ? abono : abono / tasa;
+                const saldoDeudaUSD = Math.max(0, totalCompraUSD - abonoUSD);
+                lineaPago = `<p class="text-amber-900 font-bold">⏳ Fiado Proveedor: Total compra $${totalCompraUSD.toFixed(2)} | Abono inicial $${abonoUSD.toFixed(2)} | Deuda pendiente: <b>$${saldoDeudaUSD.toFixed(2)}</b></p>`;
+            } else {
+                const origenLabel = origen === "efectivo_usd" ? "Caja USD" : origen === "banco" ? "Banco" : "Caja Moneda Local";
+                lineaPago = `<p class="text-emerald-900 font-bold">💳 Se descontará de <b>${origenLabel}</b>: $${totalCompraUSD.toFixed(2)} (${(totalCompraUSD * tasa).toFixed(2)} local)</p>`;
+            }
+
+            preview.innerHTML = `
+                <p>Unitario: Compra <b>$${compraUSD.toFixed(2)}</b> (${(compraUSD * tasa).toFixed(2)} loc) • Venta <b>$${ventaUSD.toFixed(2)}</b> (${(ventaUSD * tasa).toFixed(2)} loc)</p>
+                <p>Ganancia unitaria: <b class="${gananciaUnitUSD >= 0 ? "text-emerald-700" : "text-red-600"}">$${gananciaUnitUSD.toFixed(2)}</b> • Valor total stock a venta: <b>$${totalVentaUSD.toFixed(2)}</b></p>
+                ${lineaPago}
+            `;
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            cargarDBLocal();
+            actualizarIndicadorRed();
+            window.addEventListener("online", async () => {
+                actualizarIndicadorRed();
+                await sincronizarHoraServidor();
+                await sincronizarNegocioDesdeNube();
+                verificarBloqueosGlobales();
+                renderizarTodo();
+            });
+            window.addEventListener("offline", () => {
+                actualizarIndicadorRed();
+            });
+
+            const langInicial = db.usuarios?.[sesionActiva.email]?.idioma || detectarIdiomaDispositivo();
+            aplicarIdiomaUI(langInicial);
+
+            await inicializarFirebase();
+            await sincronizarHoraServidor();
+
+            if (sesionActiva.email && db.usuarios?.[sesionActiva.email]) {
+                await sincronizarUsuarioDesdeNube(sesionActiva.email);
+                await sincronizarNegocioDesdeNube();
+                entrarALaApp();
+            } else {
+                irPasoAuth("welcome");
+            }
+
+            setInterval(() => {
+                actualizarCuentaRegresivaBloqueo();
+                if (sesionActiva.email && sesionActiva.negocioId) {
+                    verificarBloqueosGlobales();
+                }
+            }, 1000);
+
+            const formProd = document.getElementById("form-producto");
+            if (formProd) {
+                formProd.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (verificarBloqueosGlobales()) return;
+                    const biz = obtenerNegocioActual();
+                    if (!biz) return;
+
+                    const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+                    const moneda = document.getElementById("prod-moneda-input").value;
+                    const barcode = document.getElementById("prod-barcode").value.trim();
+                    const nombre = document.getElementById("prod-nombre").value.trim();
+                    const compraRaw = Number(document.getElementById("prod-compra").value);
+                    const ventaRaw = Number(document.getElementById("prod-venta").value);
+                    const stock = Math.max(0, parseInt(document.getElementById("prod-stock").value, 10) || 0);
+                    const caducidad = document.getElementById("prod-caducidad").value;
+                    const proveedor = document.getElementById("prod-proveedor").value.trim() || "Proveedor General";
+                    const provTel = document.getElementById("prod-prov-tel").value.trim();
+                    const origen = document.getElementById("prod-origen-pago").value;
+                    const abonoRaw = Math.max(0, Number(document.getElementById("prod-abono-proveedor").value || 0));
+                    const abonoCuenta = document.getElementById("prod-abono-cuenta").value;
+
+                    if (!nombre || compraRaw < 0 || ventaRaw < 0 || stock <= 0) {
+                        mostrarAvisoApp("Completa los campos obligatorios y asegúrate de que la cantidad sea mayor a 0.");
+                        return;
+                    }
+
+                    const compraUSD = moneda === "usd" ? compraRaw : compraRaw / tasa;
+                    const ventaUSD = moneda === "usd" ? ventaRaw : ventaRaw / tasa;
+                    const totalCompraUSD = compraUSD * stock;
+                    const totalCompraLocal = totalCompraUSD * tasa;
+
+                    if (origen === "fiado_proveedor") {
+                        const abonoUSD = Math.min(totalCompraUSD, moneda === "usd" ? abonoRaw : abonoRaw / tasa);
+                        const abonoLocal = abonoUSD * tasa;
+                        if (abonoUSD > 0) {
+                            if (abonoCuenta === "efectivo_usd") {
+                                if (Number(biz.cajaUSD || 0) < abonoUSD) {
+                                    mostrarAvisoApp("Saldo insuficiente en Caja USD para el abono inicial.");
+                                    return;
+                                }
+                                biz.cajaUSD = Number(biz.cajaUSD || 0) - abonoUSD;
+                            } else if (abonoCuenta === "banco") {
+                                if (Number(biz.cajaBanco || 0) < abonoUSD) {
+                                    mostrarAvisoApp("Saldo insuficiente en Banco para el abono inicial.");
+                                    return;
+                                }
+                                biz.cajaBanco = Number(biz.cajaBanco || 0) - abonoUSD;
+                            } else {
+                                if (Number(biz.cajaLocal || 0) < abonoLocal) {
+                                    mostrarAvisoApp("Saldo insuficiente en Efectivo Moneda Local para el abono inicial.");
+                                    return;
+                                }
+                                biz.cajaLocal = Number(biz.cajaLocal || 0) - abonoLocal;
+                            }
+                            biz.movimientosCaja.unshift({
+                                id: "MOV-" + Date.now(),
+                                categoria: "gasto",
+                                concepto: `Abono inicial compra fiada (${nombre}) a ${proveedor}`,
+                                monto: abonoCuenta === "efectivo_local" ? abonoLocal : abonoUSD,
+                                moneda: abonoCuenta === "efectivo_local" ? "local" : "usd",
+                                cuenta: abonoCuenta === "banco" ? "banco" : "efectivo",
+                                fecha: obtenerHoraConfiableMs()
+                            });
+                        }
+                        const saldoPendienteUSD = Math.max(0, totalCompraUSD - abonoUSD);
+                        if (saldoPendienteUSD > 0) {
+                            biz.deudasProveedores.push({
+                                id: "DPROV-" + Date.now(),
+                                proveedor,
+                                telefono: provTel,
+                                productoNombre: nombre,
+                                montoTotal: saldoPendienteUSD,
+                                saldo: saldoPendienteUSD,
+                                moneda: "usd",
+                                fecha: obtenerHoraConfiableMs()
+                            });
+                        }
+                    } else {
+                        if (origen === "efectivo_usd") {
+                            if (Number(biz.cajaUSD || 0) < totalCompraUSD) {
+                                mostrarAvisoApp("Saldo insuficiente en Caja USD para comprar este inventario.");
+                                return;
+                            }
+                            biz.cajaUSD = Number(biz.cajaUSD || 0) - totalCompraUSD;
+                        } else if (origen === "banco") {
+                            if (Number(biz.cajaBanco || 0) < totalCompraUSD) {
+                                mostrarAvisoApp("Saldo insuficiente en Cuenta de Banco para comprar este inventario.");
+                                return;
+                            }
+                            biz.cajaBanco = Number(biz.cajaBanco || 0) - totalCompraUSD;
+                        } else {
+                            if (Number(biz.cajaLocal || 0) < totalCompraLocal) {
+                                mostrarAvisoApp("Saldo insuficiente en Efectivo Moneda Local para comprar este inventario.");
+                                return;
+                            }
+                            biz.cajaLocal = Number(biz.cajaLocal || 0) - totalCompraLocal;
+                        }
+
+                        biz.movimientosCaja.unshift({
+                            id: "MOV-" + Date.now(),
+                            categoria: "gasto",
+                            concepto: `Compra inventario: ${stock}x ${nombre} (${proveedor})`,
+                            monto: origen === "efectivo_local" ? totalCompraLocal : totalCompraUSD,
+                            moneda: origen === "efectivo_local" ? "local" : "usd",
+                            cuenta: origen === "banco" ? "banco" : "efectivo",
+                            fecha: obtenerHoraConfiableMs()
+                        });
+                    }
+
+                    biz.productos.push({
+                        id: "PROD-" + Date.now() + "-" + Math.random().toString(36).substring(2, 5),
+                        barcode,
+                        nombre,
+                        precioCompraUSD: Number(compraUSD.toFixed(4)),
+                        precioVentaUSD: Number(ventaUSD.toFixed(4)),
+                        stock,
+                        caducidad,
+                        proveedor,
+                        provTel,
+                        vendidos: 0
+                    });
+
+                    guardarDBLocal();
+                    await sincronizarNegocioANube(biz);
+                    formProd.reset();
+                    toggleOrigenPagoProducto("efectivo_local");
+                    renderizarTodo();
+                    mostrarAvisoApp("Producto guardado y registrado correctamente.");
+                });
+            }
+
+            const formEditProd = document.getElementById("form-editar-producto");
+            if (formEditProd) {
+                formEditProd.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const biz = obtenerNegocioActual();
+                    if (!biz) return;
+                    const id = document.getElementById("edit-prod-id").value;
+                    const p = (biz.productos || []).find((x) => x.id === id);
+                    if (!p) return;
+                    p.barcode = document.getElementById("edit-prod-barcode").value.trim();
+                    p.nombre = document.getElementById("edit-prod-nombre").value.trim();
+                    p.precioCompraUSD = Number(document.getElementById("edit-prod-compra").value || 0);
+                    p.precioVentaUSD = Number(document.getElementById("edit-prod-venta").value || 0);
+                    p.stock = Math.max(0, parseInt(document.getElementById("edit-prod-stock").value, 10) || 0);
+                    p.caducidad = document.getElementById("edit-prod-caducidad").value;
+                    p.proveedor = document.getElementById("edit-prod-proveedor").value.trim();
+                    p.provTel = document.getElementById("edit-prod-prov-tel").value.trim();
+                    guardarDBLocal();
+                    await sincronizarNegocioANube(biz);
+                    cerrarModalEditarProducto();
+                    renderizarTodo();
+                });
+            }
+        });
+
+        function renderizarTodo() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            aplicarPermisosEnInterfaz();
+            actualizarCuentaRegresivaBloqueo();
+            renderizarSolicitudesQR();
+            actualizarResumenYGraficas();
+            calcularPreviewProducto();
+            renderizarDeudasProveedores();
+            renderizarInventario();
+            poblarSelectoresVentasYDañados();
+            toggleCamposCompradorVenta(document.getElementById("venta-tipo-comprador")?.value || "persona");
+            toggleCamposVenta(document.getElementById("venta-tipo")?.value || "contado");
+            actualizarPrecioVentaSugerido();
+            renderizarFiados();
+            renderizarVentasYDevoluciones();
+            renderizarCaja();
+            renderizarSincronizacion();
+            renderizarSuscripcion();
+            renderizarAjustes();
+        }
+
+        function renderizarDeudasProveedores() {
+            const biz = obtenerNegocioActual();
+            const cont = document.getElementById("lista-deudas-proveedores");
+            const badge = document.getElementById("badge-total-deuda-prov");
+            if (!biz || !cont || !badge) return;
+            const deudas = (biz.deudasProveedores || []).filter((d) => Number(d.saldo || 0) > 0.001);
+            const totalUSD = deudas.reduce((acc, d) => acc + Number(d.saldo || 0), 0);
+            badge.textContent = `$${totalUSD.toFixed(2)}`;
+
+            if (!deudas.length) {
+                cont.innerHTML = `<p class="text-xs text-slate-400">No hay deudas pendientes con proveedores.</p>`;
+                return;
+            }
+
+            cont.innerHTML = deudas.map((d) => `
+                <div class="bg-amber-50/70 border border-amber-200 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <p class="font-extrabold text-slate-900">${escaparHTML(d.proveedor)} ${d.telefono ? `• <span class="font-normal text-slate-600">${escaparHTML(d.telefono)}</span>` : ""}</p>
+                        <p class="text-[11px] text-slate-600">Producto: <b>${escaparHTML(d.productoNombre || "Mercancía")}</b> • Pendiente: <b class="text-red-700">$${Number(d.saldo).toFixed(2)}</b></p>
+                    </div>
+                    <button type="button" onclick="abrirModalPagoProveedor('${escaparHTML(d.id)}')" class="bg-blue-900 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shrink-0">💵 Abonar</button>
+                </div>
+            `).join("");
+        }
+
+        function abrirModalPagoProveedor(id) {
+            const biz = obtenerNegocioActual();
+            const d = (biz?.deudasProveedores || []).find((x) => x.id === id);
+            if (!d) return;
+            document.getElementById("pago-prov-id").value = d.id;
+            document.getElementById("pago-prov-info").textContent =
+                `Proveedor: ${d.proveedor} | Saldo pendiente: $${Number(d.saldo).toFixed(2)} USD (${(Number(d.saldo) * (Number(biz.tasaCambio) || 45)).toFixed(2)} moneda local)`;
+            document.getElementById("pago-prov-monto").value = "";
+            document.getElementById("pago-prov-ref").value = "";
+            toggleRefPagoProveedor(document.getElementById("pago-prov-cuenta").value);
+            document.getElementById("modal-pago-proveedor").classList.remove("hidden");
+        }
+
+        function cerrarModalPagoProveedor() {
+            document.getElementById("modal-pago-proveedor").classList.add("hidden");
+        }
+
+        function toggleRefPagoProveedor(cuenta) {
+            document.getElementById("pago-prov-ref-box")?.classList.toggle("hidden", cuenta !== "banco");
+        }
+
+        async function confirmarPagoProveedor() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const id = document.getElementById("pago-prov-id").value;
+            const cuenta = document.getElementById("pago-prov-cuenta").value;
+            const ref = document.getElementById("pago-prov-ref").value.trim();
+            const montoIngresado = Number(document.getElementById("pago-prov-monto").value || 0);
+            const d = (biz.deudasProveedores || []).find((x) => x.id === id);
+            if (!d || montoIngresado <= 0) {
+                mostrarAvisoApp("Ingresa un monto válido para abonar.");
+                return;
+            }
+
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const abonoUSD = cuenta === "efectivo_local" ? montoIngresado / tasa : montoIngresado;
+            const saldoActualUSD = Number(d.saldo || 0);
+
+            if (abonoUSD > saldoActualUSD + 0.01) {
+                mostrarAvisoApp(`El abono ($${abonoUSD.toFixed(2)} USD) supera el saldo pendiente ($${saldoActualUSD.toFixed(2)} USD).`);
+                return;
+            }
+
+            if (cuenta === "efectivo_local") {
+                if (Number(biz.cajaLocal || 0) < montoIngresado) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo Moneda Local.");
+                    return;
+                }
+                biz.cajaLocal = Number(biz.cajaLocal || 0) - montoIngresado;
+            } else if (cuenta === "efectivo_usd") {
+                if (Number(biz.cajaUSD || 0) < montoIngresado) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo USD.");
+                    return;
+                }
+                biz.cajaUSD = Number(biz.cajaUSD || 0) - montoIngresado;
+            } else {
+                if (Number(biz.cajaBanco || 0) < montoIngresado) {
+                    mostrarAvisoApp("Saldo insuficiente en Banco.");
+                    return;
+                }
+                biz.cajaBanco = Number(biz.cajaBanco || 0) - montoIngresado;
+            }
+
+            d.saldo = Math.max(0, Number((saldoActualUSD - abonoUSD).toFixed(4)));
+            biz.movimientosCaja.unshift({
+                id: "MOV-" + Date.now(),
+                categoria: "gasto",
+                concepto: `Abono a proveedor ${d.proveedor}${ref ? ` (Ref: ${ref})` : ""}`,
+                monto: montoIngresado,
+                moneda: cuenta === "efectivo_local" ? "local" : "usd",
+                cuenta: cuenta === "banco" ? "banco" : "efectivo",
+                fecha: obtenerHoraConfiableMs()
+            });
+
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            cerrarModalPagoProveedor();
+            renderizarTodo();
+            mostrarAvisoApp("Abono a proveedor registrado y descontado de caja.");
+        }
+
+        function renderizarInventario() {
+            const biz = obtenerNegocioActual();
+            const lista = document.getElementById("lista-inventario");
+            const alertas = document.getElementById("lista-alertas-inv");
+            const contador = document.getElementById("contador-productos");
+            if (!biz || !lista || !alertas || !contador) return;
+
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const q = (document.getElementById("buscar-inventario")?.value || "").trim().toLowerCase();
+            const prods = biz.productos || [];
+            contador.textContent = `${prods.length} prod.`;
+
+            const ahoraMs = obtenerHoraConfiableMs();
+            const alertasHTML = [];
+            prods.forEach((p) => {
+                if (Number(p.stock || 0) <= 5) {
+                    alertasHTML.push(`<div class="text-xs bg-amber-50 border border-amber-200 text-amber-950 p-2 rounded-xl font-semibold">📉 Bajo stock: <b>${escaparHTML(p.nombre)}</b> (${p.stock} uds)</div>`);
+                }
+                if (p.caducidad) {
+                    const cadMs = new Date(p.caducidad + "T23:59:59").getTime();
+                    const diasCad = Math.ceil((cadMs - ahoraMs) / (24 * 60 * 60 * 1000));
+                    if (diasCad <= 15) {
+                        alertasHTML.push(`<div class="text-xs bg-red-50 border border-red-200 text-red-900 p-2 rounded-xl font-semibold">🗓️ Caducidad próxima/vencida: <b>${escaparHTML(p.nombre)}</b> (${p.caducidad})</div>`);
+                    }
+                }
+            });
+            alertas.innerHTML = alertasHTML.length ? alertasHTML.join("") : `<p class="text-xs text-slate-400">Sin alertas críticas de caducidad o stock.</p>`;
+
+            const filtrados = prods.filter((p) => {
+                if (!q) return true;
+                return (p.nombre || "").toLowerCase().includes(q)
+                    || (p.barcode || "").toLowerCase().includes(q)
+                    || (p.proveedor || "").toLowerCase().includes(q);
+            });
+
+            if (!filtrados.length) {
+                lista.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No hay productos registrados que coincidan.</p>`;
+                return;
+            }
+
+            lista.innerHTML = filtrados.map((p) => {
+                const ventaUSD = Number(p.precioVentaUSD || 0);
+                const ventaLoc = ventaUSD * tasa;
+                return `
+                    <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-col justify-between gap-2 text-xs">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <p class="font-extrabold text-slate-900">${escaparHTML(p.nombre)}</p>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${Number(p.stock) > 5 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}">${p.stock} uds</span>
+                            </div>
+                            ${p.barcode ? `<p class="text-[10px] font-mono text-slate-500 mt-0.5">Código: ${escaparHTML(p.barcode)}</p>` : ""}
+                            <p class="text-[11px] font-bold text-blue-900 mt-1">Venta: $${ventaUSD.toFixed(2)} • ${ventaLoc.toFixed(2)} loc</p>
+                            <p class="text-[10px] text-slate-500">Compra: $${Number(p.precioCompraUSD || 0).toFixed(2)} ${p.proveedor ? `• Prov: ${escaparHTML(p.proveedor)}` : ""}</p>
+                        </div>
+                        <div class="flex gap-2 pt-1 border-t border-slate-200">
+                            <button type="button" onclick="abrirModalEditarProducto('${escaparHTML(p.id)}')" class="flex-1 bg-white border border-slate-300 text-slate-800 font-bold py-1.5 rounded-lg text-[11px]">✏️ Editar</button>
+                            <button type="button" onclick="eliminarProducto('${escaparHTML(p.id)}')" class="bg-red-50 border border-red-200 text-red-700 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function abrirModalEditarProducto(id) {
+            const biz = obtenerNegocioActual();
+            const p = (biz?.productos || []).find((x) => x.id === id);
+            if (!p) return;
+            document.getElementById("edit-prod-id").value = p.id;
+            document.getElementById("edit-prod-barcode").value = p.barcode || "";
+            document.getElementById("edit-prod-nombre").value = p.nombre || "";
+            document.getElementById("edit-prod-compra").value = p.precioCompraUSD ?? 0;
+            document.getElementById("edit-prod-venta").value = p.precioVentaUSD ?? 0;
+            document.getElementById("edit-prod-stock").value = p.stock ?? 0;
+            document.getElementById("edit-prod-caducidad").value = p.caducidad || "";
+            document.getElementById("edit-prod-proveedor").value = p.proveedor || "";
+            document.getElementById("edit-prod-prov-tel").value = p.provTel || "";
+            document.getElementById("modal-editar-producto").classList.remove("hidden");
+        }
+
+        function cerrarModalEditarProducto() {
+            document.getElementById("modal-editar-producto").classList.add("hidden");
+        }
+
+        async function eliminarProducto(id) {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            biz.productos = (biz.productos || []).filter((p) => p.id !== id);
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        function poblarSelectoresVentasYDañados() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const prods = biz.productos || [];
+
+            const selVenta = document.getElementById("venta-producto");
+            if (selVenta) {
+                const prev = selVenta.value;
+                selVenta.innerHTML = prods.length
+                    ? prods.map((p) => `<option value="${escaparHTML(p.id)}">${escaparHTML(p.nombre)} (${p.stock} disp.)</option>`).join("")
+                    : `<option value="">Sin productos en inventario</option>`;
+                if (prev && prods.some((p) => p.id === prev)) selVenta.value = prev;
+            }
+
+            const selDanado = document.getElementById("danado-producto");
+            if (selDanado) {
+                const prevD = selDanado.value;
+                selDanado.innerHTML = prods.length
+                    ? prods.map((p) => `<option value="${escaparHTML(p.id)}">${escaparHTML(p.nombre)} (${p.stock} disp.)</option>`).join("")
+                    : `<option value="">Sin productos</option>`;
+                if (prevD && prods.some((p) => p.id === prevD)) selDanado.value = prevD;
+            }
+
+            const selDev = document.getElementById("devolucion-venta-select");
+            if (selDev) {
+                const ventasValidas = (biz.ventas || []).filter((v) => v.tipo !== "devolucion" && Number(v.cantidad || 0) > 0);
+                selDev.innerHTML = ventasValidas.length
+                    ? ventasValidas.map((v) => `<option value="${escaparHTML(v.id)}">${escaparHTML(v.productoNombre)} (${v.cantidad}x) - ${formatearFechaCorta(v.fecha)}</option>`).join("")
+                    : `<option value="">Sin ventas disponibles para devolución</option>`;
+            }
+        }
+
+        function toggleCamposCompradorVenta(tipo) {
+            const esEmpresa = tipo === "empresa";
+            const lblNombre = document.getElementById("lbl-venta-comprador-nombre");
+            const inpNombre = document.getElementById("venta-comprador-nombre");
+            const lblDoc = document.getElementById("lbl-venta-comprador-doc");
+            const inpDoc = document.getElementById("venta-comprador-doc");
+            const lblDir = document.getElementById("lbl-venta-comprador-dir");
+            const inpDir = document.getElementById("venta-comprador-dir");
+
+            if (lblNombre) lblNombre.textContent = esEmpresa ? "Razón Social / Nombre de Empresa" : "Nombre y Apellido del Cliente";
+            if (inpNombre) inpNombre.placeholder = esEmpresa ? "Ej. Inversiones Caribe C.A." : "Ej. Carlos Mendoza";
+            if (lblDoc) lblDoc.textContent = esEmpresa ? "RIF / Documento Fiscal" : "Cédula / Documento";
+            if (inpDoc) inpDoc.placeholder = esEmpresa ? "Ej. J-31987654-2" : "Ej. V-20123456";
+            if (lblDir) lblDir.textContent = esEmpresa ? "Dirección Fiscal / Correo" : "Dirección / Correo (Opcional)";
+            if (inpDir) inpDir.placeholder = esEmpresa ? "Ej. Zona Industrial, Galpón 7" : "Ej. Av. Principal, Local 4";
+        }
+
+        function actualizarPrecioVentaSugerido() {
+            const biz = obtenerNegocioActual();
+            const sel = document.getElementById("venta-producto");
+            const cantInput = document.getElementById("venta-cantidad");
+            const monInput = document.getElementById("venta-moneda");
+            const unitInput = document.getElementById("venta-precio-unitario");
+            if (!biz || !sel || !cantInput || !monInput || !unitInput) return;
+
+            const prod = (biz.productos || []).find((p) => p.id === sel.value);
+            if (!prod) {
+                unitInput.value = "0.00";
+                recalcularTotalVentaManual();
+                return;
+            }
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const ventaUSD = Number(prod.precioVentaUSD || 0);
+            const precioUnit = monInput.value === "usd" ? ventaUSD : ventaUSD * tasa;
+            unitInput.value = precioUnit.toFixed(2);
+            recalcularTotalVentaManual();
+        }
+
+        function recalcularTotalVentaManual() {
+            const cant = Math.max(1, Number(document.getElementById("venta-cantidad")?.value || 1));
+            const unit = Math.max(0, Number(document.getElementById("venta-precio-unitario")?.value || 0));
+            const mon = document.getElementById("venta-moneda")?.value || "local";
+            const total = cant * unit;
+            const el = document.getElementById("venta-total-display");
+            if (el) el.textContent = mon === "usd" ? `$${total.toFixed(2)}` : `${total.toFixed(2)}`;
+        }
+
+        function toggleCamposVenta(tipo) {
+            const esFiado = tipo === "fiado";
+            document.getElementById("campos-contado-venta")?.classList.toggle("hidden", esFiado);
+            document.getElementById("campos-fiado-venta")?.classList.toggle("hidden", !esFiado);
+            if (esFiado) {
+                const nomComp = document.getElementById("venta-comprador-nombre")?.value.trim();
+                const telComp = document.getElementById("venta-comprador-tel")?.value.trim();
+                const fiadoNom = document.getElementById("fiado-cliente");
+                const fiadoTel = document.getElementById("fiado-telefono");
+                if (fiadoNom && !fiadoNom.value.trim() && nomComp) fiadoNom.value = nomComp;
+                if (fiadoTel && !fiadoTel.value.trim() && telComp) fiadoTel.value = telComp;
+            }
+        }
+
+        function toggleRefVenta(metodo) {
+            const requiereRef = metodo === "pago_movil" || metodo === "transferencia";
+            document.getElementById("venta-ref-box")?.classList.toggle("hidden", !requiereRef);
+        }
+
+        async function registrarVenta() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+
+            if (!estaTiendaAbierta(biz)) {
+                mostrarAvisoApp("La tienda se encuentra cerrada en este momento (fuera de horario o cerrada manualmente por el dueño).");
+                return;
+            }
+
+            const prodId = document.getElementById("venta-producto").value;
+            const prod = (biz.productos || []).find((p) => p.id === prodId);
+            if (!prod) {
+                mostrarAvisoApp("Selecciona un producto válido del inventario.");
+                return;
+            }
+
+            const cantidad = Math.max(1, parseInt(document.getElementById("venta-cantidad").value, 10) || 1);
+            if (Number(prod.stock || 0) < cantidad) {
+                mostrarAvisoApp(`Stock insuficiente. Solo quedan ${prod.stock} unidades de ${prod.nombre}.`);
+                return;
+            }
+
+            const moneda = document.getElementById("venta-moneda").value;
+            const precioUnit = Math.max(0, Number(document.getElementById("venta-precio-unitario").value || 0));
+            const totalVenta = Number((cantidad * precioUnit).toFixed(2));
+            const tipoOperacion = document.getElementById("venta-tipo").value;
+
+            const tipoComprador = document.getElementById("venta-tipo-comprador")?.value || "persona";
+            const compradorNombre = (document.getElementById("venta-comprador-nombre")?.value || "").trim();
+            const compradorDoc = (document.getElementById("venta-comprador-doc")?.value || "").trim();
+            const compradorTel = (document.getElementById("venta-comprador-tel")?.value || "").trim();
+            const compradorDir = (document.getElementById("venta-comprador-dir")?.value || "").trim();
+
+            let metodoPago = "efectivo_local";
+            let referencia = "";
+            let clienteFiado = compradorNombre;
+            let telFiado = compradorTel;
+            let abonoInicial = 0;
+
+            if (tipoOperacion === "contado") {
+                metodoPago = document.getElementById("venta-metodo-pago").value;
+                referencia = (document.getElementById("venta-ref-input")?.value || "").trim();
+                if ((metodoPago === "pago_movil" || metodoPago === "transferencia") && !referencia) {
+                    mostrarAvisoApp("Ingresa el número de referencia para Pago Móvil o Transferencia.");
+                    return;
+                }
+            } else {
+                clienteFiado = (document.getElementById("fiado-cliente")?.value || compradorNombre).trim();
+                telFiado = (document.getElementById("fiado-telefono")?.value || compradorTel).trim();
+                abonoInicial = Math.max(0, Number(document.getElementById("fiado-abono-inicial")?.value || 0));
+                if (!clienteFiado || !telFiado) {
+                    mostrarAvisoApp("Para ventas a crédito (fiado) debes indicar el nombre y teléfono/WhatsApp del cliente.");
+                    return;
+                }
+                if (abonoInicial > totalVenta) {
+                    mostrarAvisoApp("El abono inicial no puede superar el total de la venta.");
+                    return;
+                }
+            }
+
+            prod.stock = Number(prod.stock || 0) - cantidad;
+            prod.vendidos = Number(prod.vendidos || 0) + cantidad;
+
+            const ventaId = "VTA-" + Date.now();
+            const fechaMs = obtenerHoraConfiableMs();
+
+            const nuevaVenta = {
+                id: ventaId,
+                tipo: tipoOperacion,
+                productoId: prod.id,
+                productoNombre: prod.nombre,
+                cantidad,
+                precioUnitario: precioUnit,
+                total: totalVenta,
+                moneda,
+                metodoPago,
+                referencia,
+                comprador: {
+                    tipo: tipoComprador,
+                    nombre: tipoOperacion === "fiado" ? clienteFiado : (compradorNombre || "Consumidor Final"),
+                    documento: compradorDoc,
+                    telefono: tipoOperacion === "fiado" ? telFiado : compradorTel,
+                    direccion: compradorDir
+                },
+                usuarioEmail: sesionActiva.email,
+                fecha: fechaMs
+            };
+
+            if (tipoOperacion === "contado") {
+                if (metodoPago === "efectivo_usd") {
+                    biz.cajaUSD = Number(biz.cajaUSD || 0) + totalVenta;
+                } else if (metodoPago === "pago_movil" || metodoPago === "transferencia") {
+                    const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+                    const montoUSD = moneda === "usd" ? totalVenta : totalVenta / tasa;
+                    biz.cajaBanco = Number(biz.cajaBanco || 0) + montoUSD;
+                } else {
+                    const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+                    const montoLocal = moneda === "local" ? totalVenta : totalVenta * tasa;
+                    biz.cajaLocal = Number(biz.cajaLocal || 0) + montoLocal;
+                }
+            } else {
+                if (abonoInicial > 0) {
+                    if (moneda === "usd") biz.cajaUSD = Number(biz.cajaUSD || 0) + abonoInicial;
+                    else biz.cajaLocal = Number(biz.cajaLocal || 0) + abonoInicial;
+                }
+                const saldoRestante = Number((totalVenta - abonoInicial).toFixed(2));
+                biz.deudasClientes.push({
+                    id: "DEU-" + Date.now(),
+                    ventaId,
+                    cliente: clienteFiado,
+                    telefono: telFiado,
+                    productoNombre: prod.nombre,
+                    cantidad,
+                    montoTotal: totalVenta,
+                    saldo: saldoRestante,
+                    moneda,
+                    fecha: fechaMs
+                });
+            }
+
+            biz.ventas.unshift(nuevaVenta);
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+
+            document.getElementById("venta-ref-input").value = "";
+            document.getElementById("fiado-abono-inicial").value = "";
+            renderizarTodo();
+            mostrarAvisoApp(`Venta registrada (${nuevaVenta.id}). Ya puedes imprimir o enviar la nota/factura por WhatsApp.`);
+        }
+
+        function construirTextoFacturaVenta(biz, v) {
+            const comp = v.comprador || {};
+            const tipoEtiqueta = comp.tipo === "empresa" ? "EMPRESA / RAZÓN SOCIAL" : "PERSONA NATURAL";
+            const monSim = v.moneda === "usd" ? "$" : "";
+            const lineas = [
+                `==============================`,
+                `${biz.nombre.toUpperCase()}`,
+                `RIF/Doc: ${biz.rif || "N/A"} | ID: ${biz.id}`,
+                `Comprobante: ${v.id} | Fecha: ${formatearFechaCorta(v.fecha)}`,
+                `------------------------------`,
+                `COMPRADOR (${tipoEtiqueta}):`,
+                `Nombre: ${comp.nombre || "Consumidor Final"}`,
+                comp.documento ? `Doc/RIF: ${comp.documento}` : null,
+                comp.telefono ? `Tel/WhatsApp: ${comp.telefono}` : null,
+                comp.direccion ? `Dirección/Correo: ${comp.direccion}` : null,
+                `------------------------------`,
+                `DETALLE:`,
+                `${v.cantidad} x ${v.productoNombre} @ ${monSim}${Number(v.precioUnitario || 0).toFixed(2)}`,
+                `Operación: ${v.tipo === "fiado" ? "CRÉDITO (FIADO)" : "CONTADO (" + (v.metodoPago || "") + ")"}`,
+                v.referencia ? `Ref: ${v.referencia}` : null,
+                `TOTAL: ${monSim}${Number(v.total || 0).toFixed(2)} (${String(v.moneda || "local").toUpperCase()})`,
+                `==============================`
+            ].filter(Boolean);
+            return lineas.join("\n");
+        }
+
+        function imprimirFacturaVenta(ventaId) {
+            const biz = obtenerNegocioActual();
+            const v = (biz?.ventas || []).find((x) => x.id === ventaId);
+            if (!biz || !v) return;
+            const comp = v.comprador || {};
+            const monSim = v.moneda === "usd" ? "$" : "";
+            const area = document.getElementById("print-area");
+            area.innerHTML = `
+                <div style="max-width:340px;margin:0 auto;font-family:monospace;font-size:12px;line-height:1.45;">
+                    <h2 style="text-align:center;margin:0 0 4px 0;font-size:15px;">${escaparHTML(biz.nombre)}</h2>
+                    <p style="text-align:center;margin:0 0 8px 0;font-size:11px;">RIF/Doc: ${escaparHTML(biz.rif || "N/A")}<br>Comprobante: ${escaparHTML(v.id)} • ${formatearFechaCorta(v.fecha)}</p>
+                    <hr>
+                    <p style="margin:6px 0;"><b>${comp.tipo === "empresa" ? "EMPRESA / RAZÓN SOCIAL:" : "PERSONA NATURAL:"}</b><br>
+                    ${escaparHTML(comp.nombre || "Consumidor Final")}<br>
+                    ${comp.documento ? `Doc/RIF: ${escaparHTML(comp.documento)}<br>` : ""}
+                    ${comp.telefono ? `Tel: ${escaparHTML(comp.telefono)}<br>` : ""}
+                    ${comp.direccion ? `Dir/Correo: ${escaparHTML(comp.direccion)}` : ""}</p>
+                    <hr>
+                    <p style="margin:6px 0;"><b>Producto:</b> ${escaparHTML(v.productoNombre)}<br>
+                    <b>Cantidad:</b> ${v.cantidad} x ${monSim}${Number(v.precioUnitario || 0).toFixed(2)}<br>
+                    <b>Tipo:</b> ${v.tipo === "fiado" ? "Crédito (Fiado)" : "Contado"}<br>
+                    ${v.referencia ? `<b>Ref:</b> ${escaparHTML(v.referencia)}<br>` : ""}</p>
+                    <hr>
+                    <p style="font-size:14px;font-weight:bold;text-align:right;margin:8px 0;">TOTAL: ${monSim}${Number(v.total || 0).toFixed(2)}</p>
+                    <p style="text-align:center;font-size:10px;margin-top:12px;">Gracias por su compra • GestorPro</p>
+                </div>
+            `;
+            window.print();
+        }
+
+        function enviarFacturaWhatsApp(ventaId) {
+            const biz = obtenerNegocioActual();
+            const v = (biz?.ventas || []).find((x) => x.id === ventaId);
+            if (!biz || !v) return;
+            const texto = construirTextoFacturaVenta(biz, v);
+            const telRaw = ((v.comprador?.telefono) || "").replace(/\D/g, "");
+            const url = telRaw
+                ? `https://wa.me/${telRaw}?text=${encodeURIComponent(texto)}`
+                : `https://wa.me/?text=${encodeURIComponent(texto)}`;
+            window.open(url, "_blank");
+        }
+
+        async function procesarDevolucion() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const ventaId = document.getElementById("devolucion-venta-select").value;
+            const cantDev = Math.max(1, parseInt(document.getElementById("devolucion-cantidad").value, 10) || 1);
+            const destino = document.getElementById("devolucion-destino").value;
+
+            const v = (biz.ventas || []).find((x) => x.id === ventaId);
+            if (!v) {
+                mostrarAvisoApp("Selecciona una venta válida para devolver.");
+                return;
+            }
+            if (cantDev > Number(v.cantidad || 0)) {
+                mostrarAvisoApp(`Solo puedes devolver hasta ${v.cantidad} unidad(es) de esta venta.`);
+                return;
+            }
+
+            const montoDev = Number(((Number(v.total || 0) / Math.max(1, Number(v.cantidad || 1))) * cantDev).toFixed(2));
+            const prod = (biz.productos || []).find((p) => p.id === v.productoId);
+
+            if (destino === "stock_bueno" && prod) {
+                prod.stock = Number(prod.stock || 0) + cantDev;
+            } else if (destino === "danado" && prod) {
+                const costoUnitUSD = Number(prod.precioCompraUSD || 0);
+                biz.danados.unshift({
+                    id: "DAN-" + Date.now(),
+                    productoId: prod.id,
+                    productoNombre: prod.nombre,
+                    cantidad: cantDev,
+                    motivo: "Devolución dañada",
+                    costoTotalUSD: costoUnitUSD * cantDev,
+                    fecha: obtenerHoraConfiableMs()
+                });
+            }
+
+            if (v.tipo === "contado") {
+                if (v.moneda === "usd") {
+                    biz.cajaUSD = Number(biz.cajaUSD || 0) - montoDev;
+                } else if (v.metodoPago === "pago_movil" || v.metodoPago === "transferencia") {
+                    const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+                    biz.cajaBanco = Number(biz.cajaBanco || 0) - (v.moneda === "usd" ? montoDev : montoDev / tasa);
+                } else {
+                    const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+                    biz.cajaLocal = Number(biz.cajaLocal || 0) - (v.moneda === "local" ? montoDev : montoDev * tasa);
+                }
+            } else {
+                const deuda = (biz.deudasClientes || []).find((d) => d.ventaId === v.id);
+                if (deuda) {
+                    deuda.saldo = Math.max(0, Number((Number(deuda.saldo || 0) - montoDev).toFixed(2)));
+                }
+            }
+
+            v.cantidad = Number(v.cantidad || 0) - cantDev;
+            v.total = Number((Number(v.total || 0) - montoDev).toFixed(2));
+
+            biz.ventas.unshift({
+                id: "DEV-" + Date.now(),
+                tipo: "devolucion",
+                productoId: v.productoId,
+                productoNombre: `${v.productoNombre} (${destino === "danado" ? "Dañado" : "Stock"})`,
+                cantidad: cantDev,
+                precioUnitario: v.precioUnitario,
+                total: montoDev,
+                moneda: v.moneda,
+                comprador: v.comprador || {},
+                fecha: obtenerHoraConfiableMs()
+            });
+
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+            mostrarAvisoApp("Devolución procesada con éxito.");
+        }
+
+        function renderizarFiados() {
+            const biz = obtenerNegocioActual();
+            const lista = document.getElementById("lista-fiados");
+            const badge = document.getElementById("badge-total-fiados");
+            if (!biz || !lista || !badge) return;
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const activos = (biz.deudasClientes || []).filter((d) => Number(d.saldo || 0) > 0.001);
+            const totalUSD = activos.reduce((acc, d) => acc + (d.moneda === "usd" ? Number(d.saldo || 0) : Number(d.saldo || 0) / tasa), 0);
+            badge.textContent = `$${totalUSD.toFixed(2)}`;
+
+            if (!activos.length) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">No hay cuentas por cobrar pendientes.</p>`;
+                return;
+            }
+            lista.innerHTML = activos.map((d) => {
+                const sim = d.moneda === "usd" ? "$" : "";
+                return `
+                    <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <p class="font-extrabold text-slate-900">${escaparHTML(d.cliente)} • <span class="font-normal text-slate-600">${escaparHTML(d.telefono)}</span></p>
+                            <p class="text-[11px] text-slate-700">${d.cantidad}x ${escaparHTML(d.productoNombre)} • Saldo: <b class="text-red-700">${sim}${Number(d.saldo).toFixed(2)}</b> (${String(d.moneda).toUpperCase()})</p>
+                        </div>
+                        <button type="button" onclick="abrirModalAbono('${escaparHTML(d.id)}')" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shrink-0">💵 Abonar</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function abrirModalAbono(deudaId) {
+            const biz = obtenerNegocioActual();
+            const d = (biz?.deudasClientes || []).find((x) => x.id === deudaId);
+            if (!d) return;
+            document.getElementById("abono-deuda-id").value = d.id;
+            const sim = d.moneda === "usd" ? "$" : "";
+            document.getElementById("abono-deuda-info").textContent =
+                `Cliente: ${d.cliente} | Saldo pendiente: ${sim}${Number(d.saldo).toFixed(2)} (${String(d.moneda).toUpperCase()})`;
+            document.getElementById("abono-monto-input").value = "";
+            document.getElementById("abono-ref-input").value = "";
+            toggleRefAbono(document.getElementById("abono-metodo-pago").value);
+            document.getElementById("modal-abono-fiado").classList.remove("hidden");
+        }
+
+        function cerrarModalAbono() {
+            document.getElementById("modal-abono-fiado").classList.add("hidden");
+        }
+
+        function toggleRefAbono(metodo) {
+            document.getElementById("abono-ref-box")?.classList.toggle("hidden", !(metodo === "pago_movil" || metodo === "transferencia"));
+        }
+
+        async function confirmarAbonoFiado() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const id = document.getElementById("abono-deuda-id").value;
+            const metodo = document.getElementById("abono-metodo-pago").value;
+            const ref = document.getElementById("abono-ref-input").value.trim();
+            const monto = Number(document.getElementById("abono-monto-input").value || 0);
+            const d = (biz.deudasClientes || []).find((x) => x.id === id);
+            if (!d || monto <= 0) {
+                mostrarAvisoApp("Ingresa un monto de abono válido.");
+                return;
+            }
+            if ((metodo === "pago_movil" || metodo === "transferencia") && !ref) {
+                mostrarAvisoApp("Ingresa el número de referencia del pago.");
+                return;
+            }
+
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const abonoEnMonedaDeuda = d.moneda === metodo.replace("efectivo_", "") || (d.moneda === "usd" && metodo === "efectivo_usd") || (d.moneda === "local" && metodo === "efectivo_local")
+                ? monto
+                : (d.moneda === "usd" ? monto / tasa : monto * tasa);
+
+            if (abonoEnMonedaDeuda > Number(d.saldo || 0) + 0.02) {
+                mostrarAvisoApp("El abono supera el saldo pendiente del cliente.");
+                return;
+            }
+
+            d.saldo = Math.max(0, Number((Number(d.saldo || 0) - abonoEnMonedaDeuda).toFixed(2)));
+
+            if (metodo === "efectivo_usd") {
+                biz.cajaUSD = Number(biz.cajaUSD || 0) + monto;
+            } else if (metodo === "pago_movil" || metodo === "transferencia") {
+                biz.cajaBanco = Number(biz.cajaBanco || 0) + (d.moneda === "usd" ? abonoEnMonedaDeuda : monto / tasa);
+            } else {
+                biz.cajaLocal = Number(biz.cajaLocal || 0) + (d.moneda === "local" ? monto : monto * tasa);
+            }
+
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            cerrarModalAbono();
+            renderizarTodo();
+            mostrarAvisoApp("Abono registrado con éxito.");
+        }
+
+        function renderizarVentasYDevoluciones() {
+            const biz = obtenerNegocioActual();
+            const lista = document.getElementById("lista-ventas");
+            if (!biz || !lista) return;
+            const ventas = biz.ventas || [];
+            if (!ventas.length) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">Aún no hay ventas registradas.</p>`;
+                return;
+            }
+            lista.innerHTML = ventas.slice(0, 40).map((v) => {
+                const sim = v.moneda === "usd" ? "$" : "";
+                const esDev = v.tipo === "devolucion";
+                const compNombre = v.comprador?.nombre ? ` • ${escaparHTML(v.comprador.nombre)}` : "";
+                return `
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-extrabold ${esDev ? "text-amber-800" : "text-slate-900"} truncate">${esDev ? "↩️ Devolución" : "🧾 Venta"}: ${escaparHTML(v.productoNombre)} (${v.cantidad}x)${compNombre}</p>
+                            <p class="text-[10px] text-slate-500">${formatearFechaCorta(v.fecha)} • ${v.tipo === "fiado" ? "Fiado" : esDev ? "Ajuste" : (v.metodoPago || "Contado")}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-extrabold ${esDev ? "text-amber-800" : "text-emerald-700"}">${esDev ? "-" : "+"}${sim}${Number(v.total || 0).toFixed(2)}</span>
+                            ${!esDev ? `
+                                <button type="button" onclick="imprimirFacturaVenta('${escaparHTML(v.id)}')" title="Imprimir / PDF" class="bg-blue-100 text-blue-900 font-bold px-2 py-1 rounded-lg text-[10px]">🖨️</button>
+                                <button type="button" onclick="enviarFacturaWhatsApp('${escaparHTML(v.id)}')" title="Enviar por WhatsApp" class="bg-emerald-100 text-emerald-900 font-bold px-2 py-1 rounded-lg text-[10px]">📲</button>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderizarCaja() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            document.getElementById("caja-display-local").textContent = `${Number(biz.cajaLocal || 0).toFixed(2)}`;
+            document.getElementById("caja-display-usd").textContent = `$${Number(biz.cajaUSD || 0).toFixed(2)}`;
+            document.getElementById("caja-display-banco").textContent = `$${Number(biz.cajaBanco || 0).toFixed(2)}`;
+            document.getElementById("input-capital-inicial").value = Number(biz.capitalInicialUSD || 0) || "";
+            document.getElementById("input-tasa-cambio").value = Number(biz.tasaCambio || 45) || "";
+
+            const listaMov = document.getElementById("lista-movimientos-caja");
+            if (listaMov) {
+                const movs = biz.movimientosCaja || [];
+                listaMov.innerHTML = movs.length
+                    ? movs.slice(0, 30).map((m) => `
+                        <div class="bg-slate-50 border border-slate-200 p-2 rounded-xl flex justify-between items-center text-xs">
+                            <div>
+                                <p class="font-bold text-slate-800">${escaparHTML(m.concepto)}</p>
+                                <p class="text-[10px] text-slate-500">${formatearFechaCorta(m.fecha)} • ${m.categoria.toUpperCase()} (${m.cuenta})</p>
+                            </div>
+                            <span class="font-extrabold text-red-600">-${m.moneda === "usd" ? "$" : ""}${Number(m.monto || 0).toFixed(2)}</span>
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-400">Sin movimientos de gasto o nómina.</p>`;
+            }
+
+            const listaDan = document.getElementById("lista-danados");
+            if (listaDan) {
+                const dans = biz.danados || [];
+                listaDan.innerHTML = dans.length
+                    ? dans.slice(0, 20).map((d) => `
+                        <div class="bg-rose-50 border border-rose-200 p-2 rounded-xl flex justify-between items-center text-xs">
+                            <div>
+                                <p class="font-bold text-rose-950">${d.cantidad}x ${escaparHTML(d.productoNombre)}</p>
+                                <p class="text-[10px] text-rose-700">${escaparHTML(d.motivo || "Merma")} • ${formatearFechaCorta(d.fecha)}</p>
+                            </div>
+                            <span class="font-extrabold text-rose-800">-$${Number(d.costoTotalUSD || 0).toFixed(2)}</span>
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-400">Sin pérdidas por daños registradas.</p>`;
+            }
+        }
+
+        async function guardarCapitalInicial() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const val = Number(document.getElementById("input-capital-inicial").value);
+            if (isNaN(val) || val < 0) {
+                mostrarAvisoApp("Ingresa un capital inicial válido.");
+                return;
+            }
+            const anterior = Number(biz.capitalInicialUSD || 0);
+            biz.capitalInicialUSD = val;
+            const diff = val - anterior;
+            if (diff > 0) {
+                biz.cajaUSD = Number(biz.cajaUSD || 0) + diff;
+            }
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+            mostrarAvisoApp("Capital inicial actualizado.");
+        }
+
+        async function guardarTasaCambio() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const tasa = Number(document.getElementById("input-tasa-cambio").value);
+            if (!tasa || tasa <= 0) {
+                mostrarAvisoApp("Ingresa una tasa de cambio mayor a 0.");
+                return;
+            }
+            biz.tasaCambio = tasa;
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+            mostrarAvisoApp(`Tasa de cambio actualizada a ${tasa.toFixed(2)}.`);
+        }
+
+        async function registrarGasto() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz || !estaTiendaAbierta(biz)) {
+                mostrarAvisoApp("La tienda está cerrada o no está disponible.");
+                return;
+            }
+            const concepto = document.getElementById("gasto-concepto").value.trim();
+            const monto = Number(document.getElementById("gasto-monto").value || 0);
+            const moneda = document.getElementById("gasto-moneda").value;
+            const cuenta = document.getElementById("gasto-cuenta").value;
+            if (!concepto || monto <= 0) {
+                mostrarAvisoApp("Completa el concepto y el monto del gasto.");
+                return;
+            }
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            if (cuenta === "banco") {
+                const montoUSD = moneda === "usd" ? monto : monto / tasa;
+                if (Number(biz.cajaBanco || 0) < montoUSD) {
+                    mostrarAvisoApp("Saldo insuficiente en Banco.");
+                    return;
+                }
+                biz.cajaBanco = Number(biz.cajaBanco || 0) - montoUSD;
+            } else if (moneda === "usd") {
+                if (Number(biz.cajaUSD || 0) < monto) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo USD.");
+                    return;
+                }
+                biz.cajaUSD = Number(biz.cajaUSD || 0) - monto;
+            } else {
+                if (Number(biz.cajaLocal || 0) < monto) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo Moneda Local.");
+                    return;
+                }
+                biz.cajaLocal = Number(biz.cajaLocal || 0) - monto;
+            }
+
+            biz.movimientosCaja.unshift({
+                id: "MOV-" + Date.now(),
+                categoria: "gasto",
+                concepto,
+                monto,
+                moneda,
+                cuenta,
+                fecha: obtenerHoraConfiableMs()
+            });
+            document.getElementById("gasto-concepto").value = "";
+            document.getElementById("gasto-monto").value = "";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function registrarNomina() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz || !estaTiendaAbierta(biz)) {
+                mostrarAvisoApp("La tienda está cerrada o no está disponible.");
+                return;
+            }
+            const emp = document.getElementById("nomina-empleado").value.trim();
+            const monto = Number(document.getElementById("nomina-monto").value || 0);
+            const moneda = document.getElementById("nomina-moneda").value;
+            const cuenta = document.getElementById("nomina-cuenta").value;
+            if (!emp || monto <= 0) {
+                mostrarAvisoApp("Indica el nombre del empleado y el monto a pagar.");
+                return;
+            }
+            const tasa = Number(biz.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            if (cuenta === "banco") {
+                const montoUSD = moneda === "usd" ? monto : monto / tasa;
+                if (Number(biz.cajaBanco || 0) < montoUSD) {
+                    mostrarAvisoApp("Saldo insuficiente en Banco.");
+                    return;
+                }
+                biz.cajaBanco = Number(biz.cajaBanco || 0) - montoUSD;
+            } else if (moneda === "usd") {
+                if (Number(biz.cajaUSD || 0) < monto) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo USD.");
+                    return;
+                }
+                biz.cajaUSD = Number(biz.cajaUSD || 0) - monto;
+            } else {
+                if (Number(biz.cajaLocal || 0) < monto) {
+                    mostrarAvisoApp("Saldo insuficiente en Efectivo Moneda Local.");
+                    return;
+                }
+                biz.cajaLocal = Number(biz.cajaLocal || 0) - monto;
+            }
+
+            biz.movimientosCaja.unshift({
+                id: "MOV-" + Date.now(),
+                categoria: "nomina",
+                concepto: `Nómina / Pago a ${emp}`,
+                monto,
+                moneda,
+                cuenta,
+                fecha: obtenerHoraConfiableMs()
+            });
+            document.getElementById("nomina-empleado").value = "";
+            document.getElementById("nomina-monto").value = "";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function registrarProductoDanado() {
+            if (verificarBloqueosGlobales()) return;
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const prodId = document.getElementById("danado-producto").value;
+            const cant = Math.max(1, parseInt(document.getElementById("danado-cantidad").value, 10) || 1);
+            const motivo = document.getElementById("danado-motivo").value.trim() || "Producto dañado / merma";
+            const prod = (biz.productos || []).find((p) => p.id === prodId);
+            if (!prod) {
+                mostrarAvisoApp("Selecciona un producto.");
+                return;
+            }
+            if (Number(prod.stock || 0) < cant) {
+                mostrarAvisoApp(`Stock insuficiente (${prod.stock} disponibles).`);
+                return;
+            }
+            prod.stock = Number(prod.stock || 0) - cant;
+            const costoTotalUSD = Number(prod.precioCompraUSD || 0) * cant;
+            biz.danados.unshift({
+                id: "DAN-" + Date.now(),
+                productoId: prod.id,
+                productoNombre: prod.nombre,
+                cantidad: cant,
+                motivo,
+                costoTotalUSD,
+                fecha: obtenerHoraConfiableMs()
+            });
+            document.getElementById("danado-motivo").value = "";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        function obtenerLimiteDispositivosPlan(biz) {
+            const p = PLANES_BASE[biz?.planActivo] || PLANES_BASE.plan1;
+            const extra = Math.max(0, Number(biz?.empleadosExtra || 0));
+            return {
+                planNombre: p.nombre,
+                maxTotal: p.maxDispositivos + extra
+            };
+        }
+
+        function generarQRVinculacion() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const rol = document.getElementById("qr-rol-nuevo").value;
+            const nombre = document.getElementById("qr-nombre-nuevo").value.trim();
+            if (!nombre) {
+                mostrarAvisoApp("Escribe el nombre de la persona que se vinculará.");
+                return;
+            }
+            const payloadObj = {
+                app: "GestorPro",
+                bizId: biz.id,
+                bizNombre: biz.nombre,
+                duenoEmail: biz.duenoEmail,
+                rol,
+                nombre
+            };
+            const raw = JSON.stringify(payloadObj);
+            const qrImg = document.getElementById("qr-code-img");
+            const cap = document.getElementById("qr-code-caption");
+            const rawEl = document.getElementById("qr-code-raw");
+            const box = document.getElementById("qr-output-box");
+
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(raw)}`;
+            cap.textContent = `${biz.nombre} • ${nombre} (${rol.toUpperCase()})`;
+            rawEl.textContent = raw;
+            box.classList.remove("hidden");
+            box.classList.add("flex");
+        }
+
+        function renderizarSincronizacion() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const infoEl = document.getElementById("sync-plan-info");
+            const lim = obtenerLimiteDispositivosPlan(biz);
+            const activos = (biz.dispositivosVinculados || []).filter((d) => !d.revocado);
+            if (infoEl) {
+                infoEl.textContent = `Plan actual: ${lim.planNombre} • Dispositivos activos: ${activos.length} / ${lim.maxTotal} (incluye adicionales por $2/mes c/u).`;
+            }
+
+            const lista = document.getElementById("lista-dispositivos-vinculados");
+            if (!lista) return;
+            const devs = biz.dispositivosVinculados || [];
+            if (!devs.length) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">No hay dispositivos o miembros vinculados aún.</p>`;
+                return;
+            }
+            const soyDueno = esDuenoNegocio(biz, sesionActiva.email);
+            lista.innerHTML = devs.map((d, idx) => `
+                <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <p class="font-extrabold text-slate-900">${escaparHTML(d.nombre || d.email)} • <span class="text-blue-800 uppercase">${escaparHTML(d.rol)}</span></p>
+                        <p class="text-[10px] text-slate-500">${escaparHTML(d.email || "")} • ${d.revocado ? "<b class='text-red-600'>REVOCADO</b>" : "<b class='text-emerald-700'>ACTIVO</b>"}</p>
+                    </div>
+                    ${soyDueno ? `
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 font-bold px-2.5 py-1 rounded-lg text-[11px]">🎛️ Permisos</button>
+                            <button type="button" onclick="revocarDispositivo(${idx})" class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-lg text-[11px]">${d.revocado ? "Reactivar" : "Desvincular"}</button>
+                        </div>
+                    ` : ""}
+                </div>
+            `).join("");
+        }
+
+        function abrirModalPermisosMiembro(idx) {
+            const biz = obtenerNegocioActual();
+            const d = biz?.dispositivosVinculados?.[idx];
+            if (!d) return;
+            const p = obtenerPermisosEfectivos(biz, d.email);
+            document.getElementById("perm-miembro-index").value = idx;
+            document.getElementById("perm-miembro-subtitulo").textContent = `${d.nombre || d.email} (${d.rol})`;
+            document.getElementById("pmi-inicio").checked = !!p.inicio;
+            document.getElementById("pmi-ver-dinero").checked = !!p.verDinero;
+            document.getElementById("pmi-inventario").checked = !!p.inventario;
+            document.getElementById("pmi-ventas").checked = !!p.ventas;
+            document.getElementById("pmi-caja").checked = !!p.caja;
+            document.getElementById("pmi-sync").checked = !!p.sync;
+            document.getElementById("pmi-pdf").checked = !!p.pdf;
+            document.getElementById("pmi-suscripcion").checked = !!p.suscripcion;
+            document.getElementById("modal-permisos-miembro").classList.remove("hidden");
+        }
+
+        function cerrarModalPermisosMiembro() {
+            document.getElementById("modal-permisos-miembro").classList.add("hidden");
+        }
+
+        async function guardarPermisosMiembroIndividual() {
+            const biz = obtenerNegocioActual();
+            const idx = parseInt(document.getElementById("perm-miembro-index").value, 10);
+            const d = biz?.dispositivosVinculados?.[idx];
+            if (!biz || !d) return;
+            d.permisos = {
+                inicio: document.getElementById("pmi-inicio").checked,
+                verDinero: document.getElementById("pmi-ver-dinero").checked,
+                inventario: document.getElementById("pmi-inventario").checked,
+                ventas: document.getElementById("pmi-ventas").checked,
+                caja: document.getElementById("pmi-caja").checked,
+                sync: document.getElementById("pmi-sync").checked,
+                pdf: document.getElementById("pmi-pdf").checked,
+                suscripcion: document.getElementById("pmi-suscripcion").checked
+            };
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            cerrarModalPermisosMiembro();
+            renderizarTodo();
+            mostrarAvisoApp("Permisos individuales guardados.");
+        }
+
+        async function revocarDispositivo(idx) {
+            const biz = obtenerNegocioActual();
+            if (!biz || !biz.dispositivosVinculados?.[idx]) return;
+            biz.dispositivosVinculados[idx].revocado = !biz.dispositivosVinculados[idx].revocado;
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        function seleccionarPlan(planId, usd) {
+            planSeleccionado = { id: planId, usd };
+            ["plan1", "plan2", "plan3"].forEach((k) => {
+                const card = document.getElementById(`card-${k}`);
+                if (!card) return;
+                if (k === planId) {
+                    card.className = "p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/50 cursor-pointer space-y-1";
+                } else {
+                    card.className = "p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer space-y-1";
+                }
+            });
+            actualizarCalculadoraSuscripcion();
+        }
+
+        function actualizarCalculadoraSuscripcion() {
+            const biz = obtenerNegocioActual();
+            const tasa = Number(biz?.tasaCambio) > 0 ? Number(biz.tasaCambio) : 45;
+            const extra = Math.max(0, parseInt(document.getElementById("sub-empleados-extra")?.value || "0", 10) || 0);
+            const totalUSD = Number(planSeleccionado.usd || 6) + (extra * PRECIO_EMPLEADO_EXTRA_USD);
+            const totalLocal = totalUSD * tasa;
+            const elUsd = document.getElementById("sub-total-usd");
+            const elTasa = document.getElementById("sub-tasa-bcv");
+            const elLoc = document.getElementById("sub-total-local");
+            if (elUsd) elUsd.textContent = `$${totalUSD.toFixed(2)}`;
+            if (elTasa) elTasa.textContent = tasa.toFixed(2);
+            if (elLoc) elLoc.textContent = `${totalLocal.toFixed(2)}`;
+        }
+
+        function renderizarSuscripcion() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const vigenciaHasta = Math.max(Number(biz.finPrueba || 0), Number(biz.finSuscripcion || 0));
+            const diasRestantes = Math.max(0, Math.ceil((vigenciaHasta - obtenerHoraConfiableMs()) / (24 * 60 * 60 * 1000)));
+            const badge = document.getElementById("sub-estado-badge");
+            const det = document.getElementById("sub-detalle-fechas");
+            if (badge) {
+                badge.textContent = biz.inhabilitadoPorDev ? "INHABILITADO" : diasRestantes > 0 ? `ACTIVO (${diasRestantes}d)` : "VENCIDO";
+            }
+            if (det) {
+                det.innerHTML = `Negocio: <b>${escaparHTML(biz.nombre)}</b> (${escaparHTML(biz.id)})<br>Fecha de ingreso: <b>${formatearFechaCorta(biz.fechaIngreso)}</b> • Vigente hasta: <b>${formatearFechaCorta(vigenciaHasta)}</b>`;
+            }
+            const extraInp = document.getElementById("sub-empleados-extra");
+            if (extraInp && document.activeElement !== extraInp) {
+                extraInp.value = Number(biz.empleadosExtra || 0);
+            }
+            actualizarCalculadoraSuscripcion();
+        }
+
+        async function reportarPagoSuscripcion() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const ref = (document.getElementById("sub-referencia-pago")?.value || "").trim();
+            if (!ref) {
+                mostrarAvisoApp("Ingresa el número de referencia del Pago Móvil.");
+                return;
+            }
+            await sincronizarHoraServidor();
+            const extra = Math.max(0, parseInt(document.getElementById("sub-empleados-extra")?.value || "0", 10) || 0);
+            const totalUSD = Number(planSeleccionado.usd || 6) + (extra * PRECIO_EMPLEADO_EXTRA_USD);
+            const baseTiempo = Math.max(obtenerHoraConfiableMs(), Number(biz.finSuscripcion || 0), Number(biz.finPrueba || 0));
+            biz.planActivo = planSeleccionado.id;
+            biz.empleadosExtra = extra;
+            biz.finSuscripcion = baseTiempo + (30 * 24 * 60 * 60 * 1000);
+            biz.inhabilitadoPorDev = false;
+            biz.historialPagosSuscripcion.unshift({
+                id: "PAY-" + Date.now(),
+                plan: planSeleccionado.id,
+                empleadosExtra: extra,
+                montoUSD: totalUSD,
+                referencia: ref,
+                fecha: obtenerHoraConfiableMs()
+            });
+            document.getElementById("sub-referencia-pago").value = "";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            verificarBloqueosGlobales();
+            renderizarTodo();
+            mostrarAvisoApp("Comprobante registrado y suscripción extendida por 30 días.");
+        }
+
+        function renderizarAjustes() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const abierta = estaTiendaAbierta(biz);
+            const estTxt = document.getElementById("estado-tienda-actual-texto");
+            if (estTxt) {
+                estTxt.textContent = abierta ? "Estado: ABIERTO" : "Estado: CERRADO";
+                estTxt.className = `text-xs font-black ${abierta ? "text-emerald-700" : "text-rose-700"}`;
+            }
+            const apInp = document.getElementById("cfg-hora-apertura");
+            const ciInp = document.getElementById("cfg-hora-cierre");
+            if (apInp && document.activeElement !== apInp) apInp.value = biz.horarioTienda?.apertura || "08:00";
+            if (ciInp && document.activeElement !== ciInp) ciInp.value = biz.horarioTienda?.cierre || "20:00";
+
+            const listaAv = document.getElementById("lista-avisos-anclados");
+            if (listaAv) {
+                const avs = biz.avisosAnclados || [];
+                listaAv.innerHTML = avs.map((a, idx) => `
+                    <div class="bg-white border border-slate-200 p-2 rounded-lg flex justify-between items-center text-xs">
+                        <span class="truncate">${escaparHTML(a.texto)}</span>
+                        <button type="button" onclick="eliminarAvisoAnclado(${idx})" class="text-red-600 font-bold px-2">✕</button>
+                    </div>
+                `).join("");
+            }
+        }
+
+        async function alternarEstadoTiendaManual() {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            biz.horarioTienda.cerradoManual = !biz.horarioTienda.cerradoManual;
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function guardarHorarioTienda() {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            biz.horarioTienda.apertura = document.getElementById("cfg-hora-apertura").value || "08:00";
+            biz.horarioTienda.cierre = document.getElementById("cfg-hora-cierre").value || "20:00";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function agregarAvisoAnclado() {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            const inp = document.getElementById("aviso-anclado-texto");
+            const txt = (inp?.value || "").trim();
+            if (!txt) return;
+            biz.avisosAnclados = biz.avisosAnclados || [];
+            biz.avisosAnclados.unshift({ id: "AV-" + Date.now(), texto: txt, fecha: obtenerHoraConfiableMs() });
+            inp.value = "";
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function eliminarAvisoAnclado(idx) {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            biz.avisosAnclados.splice(idx, 1);
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+        }
+
+        async function crearNuevoNegocio() {
+            const u = db.usuarios?.[sesionActiva.email];
+            if (!u) return;
+            const nombre = (document.getElementById("nuevo-negocio-nombre")?.value || "").trim();
+            const rif = (document.getElementById("nuevo-negocio-rif")?.value || "").trim();
+            if (!nombre || !rif) {
+                mostrarAvisoApp("Completa el nombre y cédula o RIF del nuevo negocio.");
+                return;
+            }
+            await sincronizarHoraServidor();
+            const nuevo = crearEstructuraNegocio(nombre, rif, u.email);
+            u.negocios.push(nuevo);
+            sesionActiva.negocioId = nuevo.id;
+            document.getElementById("nuevo-negocio-nombre").value = "";
+            document.getElementById("nuevo-negocio-rif").value = "";
+            guardarDBLocal();
+            poblarSelectorNegocios();
+            await sincronizarNegocioANube(nuevo);
+            await sincronizarUsuarioNube(u);
+            renderizarTodo();
+            mostrarAvisoApp(`Negocio "${nombre}" creado con ID ${nuevo.id} y 1 mes gratis.`);
+        }
+
+        async function resetearPruebaSuscripcion() {
+            const biz = obtenerNegocioActual();
+            if (!biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            await sincronizarHoraServidor();
+            const ahora = obtenerHoraConfiableMs();
+            biz.fechaIngreso = ahora;
+            biz.finPrueba = ahora + (30 * 24 * 60 * 60 * 1000);
+            biz.finSuscripcion = 0;
+            biz.inhabilitadoPorDev = false;
+            guardarDBLocal();
+            await sincronizarNegocioANube(biz);
+            renderizarTodo();
+            mostrarAvisoApp("Mes de prueba reiniciado por 30 días desde hoy.");
+        }
+
+        async function eliminarDatosNegocioActual() {
+            const u = db.usuarios?.[sesionActiva.email];
+            const biz = obtenerNegocioActual();
+            if (!u || !biz || !esDuenoNegocio(biz, sesionActiva.email)) return;
+            u.negocios = (u.negocios || []).filter((n) => n.id !== biz.id);
+            if (!u.negocios.length) {
+                const reemplazo = crearEstructuraNegocio("Mi Negocio", biz.rif || "N/A", u.email);
+                u.negocios.push(reemplazo);
+            }
+            sesionActiva.negocioId = u.negocios[0].id;
+            guardarDBLocal();
+            poblarSelectorNegocios();
+            await sincronizarUsuarioNube(u);
+            await sincronizarNegocioANube(u.negocios[0]);
+            renderizarTodo();
+            mostrarAvisoApp("Datos del negocio eliminados correctamente.");
+        }
+
+        function abrirModalSoporte(tipo) {
+            document.getElementById("soporte-tipo-solicitud").value = tipo;
+            document.getElementById("soporte-modal-titulo").textContent =
+                tipo === "eliminacion" ? "🛡️ Solicitar Eliminación Completa de Datos" : "✉️ Enviar Sugerencia o Soporte";
+            document.getElementById("soporte-mensaje-input").value = "";
+            document.getElementById("modal-soporte-datos").classList.remove("hidden");
+        }
+
+        function cerrarModalSoporte() {
+            document.getElementById("modal-soporte-datos").classList.add("hidden");
+        }
+
+        function enviarSolicitudSoporteCorreo() {
+            const tipo = document.getElementById("soporte-tipo-solicitud").value;
+            const msg = (document.getElementById("soporte-mensaje-input")?.value || "").trim();
+            if (!msg) {
+                mostrarAvisoApp("Escribe un mensaje antes de enviar.");
+                return;
+            }
+            const biz = obtenerNegocioActual();
+            const asunto = encodeURIComponent(
+                tipo === "eliminacion"
+                    ? `Solicitud Eliminación de Datos - ${sesionActiva.email || ""}`
+                    : `Soporte / Sugerencia GestorPro - ${biz?.nombre || ""}`
+            );
+            const cuerpo = encodeURIComponent(
+                `Usuario: ${sesionActiva.email || "N/A"}\nNegocio: ${biz?.nombre || "N/A"} (${biz?.id || "N/A"})\n\nDetalle:\n${msg}`
+            );
+            window.location.href = `mailto:${SOPORTE_EMAIL}?subject=${asunto}&body=${cuerpo}`;
+            cerrarModalSoporte();
+        }
+
+        function generarReportePDF() {
+            const biz = obtenerNegocioActual();
+            if (!biz) return;
+            const m = calcularMetricasFinancieras(biz);
+            const area = document.getElementById("print-area");
+            area.innerHTML = `
+                <div style="font-family:sans-serif;max-width:720px;margin:0 auto;">
+                    <h1 style="margin:0 0 4px 0;font-size:20px;">Reporte Ejecutivo — ${escaparHTML(biz.nombre)}</h1>
+                    <p style="margin:0 0 12px 0;font-size:12px;color:#475569;">ID Negocio: ${escaparHTML(biz.id)} • RIF/Doc: ${escaparHTML(biz.rif)} • Fecha: ${formatearFechaCorta(obtenerHoraConfiableMs())}</p>
+                    <hr>
+                    <h3>Resumen Financiero</h3>
+                    <p>Capital Inicial: <b>$${m.capitalInicialUSD.toFixed(2)}</b> | Invertido en Stock: <b>$${m.invertidoStockUSD.toFixed(2)}</b> | Ventas Totales: <b>$${m.ventasTotalesUSD.toFixed(2)}</b> | Ganancia/Pérdida Neta: <b>$${m.gananciaNetaUSD.toFixed(2)}</b></p>
+                    <p>Efectivo Moneda Local: <b>${m.cajaLocalNum.toFixed(2)}</b> | Efectivo USD: <b>$${m.cajaUSDNum.toFixed(2)}</b> | Banco: <b>$${m.cajaBancoUSDNum.toFixed(2)}</b></p>
+                    <p>Por Cobrar Clientes: <b>$${m.porCobrarUSD.toFixed(2)}</b> | Por Pagar Proveedores: <b>$${m.porPagarProveedoresUSD.toFixed(2)}</b> | Pérdidas Dañados: <b>$${m.perdidasDanadosUSD.toFixed(2)}</b> | Mercancía por Vender: <b>$${m.valorVentaStockUSD.toFixed(2)}</b></p>
+                    <h3>Inventario (${(biz.productos || []).length} productos)</h3>
+                    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                        <thead><tr><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Producto</th><th style="border:1px solid #cbd5e1;padding:6px;">Stock</th><th style="border:1px solid #cbd5e1;padding:6px;">Compra USD</th><th style="border:1px solid #cbd5e1;padding:6px;">Venta USD</th></tr></thead>
+                        <tbody>
+                            ${(biz.productos || []).map((p) => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">${escaparHTML(p.nombre)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${p.stock}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">$${Number(p.precioCompraUSD || 0).toFixed(2)}</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">$${Number(p.precioVentaUSD || 0).toFixed(2)}</td></tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            window.print();
+        }
+
+        function abrirEscanerQR(modo) {
+            modoEscanerActual = modo;
+            const modal = document.getElementById("modal-escaner");
+            modal.classList.remove("hidden");
+            if (typeof Html5Qrcode === "undefined") {
+                mostrarAvisoApp("El lector de cámara no está disponible en este momento.");
+                return;
+            }
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                async (decodedText) => {
+                    const texto = (decodedText || "").trim();
+                    cerrarEscaner();
+                    if (modoEscanerActual === "barcode-inv") {
+                        const inp = document.getElementById("prod-barcode");
+                        if (inp) inp.value = texto;
+                    } else if (modoEscanerActual === "buscar-inv") {
+                        const inp = document.getElementById("buscar-inventario");
+                        if (inp) {
+                            inp.value = texto;
+                            renderizarInventario();
+                        }
+                    } else if (modoEscanerActual === "venta-codigo") {
+                        const biz = obtenerNegocioActual();
+                        const match = (biz?.productos || []).find((p) => (p.barcode || "").trim() === texto);
+                        if (match) {
+                            document.getElementById("venta-producto").value = match.id;
+                            actualizarPrecioVentaSugerido();
+                            mostrarAvisoApp(`Producto seleccionado: ${match.nombre}`);
+                        } else {
+                            mostrarAvisoApp(`Código ${texto} no encontrado en el inventario.`);
+                        }
+                    } else if (modoEscanerActual === "qr-vinculacion") {
+                        try {
+                            const parsed = JSON.parse(texto);
+                            if (!parsed || !parsed.bizId) {
+                                mostrarAvisoApp("El código QR escaneado no corresponde a un negocio válido de GestorPro.");
+                                return;
+                            }
+                            qrPendiente = parsed;
+                            sessionStorage.setItem(QR_PENDING_KEY, JSON.stringify(qrPendiente));
+                            irPasoAuth("register-1");
+                            mostrarAvisoApp(`QR detectado para ${parsed.bizNombre || parsed.bizId}. Crea tu cuenta o inicia sesión para solicitar acceso.`);
+                        } catch {
+                            mostrarAvisoApp("No se pudo leer un código QR válido de vinculación.");
+                        }
+                    }
+                },
+                () => {}
+            ).catch(() => {
+                mostrarAvisoApp("Permite el acceso a la cámara para escanear códigos.");
+            });
+        }
+
+        function cerrarEscaner() {
+            document.getElementById("modal-escaner").classList.add("hidden");
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    try { html5QrCode.clear(); } catch {}
+                    html5QrCode = null;
+                }).catch(() => {
+                    html5QrCode = null;
+                });
+            }
+        }
+    </script>
+    <script type="module" src="./firebase-init.js"></script>
+    <script src="./app.js" defer></script>
+</body>
+</html>
