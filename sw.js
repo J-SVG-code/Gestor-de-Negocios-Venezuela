@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestorpro-cache-v7';
+const CACHE_NAME = 'gestorpro-cache-v8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -31,7 +31,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Para navegaciones HTML o archivos propios: responder desde caché al instante y actualizar en segundo plano
   if (event.request.mode === 'navigate' || url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
@@ -51,7 +50,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para librerías externas CDN (Chart.js, html5-qrcode, Tailwind)
   if (url.hostname.includes('cdn.') || url.hostname.includes('unpkg.com')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
