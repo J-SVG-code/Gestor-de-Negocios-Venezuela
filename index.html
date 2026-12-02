@@ -3426,12 +3426,91 @@ a<!DOCTYPE html>
             cerrarModalTerminos();
         }
 
+                function toggleIngresoManualCodigo() {
+            const box = document.getElementById('box-codigo-manual-join');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function copiarCodigoNegocioSync() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            navigator.clipboard.writeText(st.storeId).then(() => {
+                mostrarAviso(`ID copiado: ${st.storeId}. Pásalo a tu empleado o socio para que lo ingrese en su teléfono.`, 'Código Copiado');
+            }).catch(() => {
+                mostrarAviso(`Tu ID de negocio es: ${st.storeId}`, 'ID del Negocio');
+            });
+        }
+
+        async function buscarTiendaConReintento(storeId, intentos = 3) {
+            const limpioId = (storeId || '').trim().toUpperCase();
+            for (let i = 0; i < intentos; i++) {
+                if (typeof window.obtenerTiendaPorIdNube === 'function') {
+                    const rem = await window.obtenerTiendaPorIdNube(limpioId);
+                    if (rem) return rem;
+                }
+                const local = stores.find(s => (s.storeId || s.id || '').toUpperCase() === limpioId);
+                if (local) return local;
+                if (i < intentos - 1) {
+                    await new Promise(res => setTimeout(res, 750));
+                }
+            }
+            return null;
+        }
+
+        async function procesarCodigoManualJoin() {
+            if (!navigator.onLine) {
+                return mostrarAviso('Necesitas conexión a internet para vincularte a un negocio.', 'Conexión Requerida');
+            }
+            const rawId = (document.getElementById('input-manual-store-id').value || '').trim().toUpperCase();
+            const role = document.getElementById('select-manual-join-role').value || 'empleado';
+            if (!rawId) {
+                return mostrarAviso('Escribe o pega el ID del negocio (ejemplo: BIZ-XXXX).', 'Código Vacío');
+            }
+            await iniciarVinculacionConStoreId(rawId, role);
+        }
+
+        async function iniciarVinculacionConStoreId(targetStoreId, assignedRole) {
+            const remoteStore = await buscarTiendaConReintento(targetStoreId, 3);
+            if (!remoteStore) {
+                return mostrarAviso('No se encontró el negocio en la nube. Pide al dueño que abra GestorPro con internet unos segundos e inténtalo de nuevo.', 'Negocio no encontrado');
+            }
+
+            const validacionCupo = validarCupoRolNegocio(remoteStore, assignedRole);
+            if (!validacionCupo.ok) {
+                return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
+            }
+
+            pendingQrInvite = {
+                storeId: remoteStore.storeId,
+                storeName: remoteStore.nombre,
+                role: assignedRole
+            };
+
+            const uidActual = typeof window.obtenerUidActual === 'function' ? window.obtenerUidActual() : null;
+            const correoActual = (currentUser && currentUser.email) || '';
+            if (currentUser && uidActual && correoActual) {
+                await solicitarVinculacionQRConAprobacion(remoteStore.storeId, assignedRole, correoActual, uidActual);
+                pendingQrInvite = null;
+                return;
+            }
+
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-header').classList.add('hidden');
+            document.getElementById('app-main').classList.add('hidden');
+            irPasoAuth('register-1');
+            mostrarAviso(
+                `Negocio "${remoteStore.nombre}" detectado (${assignedRole.toUpperCase()}). Crea tu cuenta con correo y contraseña para solicitar ingreso al dueño.`,
+                'Registro Obligatorio'
+            );
+        }
+
         function iniciarFlujoQRRegistroObligatorio() {
             if (!navigator.onLine) {
                 return mostrarAviso('Necesitas conexión a internet para escanear un QR de vinculación y registrar tu cuenta.', 'Conexión Requerida');
             }
             abrirEscanerQR('sync-login');
         }
+
 
         async function registrarCuentaCorreo() {
             const email = document.getElementById('reg-email').value.trim().toLowerCase();
