@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+a<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -1098,11 +1098,15 @@
                     </select>
                 </div>
 
-                <div id="qr-role-box" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-2">
+                                <div id="qr-role-box" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-2">
                     <div id="qr-image-box" class="flex justify-center"></div>
                     <p id="qr-text-code" class="text-[10px] font-mono text-slate-600 bg-white p-1.5 rounded border select-all break-all"></p>
+                    <button type="button" onclick="copiarCodigoNegocioSync()" class="w-full bg-blue-100 text-blue-900 border border-blue-300 font-bold py-2 rounded-xl text-xs hover:bg-blue-200 transition">
+                        📋 Copiar ID del Negocio para Enviar
+                    </button>
                     <p id="qr-limits-info" class="text-[11px] font-bold text-blue-800"></p>
                 </div>
+
 
                 <div id="box-solicitudes-qr-pendientes" class="pt-3 border-t border-slate-200 space-y-2 hidden">
                     <h3 class="text-xs font-extrabold text-indigo-900">📩 Solicitudes Pendientes por Aprobar</h3>
