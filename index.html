@@ -1,4 +1,4 @@
-a<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -5606,51 +5606,84 @@ a<!DOCTYPE html>
 
                 const targetStoreId = (parsed.storeId || '').trim();
                 const rawRole = (parsed.role || 'empleado').toLowerCase();
+        async function abrirEscanerQR(mode) {
+            await cerrarEscaner();
+            qrScanMode = mode;
+            document.getElementById('modal-escaner').classList.remove('hidden');
+
+            if (typeof Html5Qrcode === 'undefined') {
+                return mostrarAviso('El lector de cámara no está disponible en este momento.', 'Escáner');
+            }
+
+            html5QrScanner = new Html5Qrcode("reader");
+            html5QrScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    procesarLecturaEscanner(decodedText);
+                },
+                () => {}
+            ).catch(() => {
+                cerrarEscaner();
+                mostrarAviso('No se pudo acceder a la cámara. Puedes usar la opción "Ingresar Código del Negocio Manualmente".', 'Permiso de Cámara');
+            });
+        }
+
+        function cerrarEscaner() {
+            document.getElementById('modal-escaner').classList.add('hidden');
+            if (html5QrScanner) {
+                const inst = html5QrScanner;
+                html5QrScanner = null;
+                return inst.stop()
+                    .then(() => inst.clear())
+                    .catch(() => {});
+            }
+            return Promise.resolve();
+        }
+
+        async function procesarLecturaEscanner(texto) {
+            await cerrarEscaner();
+            const limpio = (texto || '').trim();
+
+            if (qrScanMode === 'barcode-inv') {
+                document.getElementById('prod-barcode').value = limpio;
+                mostrarAviso(`Código escaneado: ${limpio}`, 'Código de Barras');
+                return;
+            }
+
+            if (qrScanMode === 'barcode-sale') {
+                const st = obtenerTiendaActiva();
+                if (!st) return;
+                const prod = st.inventario.find(p => p.barcode && p.barcode.toLowerCase() === limpio.toLowerCase());
+                if (prod) {
+                    document.getElementById('venta-producto').value = prod.id;
+                    actualizarPrecioLocalVentaPreview();
+                    agregarProductoAlCarritoVenta();
+                } else {
+                    mostrarAviso(`No se encontró ningún producto con el código "${limpio}".`, 'Producto no encontrado');
+                }
+                return;
+            }
+
+            if (qrScanMode === 'sync-login') {
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(limpio);
+                } catch (_) {
+                    parsed = { storeId: limpio, role: 'empleado' };
+                }
+
+                const targetStoreId = (parsed.storeId || '').trim().toUpperCase();
+                const rawRole = (parsed.role || 'empleado').toLowerCase();
                 const assignedRole = rawRole === 'encargado' ? 'empleado' : rawRole;
                 if (!targetStoreId) {
                     return mostrarAviso('El código QR no contiene un ID de negocio válido.', 'QR Inválido');
                 }
 
-                let remoteStore = null;
-                if (typeof window.obtenerTiendaPorIdNube === 'function') {
-                    remoteStore = await window.obtenerTiendaPorIdNube(targetStoreId);
-                }
-                if (!remoteStore) {
-                    remoteStore = stores.find(s => s.storeId === targetStoreId || s.id === targetStoreId);
-                }
-                if (!remoteStore) {
-                    return mostrarAviso('No se encontró el negocio en la nube. Verifica tu conexión o pide al dueño sincronizar su tienda.', 'Negocio no encontrado');
-                }
-
-                const validacionCupo = validarCupoRolNegocio(remoteStore, assignedRole);
-                if (!validacionCupo.ok) {
-                    return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
-                }
-
-                pendingQrInvite = {
-                    storeId: remoteStore.storeId,
-                    storeName: remoteStore.nombre,
-                    role: assignedRole
-                };
-
-                const uidActual = typeof window.obtenerUidActual === 'function' ? window.obtenerUidActual() : null;
-                const correoActual = (currentUser && currentUser.email) || '';
-                if (currentUser && uidActual && correoActual) {
-                    await solicitarVinculacionQRConAprobacion(remoteStore.storeId, assignedRole, correoActual, uidActual);
-                    pendingQrInvite = null;
-                    return;
-                }
-
-                document.getElementById('auth-screen').classList.remove('hidden');
-                document.getElementById('app-header').classList.add('hidden');
-                document.getElementById('app-main').classList.add('hidden');
-                irPasoAuth('register-1');
-                mostrarAviso(
-                    `QR detectado para ${remoteStore.nombre} (${assignedRole.toUpperCase()}). Crea tu cuenta con correo y contraseña para solicitar ingreso al dueño.`,
-                    'Registro Obligatorio'
-                );
+                await iniciarVinculacionConStoreId(targetStoreId, assignedRole);
             }
         }
+
 
         function renderEquipoVinculado() {
             const st = obtenerTiendaActiva();
