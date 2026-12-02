@@ -336,9 +336,24 @@
                 <div class="space-y-2.5 pt-2">
                     <button type="button" onclick="irPasoAuth('register-1')" data-i18n="btn_start" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm hover:bg-slate-800 transition shadow-md">Empezar (Crear Cuenta Nueva)</button>
                     <button type="button" onclick="irPasoAuth('login')" data-i18n="btn_have_account" class="w-full bg-white text-slate-900 border-2 border-slate-900 font-bold py-3 rounded-2xl text-sm hover:bg-slate-50 transition">Ya tengo una cuenta</button>
-                    <button type="button" onclick="iniciarFlujoQRRegistroObligatorio()" class="w-full bg-blue-50 text-blue-800 border border-blue-200 font-bold py-3 rounded-2xl text-xs hover:bg-blue-100 transition flex items-center justify-center gap-2">
+                                      <button type="button" onclick="iniciarFlujoQRRegistroObligatorio()" class="w-full bg-blue-50 text-blue-800 border border-blue-200 font-bold py-3 rounded-2xl text-xs hover:bg-blue-100 transition flex items-center justify-center gap-2">
                         📷 <span data-i18n="btn_scan_team_txt">Escanear QR para Unirme (Socio / Empleado)</span>
                     </button>
+                    <button type="button" onclick="toggleIngresoManualCodigo()" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-2xl text-xs hover:bg-slate-200 transition">
+                        ⌨️ Ingresar Código del Negocio Manualmente
+                    </button>
+                    <div id="box-codigo-manual-join" class="hidden bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-2 text-left">
+                        <label class="block text-[11px] font-bold text-slate-700">ID del Negocio (ej. BIZ-XXXX) *</label>
+                        <input type="text" id="input-manual-store-id" class="w-full p-2.5 text-xs border rounded-xl font-mono uppercase bg-white" placeholder="BIZ-...">
+                        <label class="block text-[11px] font-bold text-slate-700">Rol a solicitar *</label>
+                        <select id="select-manual-join-role" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
+                            <option value="empleado">👷 Empleado</option>
+                            <option value="socio">🤝 Socio (Solo Plan 3)</option>
+                        </select>
+                        <button type="button" onclick="procesarCodigoManualJoin()" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs">
+                            Continuar con este Código
+                        </button>
+                    </div>
                 </div>
                 <p data-i18n="dev_credit" class="text-[10px] text-center text-slate-400">Desarrollado por Joelvy José Salazar Vargas</p>
             </div>
