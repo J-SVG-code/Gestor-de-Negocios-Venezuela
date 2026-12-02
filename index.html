@@ -1688,39 +1688,36 @@
                 return null;
             }
         };
-
         window.obtenerTiendaPorIdNube = async function(storeId) {
-            if (!navigator.onLine || !storeId) return null;
-            try {
-                const snap = await getDoc(doc(db, "stores", storeId));
-                if (!snap.exists()) return null;
-                const data = snap.data();
-                try {
-                    const lockSnap = await getDoc(doc(db, "lock_schedules", storeId));
-                    if (lockSnap.exists()) {
-                        const lData = lockSnap.data();
-                        const lMs = (lData.lockDateMs && !isNaN(Number(lData.lockDateMs)))
-                            ? Number(lData.lockDateMs)
-                            : (lData.lockDate && typeof lData.lockDate.toMillis === "function" ? lData.lockDate.toMillis() : 0);
-                        if (lMs > 0) data.lockDateMs = lMs;
-                        if (typeof lData.bloqueadoManual === "boolean") {
-                            data.bloqueadoManual = lData.bloqueadoManual;
-                            data.suspended = lData.bloqueadoManual;
-                            if (lData.bloqueadoManual === true) data.status = 'disabled';
-                        }
-                        if (lData.motivoBloqueo) data.motivoBloqueo = lData.motivoBloqueo;
-                        if (lData.planId) data.planId = lData.planId;
-                        if (lData.extraEmployees !== undefined && lData.extraEmployees !== null) {
-                            data.extraEmployees = Math.max(0, parseInt(lData.extraEmployees, 10) || 0);
-                        }
-                    }
-                } catch (_) {}
-                return data;
-            } catch (e) {
-                return null;
-            }
-        };
+         const cleanId = String(storeId || "").trim().toUpperCase();
+         if (!cleanId) return null;
 
+         try {
+          if (!window.db || !window.fsDoc || !window.fsGetDoc) {
+           return null;
+          }
+
+          const storeSnap = await window.fsGetDoc(window.fsDoc(window.db, "stores", cleanId));
+          if (!storeSnap.exists()) {
+          return null;
+          }
+ 
+          const storeData = { id: storeSnap.id, ...storeSnap.data() };
+
+          try {
+           const lockSnap = await window.fsGetDoc(window.fsDoc(window.db, "lock_schedules", cleanId));
+           if (lockSnap.exists()) {
+            storeData.lockSchedule = lockSnap.data();
+           }
+         } catch (_) {}
+
+         return storeData;
+       } catch (err) {
+         console.warn("obtenerTiendaPorIdNube error:", err);
+         return null;
+       }
+    };
+        
         window.registrarSolicitudSoporteNube = async function(dataObj) {
             const uid = window.obtenerUidActual();
             if (!navigator.onLine || !uid) return;
