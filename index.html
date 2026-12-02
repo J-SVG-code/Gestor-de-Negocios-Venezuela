@@ -735,7 +735,7 @@
                     <span data-i18n="lbl_reg_currency" class="font-bold text-blue-950">Moneda de registro:</span>
                     <select id="prod-moneda-input" onchange="calcularPreviewProducto()" class="bg-white border border-blue-300 rounded-lg px-2 py-1 font-bold text-blue-900 outline-none">
                         <option value="local" data-i18n="opt_local_rate">Moneda Local (Tasa activa)</option>
-                        <option value="usd" data-i18n="opt_usd_to_local">Dólar</option>
+                        <option value="usd" data-i18n="opt_usd_to_local">Dólar (Convertir a Local)</option>
                     </select>
                 </div>
 
@@ -5564,50 +5564,6 @@
             });
         }
 
-        function cerrarEscaner() {
-            document.getElementById('modal-escaner').classList.add('hidden');
-            if (html5QrScanner) {
-                html5QrScanner.stop().then(() => {
-                    html5QrScanner.clear();
-                    html5QrScanner = null;
-                }).catch(() => {});
-            }
-        }
-
-        async function procesarLecturaEscanner(texto) {
-            cerrarEscaner();
-            const limpio = (texto || '').trim();
-
-            if (qrScanMode === 'barcode-inv') {
-                document.getElementById('prod-barcode').value = limpio;
-                mostrarAviso(`Código escaneado: ${limpio}`, 'Código de Barras');
-                return;
-            }
-
-            if (qrScanMode === 'barcode-sale') {
-                const st = obtenerTiendaActiva();
-                if (!st) return;
-                const prod = st.inventario.find(p => p.barcode && p.barcode.toLowerCase() === limpio.toLowerCase());
-                if (prod) {
-                    document.getElementById('venta-producto').value = prod.id;
-                    actualizarPrecioLocalVentaPreview();
-                    agregarProductoAlCarritoVenta();
-                } else {
-                    mostrarAviso(`No se encontró ningún producto con el código "${limpio}".`, 'Producto no encontrado');
-                }
-                return;
-            }
-
-            if (qrScanMode === 'sync-login') {
-                let parsed = null;
-                try {
-                    parsed = JSON.parse(limpio);
-                } catch (_) {
-                    parsed = { storeId: limpio, role: 'empleado' };
-                }
-
-                const targetStoreId = (parsed.storeId || '').trim();
-                const rawRole = (parsed.role || 'empleado').toLowerCase();
         async function abrirEscanerQR(mode) {
             await cerrarEscaner();
             qrScanMode = mode;
@@ -5685,7 +5641,6 @@
                 await iniciarVinculacionConStoreId(targetStoreId, assignedRole);
             }
         }
-
 
         function renderEquipoVinculado() {
             const st = obtenerTiendaActiva();
