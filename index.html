@@ -4988,17 +4988,20 @@
             currentTicketVentaId = null;
         }
 
-        function imprimirTicketActual() {
+                function imprimirTicketActual() {
             const st = obtenerTiendaActiva();
             if (!st || !currentTicketVentaId) return;
             const v = (st.ventas || []).find(item => item.id === currentTicketVentaId);
             if (!v) return;
             const txt = construirTextoTicketVenta(v, st);
             const printArea = document.getElementById('print-area');
-            printArea.innerHTML = `<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;padding:16px;">${txt.replace(/</g, '&lt;')}</pre>`;
+            printArea.classList.add('ticket-thermal');
+            printArea.innerHTML = `<pre style="margin:0;white-space:pre-wrap;">${txt.replace(/</g, '&lt;')}</pre>`;
             printArea.classList.remove('hidden');
             window.print();
             printArea.classList.add('hidden');
+            printArea.classList.remove('ticket-thermal');
+        }
         }
 
         function enviarTicketWhatsAppActual() {
@@ -6021,8 +6024,16 @@
                 .filter(f => f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'devolucion')
                 .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
 
+                        const devolucionesFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo === 'devolucion');
+            const gananciaRevertidaDevUsd = devolucionesFiltradas.reduce((acc, v) => {
+                const ganDev = (v.items || []).reduce((s, it) => {
+                    return s + (((parseFloat(it.precioVentaUsd) || 0) - (parseFloat(it.precioCompraUsd) || 0)) * (parseInt(it.cantidad) || 0));
+                }, 0);
+                return acc + ganDev;
+            }, 0);
+
             const gananciaBrutaVentasUsd = ventasFiltradas.reduce((acc, v) => acc + (parseFloat(v.gananciaUsd) || 0), 0);
-            const gananciaNetaUsd = gananciaBrutaVentasUsd - gastosOperativosUsd - perdidasDanadosUsd;
+            const gananciaNetaUsd = (gananciaBrutaVentasUsd - gananciaRevertidaDevUsd) - gastosOperativosUsd - perdidasDanadosUsd;
 
             const cajaLocalUsd = (parseFloat(st.saldos.efectivo_local) || 0) / tasa;
             const cajaUsd = parseFloat(st.saldos.efectivo_usd) || 0;
