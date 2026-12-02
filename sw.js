@@ -31,7 +31,27 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  if (event.request.mode === 'navigate' || url.origin === self.location.origin) {
+  // Navegación HTML: Network-first para evitar versiones desactualizadas en GitHub Pages, con respaldo offline
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse && networkResponse.ok) {
+            cache.put(event.request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (_) {
+          const cached = await cache.match(event.request, { ignoreSearch: true });
+          return cached || (await cache.match('./index.html'));
+        }
+      })
+    );
+    return;
+  }
+
+  // Archivos estáticos propios: Stale-while-revalidate
+  if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(event.request, { ignoreSearch: true });
@@ -44,12 +64,13 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => null);
 
-        return cached || (await networkPromise) || (await cache.match('./index.html'));
+        return cached || (await networkPromise) || new Response('', { status: 404 });
       })
     );
     return;
   }
 
+  // Librerías externas CDN (Chart.js, html5-qrcode, Tailwind)
   if (url.hostname.includes('cdn.') || url.hostname.includes('unpkg.com')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
