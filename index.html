@@ -3577,14 +3577,9 @@ a<!DOCTYPE html>
         }
 
         async function solicitarVinculacionQRConAprobacion(storeId, assignedRole, email, uid) {
-            const rolLimpio = assignedRole === 'encargado' ? 'empleado' : assignedRole;
-            let remoteStore = null;
-            if (typeof window.obtenerTiendaPorIdNube === 'function') {
-                remoteStore = await window.obtenerTiendaPorIdNube(storeId);
-            }
-            if (!remoteStore) {
-                remoteStore = stores.find(s => s.storeId === storeId || s.id === storeId);
-            }
+                        const rolLimpio = assignedRole === 'encargado' ? 'empleado' : assignedRole;
+            const remoteStore = await buscarTiendaConReintento(storeId, 3);
+
             if (!remoteStore) {
                 return mostrarAviso('No se encontró el negocio asociado al código QR. Verifica tu conexión o solicita al dueño que sincronice su tienda.', 'Negocio no encontrado');
             }
