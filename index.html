@@ -646,15 +646,16 @@
     <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
     <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 pb-12 hidden">
 
+        <div id="banner-solicitudes-qr-inicio" class="hidden mb-4 bg-indigo-50 border-2 border-indigo-500 text-indigo-950 p-3.5 rounded-2xl shadow-md space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black">🔔 Solicitud de Ingreso (Empleado / Socio)</span>
+                <button type="button" onclick="navegarSeccion('sincronizar')" class="text-[10px] bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg">Ir a Sincronizar</button>
+            </div>
+            <div id="lista-solicitudes-qr-inicio" class="space-y-1.5"></div>
+        </div>
+
         <!-- ==================== SECCIÓN 1: INICIO Y GRÁFICAS ==================== -->
         <section id="sec-inicio" class="app-section space-y-4">
-            <div id="banner-solicitudes-qr-inicio" class="hidden bg-indigo-50 border-2 border-indigo-400 text-indigo-950 p-3.5 rounded-2xl shadow-sm space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-black">🔔 Nueva Solicitud de Ingreso por QR</span>
-                    <button type="button" onclick="navegarSeccion('sincronizar')" class="text-[10px] bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg">Gestionar</button>
-                </div>
-                <div id="lista-solicitudes-qr-inicio" class="space-y-1.5"></div>
-            </div>
 
             <div id="banner-aviso-vencimiento-3d" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-2xl shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
@@ -1516,6 +1517,13 @@
         let unsubscribeJoinRequests = null;
         let unsubscribeMyJoinRequest = null;
         let isRemoteUpdate = false;
+
+        window.detenerListenersNube = function() {
+            if (unsubscribeStore) { try { unsubscribeStore(); } catch (_) {} unsubscribeStore = null; }
+            if (unsubscribeLock) { try { unsubscribeLock(); } catch (_) {} unsubscribeLock = null; }
+            if (unsubscribeJoinRequests) { try { unsubscribeJoinRequests(); } catch (_) {} unsubscribeJoinRequests = null; }
+            if (unsubscribeMyJoinRequest) { try { unsubscribeMyJoinRequest(); } catch (_) {} unsubscribeMyJoinRequest = null; }
+        };
 
         function limpiarCamposProtegidosParaCliente(obj) {
             const copia = { ...obj };
@@ -3655,9 +3663,11 @@
             }
 
             const equipo = remoteStore.equipo || [];
-            const yaVinculado = equipo.find(m => m.uid === uid || (m.email && m.email.toLowerCase() === email.toLowerCase()) || m.deviceId === deviceSession.deviceId);
+            const memberUids = remoteStore.memberUids || [];
+            const yaVinculado = equipo.find(m => m.uid === uid) && (memberUids.length === 0 || memberUids.includes(uid));
             if (yaVinculado) {
-                const rolYa = yaVinculado.role === 'encargado' ? 'empleado' : (yaVinculado.role || rolLimpio);
+                const miembroObj = equipo.find(m => m.uid === uid);
+                const rolYa = (miembroObj && miembroObj.role === 'encargado') ? 'empleado' : ((miembroObj && miembroObj.role) || rolLimpio);
                 await finalizarEntradaUsuarioVinculado(remoteStore, rolYa, email, uid);
                 return;
             }
@@ -3968,9 +3978,30 @@
                         const stRem = typeof window.obtenerTiendaPorIdNube === 'function'
                             ? await window.obtenerTiendaPorIdNube(currentUser.linkedStoreId)
                             : null;
-                        if (stRem) {
+                        const sigueEnEquipo = stRem && (
+                            (Array.isArray(stRem.memberUids) && stRem.memberUids.includes(uid)) ||
+                            (Array.isArray(stRem.equipo) && stRem.equipo.some(m => m.uid === uid))
+                        );
+                        if (sigueEnEquipo) {
                             stores = [stRem];
                             activeStoreId = stRem.storeId;
+                        } else {
+                            // El empleado/socio fue desvinculado por el dueño: limpiar vínculo y bloquear acceso al negocio
+                            currentUser.linkedStoreId = '';
+                            stores = [];
+                            activeStoreId = '';
+                            localStorage.removeItem('gp_stores');
+                            localStorage.removeItem('gp_active_store_id');
+                            if (typeof window.guardarUsuarioNube === 'function') {
+                                await window.guardarUsuarioNube(currentUser);
+                            }
+                            if (!pendingQrInvite) {
+                                pendingReg = { email, uid };
+                                irPasoAuth('register-2');
+                                cambiarModoRegistro2('equipo');
+                                mostrarAviso('Tu acceso al negocio anterior fue desvinculado por el dueño. Puedes unirte a otro negocio con QR/ID o crear uno propio.', 'Acceso Desvinculado');
+                                return;
+                            }
                         }
                     } else if (Array.isArray(remoteProfile.stores) && remoteProfile.stores.length > 0) {
                         stores = remoteProfile.stores;
@@ -4040,12 +4071,22 @@
         async function cerrarSesion() {
             document.getElementById('modal-bloqueo-negocio').classList.add('hidden');
             document.getElementById('modal-negocio-cerrado-horario').classList.add('hidden');
+            if (typeof window.detenerListenersNube === 'function') {
+                window.detenerListenersNube();
+            }
             if (typeof window.cerrarSesionFirebaseAuth === 'function') {
                 await window.cerrarSesionFirebaseAuth();
             }
             currentUser = null;
             pendingWaitingApproval = null;
+            pendingQrInvite = null;
+            stores = [];
+            activeStoreId = '';
+            carritoVenta = [];
+            solicitudesQrPendientes = [];
             localStorage.removeItem('gp_user');
+            localStorage.removeItem('gp_stores');
+            localStorage.removeItem('gp_active_store_id');
             localStorage.removeItem('gp_pending_qr_approval');
             toggleMenuLateral(false);
             document.getElementById('app-header').classList.add('hidden');
@@ -4066,10 +4107,25 @@
                 }
                 if (typeof window.obtenerTiendaPorIdNube === 'function' && navigator.onLine) {
                     const rem = await window.obtenerTiendaPorIdNube(st.storeId);
-                    if (rem) window.aplicarActualizacionRemotaTienda(rem);
+                    if (rem) {
+                        const uidAct = typeof window.obtenerUidActual === 'function' ? window.obtenerUidActual() : null;
+                        if (deviceSession.role !== 'dueno' && uidAct) {
+                            const sigue = (rem.memberUids || []).includes(uidAct) || (rem.equipo || []).some(m => m.uid === uidAct);
+                            if (!sigue) {
+                                await cerrarSesion();
+                                mostrarAviso('El dueño desvinculó tu usuario de este negocio.', 'Acceso Revocado');
+                                return;
+                            }
+                        }
+                        window.aplicarActualizacionRemotaTienda(rem);
+                    }
                 }
                 if (typeof window.escucharTiendaNube === 'function') {
                     window.escucharTiendaNube(st.storeId);
+                }
+                if (deviceSession.role === 'dueno' && navigator.onLine && typeof window.consultarSolicitudesQRManualNube === 'function') {
+                    const pendientes = await window.consultarSolicitudesQRManualNube(st.storeId);
+                    window.actualizarListaSolicitudesQR(st.storeId, pendientes);
                 }
             }
             if (typeof window.procesarColaPendienteNube === 'function') {
@@ -5799,6 +5855,9 @@
             st.equipo.splice(idx, 1);
             if (removido && removido.uid && Array.isArray(st.memberUids)) {
                 st.memberUids = st.memberUids.filter(u => u !== removido.uid);
+            }
+            if (removido && removido.uid && typeof window.responderSolicitudIngresoQRNube === 'function') {
+                window.responderSolicitudIngresoQRNube(st.storeId, removido.uid, 'revoked').catch(() => {});
             }
             guardarTodo({ syncCloud: true, syncUser: false });
         }
