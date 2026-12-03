@@ -1370,6 +1370,9 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
         auth.languageCode = document.documentElement.lang || 'es';
+        window.db = db;
+        window.fsDoc = doc;
+        window.fsGetDoc = getDoc;
 
         let registeredAuthUser = null;
 
@@ -5554,27 +5557,6 @@ async function iniciarVinculacionConStoreId(targetStoreId, assignedRole) {
             if (limitsEl) {
                 limitsEl.innerText = `Plan activo: ${cfg.nombre} ($${cfg.totalMensualUsd}/mes) • Máx. Socios: ${cfg.maxSocios} • Máx. Empleados: ${cfg.maxEmpleados}`;
             }
-        }
-
-        let html5QrScanner = null;
-        let qrScanMode = 'barcode-inv';
-
-            if (typeof Html5Qrcode === 'undefined') {
-                return mostrarAviso('El lector de cámara no está disponible en este momento.', 'Escáner');
-            }
-
-            html5QrScanner = new Html5Qrcode("reader");
-            html5QrScanner.start(
-                { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
-                (decodedText) => {
-                    procesarLecturaEscanner(decodedText);
-                },
-                () => {}
-            ).catch(() => {
-                cerrarEscaner();
-                mostrarAviso('No se pudo acceder a la cámara. Verifica los permisos del navegador.', 'Permiso de Cámara');
-            });
         }
 
         async function abrirEscanerQR(mode) {
