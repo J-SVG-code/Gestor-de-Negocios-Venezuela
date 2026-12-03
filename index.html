@@ -406,7 +406,12 @@
                     </label>
                 </div>
             </div>
-            <button type="button" onclick="registrarCuentaCorreo()" data-i18n="btn_continue" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Continuar</button>
+            <div class="space-y-2 mt-6">
+                <button type="button" onclick="registrarCuentaCorreo()" data-i18n="btn_continue" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">Continuar</button>
+                <button type="button" onclick="irPasoAuth('login')" class="w-full bg-white text-blue-800 border border-blue-200 font-bold py-2.5 rounded-2xl text-xs hover:bg-blue-50 transition">
+                    ¿Ya tienes cuenta? Inicia sesión para continuar
+                </button>
+            </div>
         </div>
 
         <div id="auth-step-verify-email" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
@@ -432,10 +437,20 @@
         <div id="auth-step-register-2" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full w-full"></div></div>
-                <h2 data-i18n="biz_setup_title" class="text-xl font-extrabold text-slate-900">Cuéntanos sobre ti y tu negocio</h2>
-                <p data-i18n="biz_setup_sub" class="text-xs text-slate-500">Se asignará un ID único a tu negocio y 1 mes gratis de prueba desde la fecha de ingreso.</p>
+                <h2 class="text-xl font-extrabold text-slate-900">¿Cómo usarás GestorPro?</h2>
+                <p class="text-xs text-slate-500">Elige si vas a registrar un negocio propio o si te vas a unir como empleado o socio a un negocio ya existente.</p>
 
-                <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="tab-reg2-dueno" onclick="cambiarModoRegistro2('dueno')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm">
+                        👑 Soy Dueño
+                    </button>
+                    <button type="button" id="tab-reg2-equipo" onclick="cambiarModoRegistro2('equipo')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-900 border border-blue-200">
+                        👷 Empleado / Socio
+                    </button>
+                </div>
+
+                <div id="box-reg2-dueno" class="space-y-3 pt-1">
+                    <p data-i18n="biz_setup_sub" class="text-xs text-slate-500">Se asignará un ID único a tu negocio y 1 mes gratis de prueba desde la fecha de ingreso.</p>
                     <div>
                         <label data-i18n="lbl_biz_name" class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu negocio *</label>
                         <input type="text" id="reg-biz-name" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. Bodega La Esperanza">
@@ -445,8 +460,29 @@
                         <input type="text" id="reg-biz-rif" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. J-40123456-9 o V-18456789">
                     </div>
                 </div>
+
+                <div id="box-reg2-equipo" class="hidden space-y-3 pt-1 bg-blue-50/70 border border-blue-200 p-4 rounded-2xl">
+                    <p class="text-xs text-blue-950 font-semibold leading-relaxed">
+                        Conéctate directamente al negocio de tu jefe o socio escaneando su QR o ingresando el ID del negocio (no necesitas crear un negocio propio).
+                    </p>
+                    <button type="button" onclick="iniciarFlujoQRRegistroObligatorio()" class="w-full bg-blue-800 text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-900 transition flex items-center justify-center gap-2 shadow">
+                        📷 Escanear QR del Negocio
+                    </button>
+                    <div class="pt-2 border-t border-blue-200 space-y-2">
+                        <label class="block text-[11px] font-bold text-slate-700">O ingresa el ID del Negocio (ej. BIZ-XXXX) *</label>
+                        <input type="text" id="reg2-manual-store-id" class="w-full p-2.5 text-xs border rounded-xl font-mono uppercase bg-white" placeholder="BIZ-...">
+                        <label class="block text-[11px] font-bold text-slate-700">Rol a solicitar *</label>
+                        <select id="reg2-manual-join-role" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
+                            <option value="empleado">👷 Empleado</option>
+                            <option value="socio">🤝 Socio (Solo Plan 3)</option>
+                        </select>
+                        <button type="button" onclick="procesarCodigoManualDesdeReg2()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">
+                            Enviar Solicitud con este ID
+                        </button>
+                    </div>
+                </div>
             </div>
-            <button type="button" onclick="finalizarRegistroCuenta()" data-i18n="btn_finish_reg" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Crear Mi Negocio</button>
+            <button type="button" id="btn-reg2-crear-negocio" onclick="finalizarRegistroCuenta()" data-i18n="btn_finish_reg" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Crear Mi Negocio</button>
         </div>
 
         <div id="auth-step-qr-waiting" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
@@ -478,6 +514,9 @@
                 <button type="button" onclick="irPasoAuth('welcome')" class="text-slate-700 font-bold text-lg">←</button>
                 <h2 data-i18n="login_title" class="text-xl font-extrabold text-slate-900">Ingresa a tu cuenta</h2>
                 <p data-i18n="login_sub" class="text-xs text-slate-500">Recupera todos tus negocios y registros guardados (funciona con o sin internet si ya ingresaste en este equipo).</p>
+                <div id="qr-pending-banner-login" class="hidden bg-blue-50 border border-blue-200 p-3 rounded-xl text-xs text-blue-950">
+                    <span data-i18n="qr_pending_msg">Vinculación por QR pendiente:</span> <b id="qr-pending-info-login"></b>
+                </div>
                 <div class="space-y-3 pt-2">
                     <div>
                         <label data-i18n="lbl_email" class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico</label>
@@ -3172,9 +3211,11 @@
         window.estaEnFlujoOnboarding = function() {
             const authVisible = !document.getElementById('auth-screen').classList.contains('hidden');
             if (!authVisible) return false;
+            const enReg1 = !document.getElementById('auth-step-register-1').classList.contains('hidden');
             const enVerify = !document.getElementById('auth-step-verify-email').classList.contains('hidden');
             const enReg2 = !document.getElementById('auth-step-register-2').classList.contains('hidden');
-            return enVerify || enReg2;
+            const enQrWait = !document.getElementById('auth-step-qr-waiting').classList.contains('hidden');
+            return enReg1 || enVerify || enReg2 || enQrWait;
         };
 
         window.asegurarPerfilUsuarioNube = async function(firebaseUser) {
@@ -3430,12 +3471,21 @@
             if (target) target.classList.remove('hidden');
 
             const qrBanner = document.getElementById('qr-pending-banner');
+            const qrBannerLogin = document.getElementById('qr-pending-banner-login');
             if (qrBanner) {
                 if (pendingQrInvite) {
                     qrBanner.classList.remove('hidden');
-                    document.getElementById('qr-pending-info').innerText = `${pendingQrInvite.role.toUpperCase()} • ${pendingQrInvite.storeId}`;
+                    document.getElementById('qr-pending-info').innerText = `${pendingQrInvite.role.toUpperCase()} • ${pendingQrInvite.storeId}${pendingQrInvite.storeName ? ' (' + pendingQrInvite.storeName + ')' : ''}`;
                 } else {
                     qrBanner.classList.add('hidden');
+                }
+            }
+            if (qrBannerLogin) {
+                if (pendingQrInvite) {
+                    qrBannerLogin.classList.remove('hidden');
+                    document.getElementById('qr-pending-info-login').innerText = `${pendingQrInvite.role.toUpperCase()} • ${pendingQrInvite.storeId}${pendingQrInvite.storeName ? ' (' + pendingQrInvite.storeName + ')' : ''}`;
+                } else {
+                    qrBannerLogin.classList.add('hidden');
                 }
             }
         }
@@ -3490,38 +3540,67 @@
             await iniciarVinculacionConStoreId(rawId, role);
         }
 
-        async function iniciarVinculacionConStoreId(targetStoreId, assignedRole) {
-            const remoteStore = await buscarTiendaConReintento(targetStoreId, 3);
-            if (!remoteStore) {
-                return mostrarAviso('No se encontró el negocio en la nube. Pide al dueño que abra GestorPro con internet unos segundos e inténtalo de nuevo.', 'Negocio no encontrado');
+        function cambiarModoRegistro2(modo) {
+            const esDueno = modo === 'dueno';
+            const tabDueno = document.getElementById('tab-reg2-dueno');
+            const tabEquipo = document.getElementById('tab-reg2-equipo');
+            const boxDueno = document.getElementById('box-reg2-dueno');
+            const boxEquipo = document.getElementById('box-reg2-equipo');
+            const btnCrear = document.getElementById('btn-reg2-crear-negocio');
+            if (tabDueno) tabDueno.className = esDueno ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm' : 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700';
+            if (tabEquipo) tabEquipo.className = !esDueno ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-blue-900 text-white shadow-sm' : 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-900 border border-blue-200';
+            if (boxDueno) boxDueno.classList.toggle('hidden', !esDueno);
+            if (boxEquipo) boxEquipo.classList.toggle('hidden', esDueno);
+            if (btnCrear) btnCrear.classList.toggle('hidden', !esDueno);
+        }
+
+        async function procesarCodigoManualDesdeReg2() {
+            if (!navigator.onLine) {
+                return mostrarAviso('Necesitas conexión a internet para vincularte a un negocio.', 'Conexión Requerida');
             }
-
-            const validacionCupo = validarCupoRolNegocio(remoteStore, assignedRole);
-            if (!validacionCupo.ok) {
-                return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
+            const rawId = (document.getElementById('reg2-manual-store-id').value || '').trim().toUpperCase();
+            const role = document.getElementById('reg2-manual-join-role').value || 'empleado';
+            if (!rawId) {
+                return mostrarAviso('Escribe o pega el ID del negocio (ejemplo: BIZ-XXXX).', 'Código Vacío');
             }
+            await iniciarVinculacionConStoreId(rawId, role);
+        }
 
-            pendingQrInvite = {
-                storeId: remoteStore.storeId,
-                storeName: remoteStore.nombre,
-                role: assignedRole
-            };
-
+        async function iniciarVinculacionConStoreId(targetStoreId, assignedRole, parsedStoreName) {
+            const limpioId = (targetStoreId || '').trim().toUpperCase();
+            const rolLimpio = assignedRole === 'encargado' ? 'empleado' : (assignedRole || 'empleado');
             const uidActual = typeof window.obtenerUidActual === 'function' ? window.obtenerUidActual() : null;
-            const correoActual = (currentUser && currentUser.email) || '';
-            if (currentUser && uidActual && correoActual) {
-                await solicitarVinculacionQRConAprobacion(remoteStore.storeId, assignedRole, correoActual, uidActual);
+            const correoActual = (currentUser && currentUser.email) || (pendingReg && pendingReg.email) || '';
+
+            // Si el usuario ya está autenticado en Firebase Auth, verificamos el negocio y enviamos la solicitud directamente
+            if (uidActual && correoActual) {
+                const remoteStore = await buscarTiendaConReintento(limpioId, 3);
+                if (!remoteStore) {
+                    return mostrarAviso('No se encontró el negocio en la nube. Verifica el ID o pide al dueño que abra GestorPro con internet unos segundos e inténtalo de nuevo.', 'Negocio no encontrado');
+                }
+                const validacionCupo = validarCupoRolNegocio(remoteStore, rolLimpio);
+                if (!validacionCupo.ok) {
+                    return mostrarAviso(validacionCupo.motivo, 'Límite del Plan');
+                }
+                await solicitarVinculacionQRConAprobacion(remoteStore.storeId, rolLimpio, correoActual, uidActual);
                 pendingQrInvite = null;
                 return;
             }
+
+            // Si aún no ha iniciado sesión/registrado, guardamos la invitación pendiente para validarla justo después de autenticarse
+            pendingQrInvite = {
+                storeId: limpioId,
+                storeName: parsedStoreName || '',
+                role: rolLimpio
+            };
 
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('app-header').classList.add('hidden');
             document.getElementById('app-main').classList.add('hidden');
             irPasoAuth('register-1');
             mostrarAviso(
-                `Negocio "${remoteStore.nombre}" detectado (${assignedRole.toUpperCase()}). Crea tu cuenta con correo y contraseña para solicitar ingreso al dueño.`,
-                'Registro Obligatorio'
+                `Negocio ${parsedStoreName ? '"' + parsedStoreName + '" ' : ''}(${limpioId}) seleccionado como ${rolLimpio.toUpperCase()}. Crea tu cuenta (o inicia sesión si ya tienes una) para enviar tu solicitud sin crear ningún negocio propio.`,
+                'Paso 1: Tu Cuenta de Usuario'
             );
         }
 
@@ -3704,6 +3783,7 @@
 
         function cancelarEsperaQR() {
             pendingWaitingApproval = null;
+            pendingQrInvite = null;
             localStorage.removeItem('gp_pending_qr_approval');
             irPasoAuth('welcome');
         }
@@ -3951,10 +4031,19 @@
                     }
                 }
 
+                if (pendingQrInvite) {
+                    const inv = pendingQrInvite;
+                    pendingQrInvite = null;
+                    await solicitarVinculacionQRConAprobacion(inv.storeId, inv.role, email, uid);
+                    return;
+                }
+
                 if (!stores || stores.length === 0) {
-                    const stDefault = crearEstructuraTienda('Mi Negocio', '', currentUser);
-                    stores = [stDefault];
-                    activeStoreId = stDefault.storeId;
+                    pendingReg = { email, uid };
+                    irPasoAuth('register-2');
+                    cambiarModoRegistro2('equipo');
+                    mostrarAviso('Tu cuenta no tiene un negocio asignado aún. Únete a un negocio con QR/ID o crea uno nuevo si eres dueño.', 'Elige tu Rol');
+                    return;
                 }
 
                 guardarTodo({ syncCloud: true, syncUser: true });
@@ -5638,7 +5727,7 @@
                     return mostrarAviso('El código QR no contiene un ID de negocio válido.', 'QR Inválido');
                 }
 
-                await iniciarVinculacionConStoreId(targetStoreId, assignedRole);
+                await iniciarVinculacionConStoreId(targetStoreId, assignedRole, parsed.storeName || '');
             }
         }
 
