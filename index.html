@@ -628,11 +628,11 @@
 
             <div class="flex items-center gap-2">
                 <nav class="hidden lg:flex items-center gap-1 text-xs">
-                    <button type="button" onclick="navegarSeccion('inicio')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📊 Inicio</button>
-                    <button type="button" onclick="navegarSeccion('inventario')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📦 Inventario</button>
-                    <button type="button" onclick="navegarSeccion('ventas')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">🤝 Ventas</button>
-                    <button type="button" onclick="navegarSeccion('caja')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
-                    <button type="button" onclick="navegarSeccion('ajustes')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
+                    <button type="button" id="top-nav-inicio" onclick="navegarSeccion('inicio')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📊 Inicio</button>
+                    <button type="button" id="top-nav-inventario" onclick="navegarSeccion('inventario')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📦 Inventario</button>
+                    <button type="button" id="top-nav-ventas" onclick="navegarSeccion('ventas')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">🤝 Ventas</button>
+                    <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
+                    <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
                 </nav>
                 <button type="button" onclick="toggleMenuLateral(true)" aria-label="Menú" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex flex-col items-center justify-center gap-1 w-10 h-10 shrink-0">
                     <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
@@ -1518,6 +1518,10 @@
         let unsubscribeMyJoinRequest = null;
         let isRemoteUpdate = false;
 
+        window.detenerMiSolicitudQRNube = function() {
+            if (unsubscribeMyJoinRequest) { try { unsubscribeMyJoinRequest(); } catch (_) {} unsubscribeMyJoinRequest = null; }
+        };
+
         window.detenerListenersNube = function() {
             if (unsubscribeStore) { try { unsubscribeStore(); } catch (_) {} unsubscribeStore = null; }
             if (unsubscribeLock) { try { unsubscribeLock(); } catch (_) {} unsubscribeLock = null; }
@@ -1574,8 +1578,8 @@
                 isRemoteUpdate = false;
             }, (err) => {
                 if (err && err.code === 'permission-denied') {
-                    if (typeof window.manejarNegocioEliminadoOInhabilitadoNube === "function") {
-                        window.manejarNegocioEliminadoOInhabilitadoNube(storeId, "Este negocio está inhabilitado o pendiente de pago. Solo la sección de Suscripción permanece disponible.");
+                    if (typeof window.manejarPermisoDenegadoTienda === "function") {
+                        window.manejarPermisoDenegadoTienda(storeId);
                     }
                 }
             });
@@ -2682,8 +2686,23 @@
             };
         }
 
+        function resolverRolRealEnTienda(st) {
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = ((currentUser && currentUser.email) || '').toLowerCase();
+            if (st && st.ownerUid && uidActual && st.ownerUid !== uidActual) {
+                const miembro = Array.isArray(st.equipo)
+                    ? st.equipo.find(m => (uidActual && m.uid === uidActual) || (emailActual && (m.email || '').toLowerCase() === emailActual))
+                    : null;
+                if (miembro && miembro.role) {
+                    return miembro.role === 'encargado' ? 'empleado' : miembro.role;
+                }
+                return deviceSession.role === 'socio' ? 'socio' : 'empleado';
+            }
+            return deviceSession.role === 'encargado' ? 'empleado' : (deviceSession.role || 'dueno');
+        }
+
         function obtenerPermisosEfectivosUsuario(st) {
-            const role = deviceSession.role === 'encargado' ? 'empleado' : (deviceSession.role || 'dueno');
+            const role = resolverRolRealEnTienda(st);
             const base = obtenerPermisosPorDefectoRol(role);
             if (role === 'dueno') {
                 return {
@@ -2704,8 +2723,7 @@
             const miembro = (st && Array.isArray(st.equipo))
                 ? st.equipo.find(m =>
                     (uidActual && m.uid === uidActual) ||
-                    (emailActual && (m.email || '').toLowerCase() === emailActual) ||
-                    (deviceSession.deviceId && m.deviceId === deviceSession.deviceId)
+                    (emailActual && (m.email || '').toLowerCase() === emailActual)
                 )
                 : null;
 
@@ -3225,6 +3243,17 @@
             if (typeof window.guardarUsuarioNube === 'function') {
                 await window.guardarUsuarioNube(currentUser);
             }
+        };
+
+        window.manejarPermisoDenegadoTienda = async function(storeId) {
+            const st = obtenerTiendaActiva();
+            const roleReal = resolverRolRealEnTienda(st);
+            if (roleReal !== 'dueno') {
+                await cerrarSesion();
+                mostrarAviso('El dueño ha desvinculado tu usuario de este negocio.', 'Acceso Revocado');
+                return;
+            }
+            window.manejarNegocioEliminadoOInhabilitadoNube(storeId, "Este negocio está inhabilitado o pendiente de pago. Solo la sección de Suscripción permanece disponible.");
         };
 
         window.manejarNegocioEliminadoOInhabilitadoNube = function(storeId, motivo) {
@@ -3774,15 +3803,30 @@
                 return;
             }
             if (reqData.status === 'approved') {
+                if (typeof window.detenerMiSolicitudQRNube === 'function') {
+                    window.detenerMiSolicitudQRNube();
+                }
+                const email = reqData.email || (pendingWaitingApproval && pendingWaitingApproval.email) || '';
+                const uid = reqData.uid || (pendingWaitingApproval && pendingWaitingApproval.uid) || (typeof window.obtenerUidActual === 'function' ? window.obtenerUidActual() : '') || '';
+                const rawRole = reqData.role || (pendingWaitingApproval && pendingWaitingApproval.role) || 'empleado';
+                const role = rawRole === 'encargado' ? 'empleado' : rawRole;
+
                 let remoteStore = null;
                 if (typeof window.obtenerTiendaPorIdNube === 'function') {
-                    remoteStore = await window.obtenerTiendaPorIdNube(storeId);
+                    for (let intento = 0; intento < 4; intento++) {
+                        const cand = await window.obtenerTiendaPorIdNube(storeId);
+                        if (cand) {
+                            const yaEnLista = (Array.isArray(cand.memberUids) && cand.memberUids.includes(uid)) ||
+                                (Array.isArray(cand.equipo) && cand.equipo.some(m => m.uid === uid));
+                            if (yaEnLista || intento === 3) {
+                                remoteStore = cand;
+                                break;
+                            }
+                        }
+                        await new Promise(r => setTimeout(r, 500));
+                    }
                 }
                 if (remoteStore) {
-                    const email = reqData.email || (pendingWaitingApproval && pendingWaitingApproval.email) || '';
-                    const uid = reqData.uid || (pendingWaitingApproval && pendingWaitingApproval.uid) || '';
-                    const rawRole = reqData.role || (pendingWaitingApproval && pendingWaitingApproval.role) || 'empleado';
-                    const role = rawRole === 'encargado' ? 'empleado' : rawRole;
                     pendingWaitingApproval = null;
                     localStorage.removeItem('gp_pending_qr_approval');
                     await finalizarEntradaUsuarioVinculado(remoteStore, role, email, uid);
@@ -3805,7 +3849,10 @@
             stores = [remoteStore];
             activeStoreId = remoteStore.storeId;
 
-            guardarTodo({ syncCloud: false, syncUser: true });
+            if (typeof window.guardarUsuarioNube === 'function') {
+                await window.guardarUsuarioNube(currentUser);
+            }
+            guardarTodo({ syncCloud: false, syncUser: false });
             await entrarAppPrincipal();
         }
 
@@ -3894,7 +3941,7 @@
             if (typeof window.guardarTiendaNube === 'function') {
                 await window.guardarTiendaNube(st);
             }
-            guardarTodo({ syncCloud: true, syncUser: false });
+            guardarTodo({ syncCloud: false, syncUser: false });
             if (typeof window.responderSolicitudIngresoQRNube === 'function') {
                 await window.responderSolicitudIngresoQRNube(st.storeId, req.uid, 'approved');
             }
@@ -4141,7 +4188,7 @@
 
         function aplicarPermisosRolUI() {
             const st = obtenerTiendaActiva();
-            const role = deviceSession.role === 'encargado' ? 'empleado' : (deviceSession.role || 'dueno');
+            const role = resolverRolRealEnTienda(st);
             deviceSession.role = role;
             const perms = obtenerPermisosEfectivosUsuario(st);
 
@@ -4166,6 +4213,15 @@
             if (navCaja) navCaja.classList.toggle('hidden', !perms.caja);
             if (navSync) navSync.classList.toggle('hidden', !(role === 'dueno' || perms.sync));
             if (navSub) navSub.classList.toggle('hidden', !(role === 'dueno' || perms.suscripcion));
+
+            const topInicio = document.getElementById('top-nav-inicio');
+            const topInv = document.getElementById('top-nav-inventario');
+            const topVentas = document.getElementById('top-nav-ventas');
+            const topCaja = document.getElementById('top-nav-caja');
+            if (topInicio) topInicio.classList.toggle('hidden', !perms.inicio);
+            if (topInv) topInv.classList.toggle('hidden', !perms.inventario);
+            if (topVentas) topVentas.classList.toggle('hidden', !perms.ventas);
+            if (topCaja) topCaja.classList.toggle('hidden', !perms.caja);
 
             const moneyBlocks = ['inicio-bloque-cifras-dinero', 'inicio-bloque-ubicacion-dinero', 'inicio-top-ganancia-box'];
             moneyBlocks.forEach(id => {
@@ -5856,10 +5912,13 @@
             if (removido && removido.uid && Array.isArray(st.memberUids)) {
                 st.memberUids = st.memberUids.filter(u => u !== removido.uid);
             }
+            if (typeof window.guardarTiendaNube === 'function') {
+                window.guardarTiendaNube(st);
+            }
             if (removido && removido.uid && typeof window.responderSolicitudIngresoQRNube === 'function') {
                 window.responderSolicitudIngresoQRNube(st.storeId, removido.uid, 'revoked').catch(() => {});
             }
-            guardarTodo({ syncCloud: true, syncUser: false });
+            guardarTodo({ syncCloud: false, syncUser: false });
         }
 
         function actualizarResumenPlanSuscripcion() {
