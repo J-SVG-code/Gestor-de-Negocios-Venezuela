@@ -20,17 +20,15 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media print {
-            body * { visibility: hidden !important; }
-            #print-area, #print-area * { visibility: visible !important; }
+            body > *:not(#print-area) { display: none !important; }
             #print-area {
                 display: block !important;
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
+                position: static !important;
                 width: 100% !important;
                 background: #ffffff !important;
-                color: #000000 !important;
-                z-index: 99999 !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             #print-area.ticket-thermal {
                 max-width: 80mm !important;
@@ -1516,6 +1514,7 @@
         let unsubscribeLock = null;
         let unsubscribeJoinRequests = null;
         let unsubscribeMyJoinRequest = null;
+        let unsubscribeUserSession = null;
         let isRemoteUpdate = false;
 
         window.detenerMiSolicitudQRNube = function() {
@@ -1527,6 +1526,33 @@
             if (unsubscribeLock) { try { unsubscribeLock(); } catch (_) {} unsubscribeLock = null; }
             if (unsubscribeJoinRequests) { try { unsubscribeJoinRequests(); } catch (_) {} unsubscribeJoinRequests = null; }
             if (unsubscribeMyJoinRequest) { try { unsubscribeMyJoinRequest(); } catch (_) {} unsubscribeMyJoinRequest = null; }
+            if (unsubscribeUserSession) { try { unsubscribeUserSession(); } catch (_) {} unsubscribeUserSession = null; }
+        };
+
+        window.reclamarSesionUnicaNube = async function(uid, sessionToken, deviceId) {
+            if (!navigator.onLine || !uid || !sessionToken) return;
+            try {
+                await setDoc(doc(db, "users", uid), {
+                    activeSessionToken: sessionToken,
+                    activeDeviceId: deviceId || '',
+                    activeSessionAt: serverTimestamp()
+                }, { merge: true });
+            } catch (_) {}
+        };
+
+        window.escucharSesionUnicaUsuario = function(uid) {
+            if (!uid || !navigator.onLine) return;
+            if (unsubscribeUserSession) {
+                try { unsubscribeUserSession(); } catch (_) {}
+                unsubscribeUserSession = null;
+            }
+            unsubscribeUserSession = onSnapshot(doc(db, "users", uid), async (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data() || {};
+                if (typeof window.validarSesionUnicaRemota === "function") {
+                    await window.validarSesionUnicaRemota(uid, data);
+                }
+            }, () => {});
         };
 
         function limpiarCamposProtegidosParaCliente(obj) {
@@ -2605,7 +2631,48 @@
         let currentUser = JSON.parse(localStorage.getItem('gp_user')) || null;
         let deviceSession = JSON.parse(localStorage.getItem('gp_device_session')) || {
             deviceId: 'dev_' + Math.random().toString(36).substring(2, 10),
-            role: 'dueno'
+            role: 'dueno',
+            sessionToken: ''
+        };
+        let cerrandoPorSesionUnica = false;
+
+        function generarSessionToken() {
+            return 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 10);
+        }
+
+        async function reclamarSesionUnicaLocalYNube(uid) {
+            if (!uid) return;
+            deviceSession.sessionToken = generarSessionToken();
+            localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
+            if (typeof window.reclamarSesionUnicaNube === 'function') {
+                await window.reclamarSesionUnicaNube(uid, deviceSession.sessionToken, deviceSession.deviceId);
+            }
+        }
+
+        window.validarSesionUnicaRemota = async function(uid, remoteUserData) {
+            if (!currentUser || !uid || cerrandoPorSesionUnica) return;
+            if (typeof window.estaEnFlujoOnboarding === 'function' && window.estaEnFlujoOnboarding()) return;
+            const remoteToken = remoteUserData && remoteUserData.activeSessionToken;
+            if (!remoteToken) {
+                if (!deviceSession.sessionToken) {
+                    await reclamarSesionUnicaLocalYNube(uid);
+                } else if (typeof window.reclamarSesionUnicaNube === 'function') {
+                    await window.reclamarSesionUnicaNube(uid, deviceSession.sessionToken, deviceSession.deviceId);
+                }
+                return;
+            }
+            if (!deviceSession.sessionToken || deviceSession.sessionToken !== remoteToken) {
+                cerrandoPorSesionUnica = true;
+                try {
+                    await cerrarSesion();
+                    mostrarAviso(
+                        'Se inició sesión con esta cuenta en otro dispositivo. Por seguridad, solo puede haber una sesión abierta por cuenta al mismo tiempo.',
+                        'Sesión Cerrada'
+                    );
+                } finally {
+                    cerrandoPorSesionUnica = false;
+                }
+            }
         };
         if (deviceSession.role === 'encargado') {
             deviceSession.role = 'empleado';
@@ -2704,7 +2771,7 @@
         function obtenerPermisosEfectivosUsuario(st) {
             const role = resolverRolRealEnTienda(st);
             const base = obtenerPermisosPorDefectoRol(role);
-            if (role === 'dueno') {
+            if (role === 'dueno' || role === 'socio') {
                 return {
                     inicio: true,
                     verDinero: true,
@@ -2987,7 +3054,7 @@
 
         function guardarHorarioNegocio() {
             const st = obtenerTiendaActiva();
-            if (!st || deviceSession.role !== 'dueno') return;
+            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
             st.horarioConfig = {
                 activo: document.getElementById('horario-auto-check').checked,
                 horaAbrir: document.getElementById('horario-hora-abrir').value || '08:00',
@@ -3852,6 +3919,7 @@
             if (typeof window.guardarUsuarioNube === 'function') {
                 await window.guardarUsuarioNube(currentUser);
             }
+            await reclamarSesionUnicaLocalYNube(uid);
             guardarTodo({ syncCloud: false, syncUser: false });
             await entrarAppPrincipal();
         }
@@ -3868,7 +3936,7 @@
             const boxSync = document.getElementById('box-solicitudes-qr-pendientes');
             const listaSync = document.getElementById('lista-solicitudes-qr-sync');
 
-            if (!st || deviceSession.role !== 'dueno' || solicitudesQrPendientes.length === 0) {
+            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') || solicitudesQrPendientes.length === 0) {
                 if (bannerInicio) bannerInicio.classList.add('hidden');
                 if (boxSync) boxSync.classList.add('hidden');
                 return;
@@ -3945,7 +4013,10 @@
             if (typeof window.responderSolicitudIngresoQRNube === 'function') {
                 await window.responderSolicitudIngresoQRNube(st.storeId, req.uid, 'approved');
             }
-            mostrarAviso(`Aceptaste el ingreso de ${req.email} como ${rolFinal.toUpperCase()}. Ya puedes delegarle funciones individuales en Ajustes.`, 'Ingreso Aceptado');
+            const extraMsg = rolFinal === 'socio'
+                ? 'Tiene acceso completo al negocio (excepto eliminar datos).'
+                : 'Ya puedes delegarle funciones individuales en Ajustes.';
+            mostrarAviso(`Aceptaste el ingreso de ${req.email} como ${rolFinal.toUpperCase()}. ${extraMsg}`, 'Ingreso Aceptado');
         }
 
         async function rechazarSolicitudQR(reqUid) {
@@ -3978,6 +4049,7 @@
             stores = [primeraTienda];
             activeStoreId = primeraTienda.storeId;
 
+            await reclamarSesionUnicaLocalYNube(uid);
             guardarTodo({ syncCloud: true, syncUser: true });
             await entrarAppPrincipal();
         }
@@ -4090,6 +4162,7 @@
                     return;
                 }
 
+                await reclamarSesionUnicaLocalYNube(uid);
                 guardarTodo({ syncCloud: true, syncUser: true });
                 await entrarAppPrincipal();
             } catch (err) {
@@ -4129,6 +4202,8 @@
             pendingQrInvite = null;
             stores = [];
             activeStoreId = '';
+            deviceSession.sessionToken = '';
+            localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
             carritoVenta = [];
             solicitudesQrPendientes = [];
             localStorage.removeItem('gp_user');
@@ -4166,6 +4241,10 @@
                         }
                         window.aplicarActualizacionRemotaTienda(rem);
                     }
+                }
+                const uidSesion = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid);
+                if (uidSesion && typeof window.escucharSesionUnicaUsuario === 'function') {
+                    window.escucharSesionUnicaUsuario(uidSesion);
                 }
                 if (typeof window.escucharTiendaNube === 'function') {
                     window.escucharTiendaNube(st.storeId);
@@ -4232,14 +4311,15 @@
             if (pdfCard) pdfCard.classList.toggle('hidden', !perms.pdf);
 
             const esDueno = role === 'dueno';
+            const esDuenoOSocio = role === 'dueno' || role === 'socio';
             ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-team-control-box', 'owner-schedule-config'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.classList.toggle('hidden', !esDueno);
+                if (el) el.classList.toggle('hidden', !esDuenoOSocio);
             });
 
             const btnToggleApertura = document.getElementById('btn-toggle-apertura-negocio');
             if (btnToggleApertura) {
-                btnToggleApertura.classList.toggle('hidden', !(esDueno || perms.abrirCerrar));
+                btnToggleApertura.classList.toggle('hidden', !(esDuenoOSocio || perms.abrirCerrar));
             }
 
             const btnDelData = document.getElementById('btn-eliminar-datos-negocio');
@@ -4302,6 +4382,15 @@
             if (activeBtn) {
                 activeBtn.className = 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800';
             }
+            ['inicio', 'inventario', 'ventas', 'caja', 'ajustes'].forEach(id => {
+                const topBtn = document.getElementById('top-nav-' + id);
+                if (!topBtn) return;
+                if (id === secId) {
+                    topBtn.classList.add('bg-blue-700', 'ring-1', 'ring-white/40');
+                } else {
+                    topBtn.classList.remove('bg-blue-700', 'ring-1', 'ring-white/40');
+                }
+            });
 
             toggleMenuLateral(false);
             renderizarTodo();
@@ -4313,8 +4402,8 @@
             if (stActual && !evaluarEstadoSuscripcionNegocio(stActual).habilitado) {
                 return mostrarAviso('No puedes crear un nuevo negocio mientras el negocio actual esté vencido o inhabilitado.', 'Suscripción Requerida');
             }
-            if (deviceSession.role !== 'dueno') {
-                return mostrarAviso('Solo el Dueño puede crear nuevos negocios.', 'Permiso Requerido');
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') {
+                return mostrarAviso('Solo el Dueño o Socio puede crear nuevos negocios.', 'Permiso Requerido');
             }
             const nombre = document.getElementById('nuevo-negocio-nombre').value.trim();
             const rif = document.getElementById('nuevo-negocio-rif').value.trim();
@@ -4363,7 +4452,7 @@
         function guardarTasaUsd() {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            if (deviceSession.role !== 'dueno') return mostrarAviso('Solo el Dueño puede cambiar la tasa de cambio.', 'Permiso Requerido');
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') return mostrarAviso('Solo el Dueño o Socio puede cambiar la tasa de cambio.', 'Permiso Requerido');
             const tasa = parseFloat(document.getElementById('input-tasa-usd').value);
             if (!tasa || tasa <= 0) return mostrarAviso('Ingresa una tasa válida mayor a 0.', 'Tasa de Cambio');
             st.tasaUsdLocal = tasa;
@@ -4374,7 +4463,7 @@
         function guardarCapitalInicial() {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            if (deviceSession.role !== 'dueno') return mostrarAviso('Solo el Dueño puede modificar el capital inicial.', 'Permiso Requerido');
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') return mostrarAviso('Solo el Dueño o Socio puede modificar el capital inicial.', 'Permiso Requerido');
             const monto = parseFloat(document.getElementById('input-capital-negocio').value);
             const moneda = document.getElementById('input-capital-moneda').value;
             if (isNaN(monto) || monto < 0) return mostrarAviso('Ingresa un capital válido.', 'Capital Inicial');
@@ -4388,7 +4477,7 @@
         function guardarConfigIva() {
             const st = obtenerTiendaActiva();
             if (!st) return;
-            if (deviceSession.role !== 'dueno') return;
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') return;
             const activo = document.getElementById('iva-activo-check').checked;
             const pct = parseFloat(document.getElementById('iva-porcentaje-input').value);
             st.ivaConfig = {
@@ -5828,24 +5917,27 @@
 
             lista.innerHTML = equipo.map((m, idx) => {
                 const rolNorm = m.role === 'encargado' ? 'empleado' : (m.role || 'empleado');
+                const esSocio = rolNorm === 'socio';
                 const perms = m.permisos || obtenerPermisosPorDefectoRol(rolNorm);
-                const resumenPerms = [
-                    perms.verDinero ? 'Ver dinero' : 'Sin dinero',
-                    perms.inventario ? 'Inventario' : 'Sin inv.',
-                    perms.ventas ? 'Ventas' : 'Sin ventas',
-                    perms.caja ? 'Caja' : 'Sin caja',
-                    perms.abrirCerrar ? 'Abrir/Cerrar' : 'Sin abrir/cerrar'
-                ].join(' • ');
+                const resumenPerms = esSocio
+                    ? 'Acceso total (excepto eliminar datos del negocio)'
+                    : [
+                        perms.verDinero ? 'Ver dinero' : 'Sin dinero',
+                        perms.inventario ? 'Inventario' : 'Sin inv.',
+                        perms.ventas ? 'Ventas' : 'Sin ventas',
+                        perms.caja ? 'Caja' : 'Sin caja',
+                        perms.abrirCerrar ? 'Abrir/Cerrar' : 'Sin abrir/cerrar'
+                    ].join(' • ');
 
                 return `
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border ${esSocio ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
                             <p class="font-extrabold text-slate-800 truncate">${m.email || m.label || m.deviceId}</p>
-                            <p class="text-[10px] text-blue-800 font-bold">Rol: ${rolNorm.toUpperCase()}</p>
-                            <p class="text-[10px] text-slate-500 truncate">${resumenPerms}</p>
+                            <p class="text-[10px] ${esSocio ? 'text-emerald-800' : 'text-blue-800'} font-bold">${esSocio ? '🤝 Rol: SOCIO' : '👷 Rol: EMPLEADO'}</p>
+                            <p class="text-[10px] ${esSocio ? 'text-emerald-700 font-semibold' : 'text-slate-500'} truncate">${resumenPerms}</p>
                         </div>
                         <div class="flex gap-1 shrink-0">
-                            <button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">🎛️ Permisos</button>
+                            ${esSocio ? '' : `<button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">🎛️ Permisos</button>`}
                             <button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Quitar</button>
                         </div>
                     </div>
@@ -5855,11 +5947,14 @@
 
         function abrirModalPermisosMiembro(idx) {
             const st = obtenerTiendaActiva();
-            if (!st || deviceSession.role !== 'dueno') return;
+            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
 
             const rolNorm = miembro.role === 'encargado' ? 'empleado' : (miembro.role || 'empleado');
+            if (rolNorm === 'socio') {
+                return mostrarAviso('El Socio tiene acceso total por defecto (excepto eliminar datos del negocio).', 'Rol de Socio');
+            }
             const perms = { ...obtenerPermisosPorDefectoRol(rolNorm), ...(miembro.permisos || {}) };
 
             document.getElementById('perm-miembro-index').value = idx;
@@ -5882,7 +5977,7 @@
 
         function guardarPermisosMiembroIndividual() {
             const st = obtenerTiendaActiva();
-            if (!st || deviceSession.role !== 'dueno') return;
+            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
             const idx = parseInt(document.getElementById('perm-miembro-index').value, 10);
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
@@ -5906,7 +6001,7 @@
 
         function desvincularDispositivo(idx) {
             const st = obtenerTiendaActiva();
-            if (!st || deviceSession.role !== 'dueno') return;
+            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
             const removido = st.equipo[idx];
             st.equipo.splice(idx, 1);
             if (removido && removido.uid && Array.isArray(st.memberUids)) {
@@ -6383,37 +6478,117 @@
             });
         }
 
+        function escaparHtmlSeguro(txt) {
+            return String(txt || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function generarReportePDF() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const perms = obtenerPermisosEfectivosUsuario(st);
-            if (deviceSession.role !== 'dueno' && !perms.pdf) {
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio' && !perms.pdf) {
                 return mostrarAviso('No tienes permiso para descargar reportes PDF.', 'Acceso Restringido');
             }
 
             const m = calcularMetricasFinancieras(st, 'mes');
-            const estado = evaluarEstadoSuscripcionNegocio(st);
-            const cfgPlan = obtenerConfigPlanNegocio(st);
+            const fechaEmision = new Date(obtenerHoraSeguraMs().nowMs).toLocaleDateString('es-VE', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+            const nombreNegocio = escaparHtmlSeguro(st.nombre || 'Mi Negocio');
+            const colorGanancia = m.gananciaNetaUsd >= 0 ? '#065f46' : '#b91c1c';
 
             const html = `
-                <div style="font-family:Arial,sans-serif;padding:20px;color:#0f172a;">
-                    <h1 style="margin:0 0 6px 0;font-size:20px;color:#1e3a8a;">GestorPro - Reporte Ejecutivo</h1>
-                    <p style="margin:0 0 14px 0;font-size:12px;color:#475569;">
-                        <b>Negocio:</b> ${st.nombre} | <b>ID:</b> ${st.storeId} | <b>Plan:</b> ${cfgPlan.nombre} ($${cfgPlan.totalMensualUsd}/mes) | <b>Estado:</b> ${estado.etiqueta}
-                    </p>
-                    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
-                        <tr><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9;text-align:left;">Indicador</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9;text-align:right;">Moneda Local</th><th style="border:1px solid #cbd5e1;padding:8px;background:#f1f5f9;text-align:right;">USD</th></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Capital Inicial</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.capitalInicialUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.capitalInicialUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Invertido en Stock</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.invertidoStockUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.invertidoStockUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Ventas (Último Mes)</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.ventasTotalesUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.ventasTotalesUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Por Cobrar (Clientes Fiados)</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.porCobrarUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.porCobrarUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Por Pagar (Proveedores)</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.porPagarProveedoresUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.porPagarProveedoresUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;">Pérdidas por Dañados</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearLocal(m.perdidasDanadosUsd, st)}</td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${formatearUsd(m.perdidasDanadosUsd)}</td></tr>
-                        <tr><td style="border:1px solid #cbd5e1;padding:7px;"><b>Ganancia / Pérdida Neta</b></td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;"><b>${formatearLocal(m.gananciaNetaUsd, st)}</b></td><td style="border:1px solid #cbd5e1;padding:7px;text-align:right;"><b>${formatearUsd(m.gananciaNetaUsd)}</b></td></tr>
+                <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:12px 8px;color:#0f172a;max-width:780px;margin:0 auto;">
+                    <div style="border-top:6px solid #3730a3;padding-top:18px;padding-bottom:18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
+                        <div>
+                            <div style="font-size:11px;font-weight:700;color:#3730a3;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;">GestorPro · Reporte Ejecutivo</div>
+                            <h1 style="margin:0;font-size:22px;font-weight:800;color:#0f172a;line-height:1.2;">${nombreNegocio}</h1>
+                        </div>
+                        <div style="text-align:right;font-size:12px;color:#334155;">
+                            <div style="font-weight:700;color:#0f172a;font-size:13px;">Fecha de emisión</div>
+                            <div>${fechaEmision}</div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 0;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">
+                        <div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Ventas (Último Mes)</div>
+                            <div style="font-size:18px;font-weight:800;color:#0f172a;">${formatearUsd(m.ventasTotalesUsd)}</div>
+                            <div style="font-size:11px;color:#475569;">${formatearLocal(m.ventasTotalesUsd, st)}</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Por Cobrar (Fiados)</div>
+                            <div style="font-size:18px;font-weight:800;color:#92400e;">${formatearUsd(m.porCobrarUsd)}</div>
+                            <div style="font-size:11px;color:#475569;">${formatearLocal(m.porCobrarUsd, st)}</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Ganancia / Pérdida Neta</div>
+                            <div style="font-size:18px;font-weight:800;color:${colorGanancia};">${formatearUsd(m.gananciaNetaUsd)}</div>
+                            <div style="font-size:11px;color:#475569;">${formatearLocal(m.gananciaNetaUsd, st)}</div>
+                        </div>
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">Indicador Financiero</th>
+                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">Moneda Local</th>
+                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">USD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Capital Inicial</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.capitalInicialUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.capitalInicialUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Invertido en Stock</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.invertidoStockUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.invertidoStockUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Ventas (Último Mes)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.ventasTotalesUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.ventasTotalesUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Por Cobrar (Clientes Fiados)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.porCobrarUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.porCobrarUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Por Pagar (Proveedores)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.porPagarProveedoresUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.porPagarProveedoresUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Pérdidas por Dañados</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.perdidasDanadosUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.perdidasDanadosUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;font-weight:800;color:#0f172a;">Ganancia / Pérdida Neta</td>
+                                <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;text-align:right;font-family:monospace;font-weight:800;color:${colorGanancia};white-space:nowrap;">${formatearLocal(m.gananciaNetaUsd, st)}</td>
+                                <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;text-align:right;font-family:monospace;font-weight:800;color:${colorGanancia};white-space:nowrap;">${formatearUsd(m.gananciaNetaUsd)}</td>
+                            </tr>
+                        </tbody>
                     </table>
+
+                    <div style="margin-top:22px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#475569;">
+                        <span>Documento generado automáticamente con GestorPro</span>
+                        <span>Página 1 de 1</span>
+                    </div>
                 </div>
             `;
             const printArea = document.getElementById('print-area');
+            printArea.classList.remove('ticket-thermal');
             printArea.innerHTML = html;
             printArea.classList.remove('hidden');
             window.print();
