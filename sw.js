@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestorpro-cache-v9';
+const CACHE_NAME = 'gestorpro-cache-v11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
