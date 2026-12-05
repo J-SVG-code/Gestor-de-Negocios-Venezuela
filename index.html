@@ -3167,7 +3167,7 @@
                 return {
                     habilitado: false,
                     etiqueta: 'INHABILITADO',
-                    detalle: `Vencimiento: ${refFechas.vencStr} • Ciclo: cada 30 días
+                    detalle: `Vencimiento: ${refFechas.vencStr} • Ciclo: cada 30 días`,
                     vencidoPorFecha: false,
                     relojAlterado: false,
                     inhabilitadoManual: true
@@ -3189,7 +3189,7 @@
             return {
                 habilitado: true,
                 etiqueta: esPagado ? 'ACTIVO' : 'PRUEBA ACTIVA',
-                detalle: `Vence: ${refFechas.vencStr} (${Math.max(0, refFechas.diasRestantes)}d) • Ciclo: cada 30 días
+                detalle: `Vence: ${refFechas.vencStr} (${Math.max(0, refFechas.diasRestantes)}d) • Ciclo: cada 30 días`,
                 vencidoPorFecha: false,
                 relojAlterado: false,
                 inhabilitadoManual: false,
