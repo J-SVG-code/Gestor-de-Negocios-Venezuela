@@ -544,7 +544,7 @@
                 <p><b>1. Titular y Distribución GitHub:</b> GestorPro es desarrollado por <b>Joelvy José Salazar Vargas</b> y se distribuye directamente desde GitHub, sin publicidad, AdMob ni Google Play.</p>
                 <p><b>2. Almacenamiento en Firebase y Recuperación:</b> Todos los registros de cuentas, negocios, inventario, ventas, fiados y caja se guardan en Firebase para recuperar tu sesión con tu correo electrónico si pierdes el teléfono.</p>
                 <p><b>3. ID Único por Negocio, Fecha de Ingreso y Prueba Gratis:</b> Cada negocio tiene su propio ID único y una fecha de ingreso inmutable. Cada negocio incluye <b>15 días gratis de prueba</b> con todas las funciones habilitadas.</p>
-                <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar los 15 días de prueba, cada negocio paga su suscripción por separado en el día de su fecha de ingreso o antes según su plan: <b>Plan 1 Individual ($6/mes, 1 teléfono - Solo Dueño)</b>, <b>Plan 2 Negocio ($10/mes, Dueño + hasta 2 Empleados)</b> o <b>Plan 3 Empresa ($23/mes, Dueño + hasta 2 Socios + hasta 6 Empleados)</b>, más <b>$2/mes adicionales</b> por cada empleado extra sincronizado, al precio del Banco de Venezuela (BCV) del día del pago.</p>
+                <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar los 15 días de prueba, cada negocio paga su suscripción por separado en su fecha de vencimiento (al cumplir los 15 días) o antes. según su plan: <b>Plan 1 Individual ($6/mes, 1 teléfono - Solo Dueño)</b>, <b>Plan 2 Negocio ($10/mes, Dueño + hasta 2 Empleados)</b> o <b>Plan 3 Empresa ($23/mes, Dueño + hasta 2 Socios + hasta 6 Empleados)</b>, más <b>$2/mes adicionales</b> por cada empleado extra sincronizado, al precio del Banco de Venezuela (BCV) del día del pago.</p>
                 <p><b>5. Vinculación por QR y Privacidad:</b> Al escanear un QR de socio o empleado, el usuario debe registrarse con correo y contraseña y esperar la aceptación del dueño del negocio. Solo el dueño puede eliminar los datos del negocio. Desde Ajustes puedes solicitar la eliminación completa de tus datos a <b>joelvysalazar0406@gmail.com</b>.</p>
                 <p><b>6. Eliminación por Impago de Suscripción:</b> Al pasarse 3 meses sin pagar la suscripción de la cuenta, la cuenta será eliminada por completo.</p>
             </div>
@@ -1226,7 +1226,6 @@
                     <div id="sub-plan-resumen-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1 text-emerald-950">
                         <p id="sub-plan-detalle-alcance" class="font-bold">Incluye: Solo Dueño (1 dispositivo) • Nube activa</p>
                         <p id="sub-plan-total-usd" class="text-sm font-black text-emerald-800">Total mensual: $6.00 USD (a tasa BCV)</p>
-                        <p id="sub-plan-total-bs" class="text-[11px] font-bold text-slate-700">Equivalente estimado: Bs. 6.00</p>
                     </div>
 
                     <div>
@@ -3104,7 +3103,7 @@
             const baseMs = Number((st && st.createdAt) || Date.now());
             const vencMs = obtenerFechaVencimientoMs(st);
             const vencDate = new Date(vencMs);
-            const diaPago = new Date(baseMs).getDate();
+            const diaPago = vencDate.getDate();
             const safeInfo = obtenerHoraSeguraMs();
             const msRestantes = vencMs - safeInfo.nowMs;
             const diasRestantes = Math.ceil(msRestantes / (24 * 60 * 60 * 1000));
@@ -6025,23 +6024,18 @@
             const planId = PLANES_GESTOR_PRO[planSelect.value] ? planSelect.value : 'plan1';
             const plan = PLANES_GESTOR_PRO[planId];
             const extraEmp = Math.max(0, parseInt(extraInput.value || 0, 10) || 0);
-            const totalUsd = plan.precioBase + (extraEmp * 2);
-            const tasa = obtenerTasaActual(st);
-            const totalBs = totalUsd * tasa;
+                        const totalUsd = plan.precioBase + (extraEmp * 2);
 
             const alcanceEl = document.getElementById('sub-plan-detalle-alcance');
             const usdEl = document.getElementById('sub-plan-total-usd');
-            const bsEl = document.getElementById('sub-plan-total-bs');
 
             if (alcanceEl) {
                 alcanceEl.innerText = `${plan.descripcion}${extraEmp > 0 ? ` + ${extraEmp} empleado(s) extra` : ''}`;
             }
             if (usdEl) {
-                usdEl.innerText = `Total mensual: $${totalUsd.toFixed(2)} USD (Base $${plan.precioBase} + $${(extraEmp * 2).toFixed(2)} extras • a tasa BCV)`;
+                usdEl.innerText = `Total mensual: $${totalUsd.toFixed(2)} USD (Base $${plan.precioBase} + $${(extraEmp * 2).toFixed(2)} extras • a precio BCV)`;
             }
-            if (bsEl) {
-                bsEl.innerText = `Equivalente estimado: Bs. ${totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (Tasa: ${tasa.toFixed(2)})`;
-            }
+
         }
 
         function validarBotonEnvioSuscripcion() {
@@ -6138,7 +6132,7 @@
                 `• Negocio: ${st.nombre}\n` +
                 `• ID Negocio: ${st.storeId}\n` +
                 `• Plan: ${plan.nombre} ($${plan.precioBase}/mes) + ${extraEmp} empleado(s) extra ($${extraEmp * 2}/mes)\n` +
-                `• Total mensual: $${totalMensualUsd.toFixed(2)} USD (Bs. ${totalBs.toFixed(2)} a tasa ${tasa.toFixed(2)})\n` +
+                `• Total mensual: $${totalMensualUsd.toFixed(2)} USD (a precio BCV)\n` +
                 `• Referencia Pago Móvil: ${ref}\n` +
                 `• Datos destino: Banco ${PAGO_MOVIL.banco}, Tel ${PAGO_MOVIL.telefono}, CI/RIF ${PAGO_MOVIL.ci}`;
 
