@@ -3167,7 +3167,7 @@
                 return {
                     habilitado: false,
                     etiqueta: 'INHABILITADO',
-                    detalle: `Vencimiento: ${refFechas.vencStr} • Día de cobro: cada día ${refFechas.diaPago}`,
+                    detalle: `Vencimiento: ${refFechas.vencStr} • Ciclo: cada 30 días
                     vencidoPorFecha: false,
                     relojAlterado: false,
                     inhabilitadoManual: true
@@ -3189,7 +3189,7 @@
             return {
                 habilitado: true,
                 etiqueta: esPagado ? 'ACTIVO' : 'PRUEBA ACTIVA',
-                detalle: `Vence: ${refFechas.vencStr} (${Math.max(0, refFechas.diasRestantes)}d) • Día: ${refFechas.diaPago}`,
+                detalle: `Vence: ${refFechas.vencStr} (${Math.max(0, refFechas.diasRestantes)}d) • Ciclo: cada 30 días
                 vencidoPorFecha: false,
                 relojAlterado: false,
                 inhabilitadoManual: false,
@@ -6056,7 +6056,7 @@
 
             document.getElementById('sub-biz-id').innerText = st.storeId;
             document.getElementById('sub-estado-badge').innerText = estado.etiqueta;
-            document.getElementById('sub-fecha-ingreso').innerText = `${new Date(st.createdAt).toLocaleDateString()} (Día de cobro: cada día ${refFechas.diaPago})`;
+            document.getElementById('sub-fecha-ingreso').innerText = `${new Date(st.createdAt).toLocaleDateString()} (Ciclo: cada 30 días)`;
             document.getElementById('sub-fecha-vencimiento').innerText = refFechas.vencStr;
 
             const planNombreEl = document.getElementById('sub-plan-actual-nombre');
