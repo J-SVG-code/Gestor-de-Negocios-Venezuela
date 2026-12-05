@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gestorpro.app",
+      "sha256_cert_fingerprints": [
+        "25:B2:C2:8D:49:85:A2:71:F6:4D:F0:7B:17:DA:10:3D:27:11:D5:C2:AB:20:2E:A5:63:F5:84:EB:23:4A:6E:26"
+      ]
+    }
+  }
+]
