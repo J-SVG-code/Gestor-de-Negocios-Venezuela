@@ -5362,7 +5362,7 @@
                 const devolverDinero = totalUsd;
                 if (metodo === 'efectivo_usd') {
                     st.saldos.efectivo_usd = Math.max(0, (parseFloat(st.saldos.efectivo_usd) || 0) - devolverDinero);
-                } else if (metodo === 'banco') {
+                } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
                     st.saldos.banco = Math.max(0, (parseFloat(st.saldos.banco) || 0) - (devolverDinero * tasa));
                 } else {
                     st.saldos.efectivo_local = Math.max(0, (parseFloat(st.saldos.efectivo_local) || 0) - (devolverDinero * tasa));
@@ -5382,7 +5382,7 @@
                 st.finanzas.unshift({
                     id: 'FIN-' + Date.now(),
                     tipo: 'devolucion',
-                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'banco' ? 'banco' : 'efectivo_local'),
+                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                     montoUsd: devolverDinero,
                     descripcion: `Devolución (${carritoVenta.map(i => i.nombre + ' x' + i.cantidad).join(', ')})`,
                     fecha: Date.now()
@@ -5432,7 +5432,7 @@
                 if (abonoAplicadoUsd > 0) {
                     if (metodo === 'efectivo_usd') {
                         st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + abonoAplicadoUsd;
-                    } else if (metodo === 'banco') {
+                    } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
                         st.saldos.banco = (parseFloat(st.saldos.banco) || 0) + (abonoAplicadoUsd * tasa);
                     } else {
                         st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (abonoAplicadoUsd * tasa);
@@ -5440,7 +5440,7 @@
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now(),
                         tipo: 'abono_fiado',
-                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'banco' ? 'banco' : 'efectivo_local'),
+                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                         montoUsd: abonoAplicadoUsd,
                         descripcion: `Abono inicial fiado: ${cliente}`,
                         fecha: Date.now()
@@ -5486,7 +5486,7 @@
             } else {
                 if (metodo === 'efectivo_usd') {
                     st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + totalUsd;
-                } else if (metodo === 'banco') {
+                } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
                     st.saldos.banco = (parseFloat(st.saldos.banco) || 0) + (totalUsd * tasa);
                 } else {
                     st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (totalUsd * tasa);
@@ -5509,7 +5509,7 @@
                 st.finanzas.unshift({
                     id: 'FIN-' + Date.now(),
                     tipo: 'venta',
-                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : (metodo === 'banco' ? 'banco' : 'efectivo_local'),
+                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                     montoUsd: totalUsd,
                     descripcion: `Venta (${carritoVenta.map(i => i.nombre + ' x' + i.cantidad).join(', ')})`,
                     fecha: Date.now()
