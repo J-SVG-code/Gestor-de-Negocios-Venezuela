@@ -4734,7 +4734,7 @@
                     ajustarSaldoCuentaUsd(st, cuentaAbono, -abonoInicialUsd);
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now(),
-                        tipo: 'gasto',
+                        tipo: 'compra_stock',
                         cuenta: cuentaAbono,
                         montoUsd: abonoInicialUsd,
                         descripcion: `Abono inicial compra fiada: ${nombre} (${proveedor})`,
@@ -4767,7 +4767,7 @@
                 ajustarSaldoCuentaUsd(st, origenPago, -costoTotalCompraUsd);
                 st.finanzas.unshift({
                     id: 'FIN-' + Date.now(),
-                    tipo: 'gasto',
+                    tipo: 'compra_stock',
                     cuenta: origenPago,
                     montoUsd: costoTotalCompraUsd,
                     descripcion: `Compra stock (${stock}x ${nombre})${proveedor ? ' - ' + proveedor : ''}`,
@@ -4814,7 +4814,7 @@
                 extras.items.forEach(g => {
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
-                        tipo: 'gasto',
+                        tipo: 'compra_stock',
                         cuenta: origenPago === 'fiado_proveedor' ? cuentaAbono : origenPago,
                         montoUsd: g.montoUsd,
                         descripcion: `${g.desc} (${nombre})`,
@@ -4927,7 +4927,7 @@
 
             st.finanzas.unshift({
                 id: 'FIN-' + Date.now(),
-                tipo: 'gasto',
+                tipo: 'pago_proveedor',
                 cuenta,
                 montoUsd: abonoUsd,
                 descripcion: `Abono a proveedor ${dp.proveedor}${ref ? ' (Ref: ' + ref + ')' : ''}`,
@@ -5787,6 +5787,8 @@
                 empleado: '👤 Empleado',
                 jefe: '👑 Jefe',
                 gasto: '🛒 Gasto',
+                compra_stock: '📦 Compra Stock',
+                pago_proveedor: '🚚 Pago Proveedor',
                 venta: '✅ Venta',
                 abono_fiado: '💵 Abono Fiado',
                 devolucion: '↩️ Devolución',
@@ -6257,8 +6259,18 @@
                 .filter(f => f.tipo === 'danado')
                 .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
 
+            const esMovimientoStockOProveedor = (f) => {
+                if (!f) return false;
+                if (f.tipo === 'compra_stock' || f.tipo === 'pago_proveedor') return true;
+                if (f.tipo === 'gasto' && typeof f.descripcion === 'string') {
+                    const d = f.descripcion;
+                    return d.startsWith('Compra stock (') || d.startsWith('Abono inicial compra fiada:') || d.startsWith('Abono a proveedor ');
+                }
+                return false;
+            };
+
             const gastosOperativosUsd = finanzasFiltradas
-                .filter(f => f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'devolucion')
+                .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'devolucion') && !esMovimientoStockOProveedor(f))
                 .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
 
                         const devolucionesFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo === 'devolucion');
@@ -6582,6 +6594,11 @@
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Por Pagar (Proveedores)</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.porPagarProveedoresUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.porPagarProveedoresUsd)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Gastos Operativos y Nómina (Último Mes)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.gastosOperativosUsd, st)}</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.gastosOperativosUsd)}</td>
                             </tr>
                             <tr>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Pérdidas por Dañados</td>
