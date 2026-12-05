@@ -2871,7 +2871,7 @@
 
         function crearEstructuraTienda(nombre, docIdentidad, ownerProfile) {
             const ahora = Date.now();
-            const trialEndsAt = ahora + (30 * 24 * 60 * 60 * 1000);
+            const trialEndsAt = ahora + (15 * 24 * 60 * 60 * 1000);
             const storeId = generarIdNegocioUnico();
             const ownerUid = (ownerProfile && ownerProfile.uid) || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || ('local_' + ahora);
             return {
@@ -2935,7 +2935,7 @@
                 if (!st.storeId) st.storeId = st.id || generarIdNegocioUnico();
                 if (!st.id) st.id = st.storeId;
                 if (!st.createdAt) st.createdAt = Date.now();
-                if (!st.trialEndsAt) st.trialEndsAt = Number(st.createdAt) + (30 * 24 * 60 * 60 * 1000);
+                if (!st.trialEndsAt) st.trialEndsAt = Number(st.createdAt) + (15 * 24 * 60 * 60 * 1000);
                 if (typeof st.suspended !== 'boolean') st.suspended = false;
                 if (typeof st.bloqueadoManual !== 'boolean') st.bloqueadoManual = false;
                 if (typeof st.inhabilitada !== 'boolean') st.inhabilitada = false;
@@ -3092,7 +3092,7 @@
                 return officialLockMs;
             }
             const createdMs = Number(st.createdAt || Date.now());
-            const trialMs = Number(st.trialEndsAt || (createdMs + (30 * 24 * 60 * 60 * 1000)));
+            const trialMs = Number(st.trialEndsAt || (createdMs + (15 * 24 * 60 * 60 * 1000)));
             const paidMs = Number(st.paidUntil || 0);
             if (paidMs > 0) {
                 return Math.max(trialMs, paidMs);
