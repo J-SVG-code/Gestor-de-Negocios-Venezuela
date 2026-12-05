@@ -2648,10 +2648,19 @@
             }
         }
 
-        window.validarSesionUnicaRemota = async function(uid, remoteUserData) {
+                window.validarSesionUnicaRemota = async function(uid, remoteUserData) {
             if (!currentUser || !uid || cerrandoPorSesionUnica) return;
             if (typeof window.estaEnFlujoOnboarding === 'function' && window.estaEnFlujoOnboarding()) return;
-            const remoteToken = remoteUserData && remoteUserData.activeSessionToken;
+            if (!remoteUserData) return;
+
+            if (!deviceSession.deviceId) {
+                deviceSession.deviceId = 'dev_' + Math.random().toString(36).substring(2, 10);
+                localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
+            }
+
+            const remoteToken = remoteUserData.activeSessionToken || '';
+            const remoteDeviceId = remoteUserData.activeDeviceId || '';
+
             if (!remoteToken) {
                 if (!deviceSession.sessionToken) {
                     await reclamarSesionUnicaLocalYNube(uid);
@@ -2660,7 +2669,18 @@
                 }
                 return;
             }
-            if (!deviceSession.sessionToken || deviceSession.sessionToken !== remoteToken) {
+
+            if (remoteDeviceId && remoteDeviceId === deviceSession.deviceId) {
+                if (!deviceSession.sessionToken) {
+                    deviceSession.sessionToken = remoteToken;
+                    localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
+                } else if (deviceSession.sessionToken !== remoteToken && typeof window.reclamarSesionUnicaNube === 'function') {
+                    await window.reclamarSesionUnicaNube(uid, deviceSession.sessionToken, deviceSession.deviceId);
+                }
+                return;
+            }
+
+            if (deviceSession.sessionToken && deviceSession.sessionToken !== remoteToken && remoteDeviceId !== deviceSession.deviceId) {
                 cerrandoPorSesionUnica = true;
                 try {
                     await cerrarSesion();
@@ -2673,6 +2693,7 @@
                 }
             }
         };
+
         if (deviceSession.role === 'encargado') {
             deviceSession.role = 'empleado';
             localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
