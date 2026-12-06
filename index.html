@@ -941,7 +941,7 @@
                         <h2 class="text-xs font-extrabold text-slate-800"><span data-i18n="inv_list_title">📋 Inventario Actual</span> (<span id="inv-count">0</span>)</h2>
                         <div class="flex items-center gap-1.5">
                             <button type="button" id="btn-filtro-stock-bajo" onclick="toggleFiltroStockBajo()" data-i18n="btn_low_stock" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-amber-300 bg-amber-50 text-amber-900">⚠️ Stock ≤15</button>
-                            <input type="text" id="inv-search" oninput="renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-36 md:w-48" placeholder="🔍">
+                            <input type="text" id="inv-search" oninput="limiteInvMostrados=15; renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-36 md:w-48" placeholder="🔍">
                         </div>
                     </div>
                     <div id="lista-inventario" class="space-y-2"></div>
@@ -1045,7 +1045,14 @@
                         </div>
                     </div>
 
-                    <div id="campos-fiado" class="space-y-2 bg-amber-50 p-3 rounded-xl border border-amber-200 hidden">
+                    <div id="campos-fiado" class="space-y-2.5 bg-amber-50 p-3 rounded-xl border border-amber-200 hidden">
+                        <div id="box-fiado-existente" class="hidden space-y-1.5 pb-2 border-b border-amber-200">
+                            <label class="block text-[11px] font-extrabold text-amber-950">🔍 Sumar a un deudor existente (opcional)</label>
+                            <input type="text" id="fiado-buscar-existente" oninput="renderSelectorDeudoresFiado()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Buscar deudor por nombre o cédula...">
+                            <select id="fiado-select-existente" onchange="seleccionarDeudorExistente(this.value)" class="w-full p-2 text-xs border rounded-xl bg-white font-bold text-slate-800"></select>
+                            <p id="fiado-sumando-badge" class="hidden text-[11px] font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg"></p>
+                        </div>
+                        <input type="hidden" id="fiado-deuda-existente-id" value="">
                         <div>
                             <label data-i18n="lbl_debtor_name" class="block text-[11px] font-bold text-amber-900 mb-1">Nombre del Cliente (Deudor) *</label>
                             <input type="text" id="fiado-cliente" data-i18n-placeholder="ph_person_name" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Mariana Gómez">
@@ -1064,6 +1071,17 @@
                             <label data-i18n="lbl_client_addr" class="block text-[11px] font-bold text-amber-900 mb-1">Dirección del Cliente</label>
                             <input type="text" id="fiado-direccion" data-i18n-placeholder="ph_home_addr" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Calle Principal, Casa 12">
                         </div>
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-amber-900">📅 Fecha Límite de Pago (Recordatorio)</label>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="fijarDiasFiado(3)" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900 hover:bg-amber-100">+3 días</button>
+                                <button type="button" onclick="fijarDiasFiado(5)" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900 hover:bg-amber-100">+5 días</button>
+                                <button type="button" onclick="fijarDiasFiado(7)" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900 hover:bg-amber-100">+7 días</button>
+                                <button type="button" onclick="fijarDiasFiado(15)" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900 hover:bg-amber-100">+15 días</button>
+                                <button type="button" onclick="fijarDiasFiado(30)" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-[10px] font-bold text-amber-900 hover:bg-amber-100">+30 días</button>
+                            </div>
+                            <input type="date" id="fiado-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold text-slate-800">
+                        </div>
                         <div>
                             <label data-i18n="lbl_initial_installment" class="block text-[11px] font-bold text-amber-900 mb-1">Abono Inicial (Opcional)</label>
                             <input type="number" step="0.01" id="fiado-abono" value="0" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="0.00">
@@ -1075,8 +1093,12 @@
             </div>
 
             <div class="space-y-4">
+                <div id="banner-fiados-vencidos-ventas" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-950 p-3 rounded-2xl space-y-1.5 text-xs"></div>
                 <div class="space-y-2">
-                    <h2 data-i18n="pending_debts_title" class="text-xs font-extrabold text-slate-800">⏳ Deudas y Fiados Pendientes</h2>
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h2 data-i18n="pending_debts_title" class="text-xs font-extrabold text-slate-800">⏳ Deudas y Fiados Pendientes</h2>
+                        <input type="text" id="fiados-search" oninput="limiteFiadosMostrados=8; renderDeudasYVentas();" class="p-1.5 text-xs border rounded-lg w-44 bg-white" placeholder="🔍 Buscar deudor...">
+                    </div>
                     <div id="lista-deudas" class="space-y-2"></div>
                 </div>
 
@@ -5597,6 +5619,85 @@
             mostrarAviso(`"${nombre}" guardado en inventario.`, 'Inventario Actualizado');
         });
 
+        let limiteInvMostrados = 15;
+        let limiteFiadosMostrados = 8;
+        let limiteVentasMostrados = 8;
+        let limiteFinanzasMostrados = 10;
+        let limiteProvMostrados = 8;
+        const UN_DIA_MS = 24 * 60 * 60 * 1000;
+
+        function fijarDiasFiado(dias) {
+            const base = new Date(obtenerHoraSeguraMs().nowMs);
+            base.setDate(base.getDate() + (parseInt(dias, 10) || 0));
+            const yyyy = base.getFullYear();
+            const mm = String(base.getMonth() + 1).padStart(2, '0');
+            const dd = String(base.getDate()).padStart(2, '0');
+            const el = document.getElementById('fiado-fecha-pago');
+            if (el) el.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        function renderSelectorDeudoresFiado() {
+            const st = obtenerTiendaActiva();
+            const box = document.getElementById('box-fiado-existente');
+            const sel = document.getElementById('fiado-select-existente');
+            if (!st || !box || !sel) return;
+            const q = (document.getElementById('fiado-buscar-existente') ? document.getElementById('fiado-buscar-existente').value : '').trim().toLowerCase();
+            const pendientes = (st.deudas || []).filter(d => (parseFloat(d.pendienteUsd) || 0) > 0.001);
+            if (pendientes.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            const filtrados = pendientes.filter(d =>
+                !q ||
+                (d.cliente || '').toLowerCase().includes(q) ||
+                (d.docId || '').toLowerCase().includes(q) ||
+                (d.telefono || '').toLowerCase().includes(q)
+            );
+            const actualId = document.getElementById('fiado-deuda-existente-id') ? document.getElementById('fiado-deuda-existente-id').value : '';
+            sel.innerHTML = `<option value="">➕ Nuevo cliente / deuda separada</option>` + filtrados.map(d =>
+                `<option value="${d.id}" ${d.id === actualId ? 'selected' : ''}>👤 ${escaparHtmlSeguro(d.cliente)} — Debe ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)})</option>`
+            ).join('');
+        }
+
+        function seleccionarDeudorExistente(deudaId) {
+            const st = obtenerTiendaActiva();
+            const hiddenId = document.getElementById('fiado-deuda-existente-id');
+            const badge = document.getElementById('fiado-sumando-badge');
+            if (!deudaId || !st) {
+                if (hiddenId) hiddenId.value = '';
+                if (badge) badge.classList.add('hidden');
+                return;
+            }
+            const d = (st.deudas || []).find(item => item.id === deudaId);
+            if (!d) return;
+            if (hiddenId) hiddenId.value = d.id;
+            document.getElementById('fiado-cliente').value = d.cliente || '';
+            document.getElementById('fiado-doc').value = d.docId || '';
+            document.getElementById('fiado-telefono').value = d.telefono || '';
+            document.getElementById('fiado-direccion').value = d.direccion || '';
+            if (d.fechaPago) document.getElementById('fiado-fecha-pago').value = d.fechaPago;
+            if (badge) {
+                badge.innerText = `➕ Se sumará a la deuda de ${d.cliente} (Saldo actual: ${formatearLocal(d.pendienteUsd, st)} / ${formatearUsd(d.pendienteUsd)})`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function prepararSumarAFiado(deudaId) {
+            const selTipo = document.getElementById('venta-tipo');
+            if (selTipo) {
+                selTipo.value = 'fiado';
+                toggleCamposVenta('fiado');
+            }
+            renderSelectorDeudoresFiado();
+            const selEx = document.getElementById('fiado-select-existente');
+            if (selEx) selEx.value = deudaId;
+            seleccionarDeudorExistente(deudaId);
+            const secVentas = document.getElementById('sec-ventas');
+            if (secVentas) secVentas.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            mostrarAviso('Cliente seleccionado. Agrega los productos al carrito y pulsa "Procesar Operación" para sumarlos a su deuda.', 'Sumar a Fiado');
+        }
+
         function renderDeudasProveedores() {
             const st = obtenerTiendaActiva();
             const box = document.getElementById('box-deudas-proveedores');
@@ -5614,7 +5715,8 @@
             box.classList.remove('hidden');
             if (badge) badge.innerText = `${formatearUsd(totalPendUsd)} (${formatearLocal(totalPendUsd, st)})`;
 
-            lista.innerHTML = pendientes.map(dp => `
+            const visiblesProv = pendientes.slice(0, limiteProvMostrados);
+            lista.innerHTML = visiblesProv.map(dp => `
                 <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                         <p class="font-extrabold text-slate-900 truncate">🚚 ${dp.proveedor}</p>
@@ -5625,7 +5727,9 @@
                         Abonar
                     </button>
                 </div>
-            `).join('');
+            `).join('') + (pendientes.length > limiteProvMostrados
+                ? `<button type="button" onclick="limiteProvMostrados+=8; renderDeudasProveedores();" class="w-full py-2 text-xs font-bold text-amber-900 bg-amber-100 rounded-xl hover:bg-amber-200 transition">⬇️ Ver más cuentas (${pendientes.length - limiteProvMostrados} restantes)</button>`
+                : '');
         }
 
         function abrirModalPagoProveedor(provId) {
@@ -5738,7 +5842,8 @@
                 return;
             }
 
-            lista.innerHTML = items.map(p => {
+            const itemsVisibles = items.slice(0, limiteInvMostrados);
+            lista.innerHTML = itemsVisibles.map(p => {
                 let imgSrc = p.imagenUrl || p.imagen || '';
                 if (!imgSrc && p.imagenDocId) {
                     try { imgSrc = localStorage.getItem(`gp_pimg_${st.storeId}_${p.id}`) || ''; } catch (_) {}
@@ -5781,7 +5886,9 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (items.length > limiteInvMostrados
+                ? `<button type="button" onclick="limiteInvMostrados+=15; renderInventario();" class="w-full py-2.5 text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition">⬇️ Ver más productos (${items.length - limiteInvMostrados} restantes)</button>`
+                : '');
         }
 
         function abrirModalEditarProducto(id) {
@@ -5944,6 +6051,7 @@
 
         function toggleCamposVenta(tipo) {
             const isFiado = tipo === 'fiado';
+            if (isFiado) renderSelectorDeudoresFiado();
             const isDevolucion = tipo === 'devolucion';
             const boxComprador = document.getElementById('box-datos-comprador');
             document.getElementById('campos-fiado').classList.toggle('hidden', !isFiado);
@@ -6296,6 +6404,8 @@
             if (tipo === 'fiado') {
                 const cliente = document.getElementById('fiado-cliente').value.trim();
                 const telefono = document.getElementById('fiado-telefono').value.trim();
+                const fechaPago = document.getElementById('fiado-fecha-pago') ? document.getElementById('fiado-fecha-pago').value : '';
+                const deudaExistenteId = document.getElementById('fiado-deuda-existente-id') ? document.getElementById('fiado-deuda-existente-id').value : '';
                 const abonoRaw = parseFloat(document.getElementById('fiado-abono').value) || 0;
                 if (!cliente) {
                     carritoVenta.forEach(item => {
@@ -6328,19 +6438,41 @@
                 }
 
                 if (pendienteUsd > 0.0001) {
-                    st.deudas.unshift({
-                        id: 'FIADO-' + Date.now(),
-                        cliente,
-                        docId: comprador ? comprador.docId : '',
-                        direccion: comprador ? comprador.dir : '',
-                        telefono,
-                        items: [...carritoVenta],
-                        montoTotalUsd: totalUsd,
-                        pendienteUsd,
-                        gananciaTotalUsd: gananciaOperacionUsd,
-                        fecha: Date.now(),
-                        abonos: abonoAplicadoUsd > 0 ? [{ montoUsd: abonoAplicadoUsd, metodo, fecha: Date.now() }] : []
-                    });
+                    const existente = (st.deudas || []).find(d =>
+                        (parseFloat(d.pendienteUsd) || 0) > 0.001 &&
+                        ((deudaExistenteId && d.id === deudaExistenteId) ||
+                         (d.cliente && d.cliente.trim().toLowerCase() === cliente.toLowerCase()))
+                    );
+
+                    if (existente) {
+                        existente.items = [...(existente.items || []), ...carritoVenta];
+                        existente.montoTotalUsd = (parseFloat(existente.montoTotalUsd) || 0) + totalUsd;
+                        existente.pendienteUsd = (parseFloat(existente.pendienteUsd) || 0) + pendienteUsd;
+                        existente.gananciaTotalUsd = (parseFloat(existente.gananciaTotalUsd) || 0) + gananciaOperacionUsd;
+                        if (comprador && comprador.docId) existente.docId = comprador.docId;
+                        if (comprador && comprador.dir) existente.direccion = comprador.dir;
+                        if (telefono) existente.telefono = telefono;
+                        if (fechaPago) existente.fechaPago = fechaPago;
+                        if (abonoAplicadoUsd > 0) {
+                            if (!existente.abonos) existente.abonos = [];
+                            existente.abonos.push({ montoUsd: abonoAplicadoUsd, metodo, fecha: Date.now() });
+                        }
+                    } else {
+                        st.deudas.unshift({
+                            id: 'FIADO-' + Date.now(),
+                            cliente,
+                            docId: comprador ? comprador.docId : '',
+                            direccion: comprador ? comprador.dir : '',
+                            telefono,
+                            fechaPago: fechaPago || '',
+                            items: [...carritoVenta],
+                            montoTotalUsd: totalUsd,
+                            pendienteUsd,
+                            gananciaTotalUsd: gananciaOperacionUsd,
+                            fecha: Date.now(),
+                            abonos: abonoAplicadoUsd > 0 ? [{ montoUsd: abonoAplicadoUsd, metodo, fecha: Date.now() }] : []
+                        });
+                    }
                 }
 
                 st.ventas.unshift({
@@ -6348,6 +6480,7 @@
                     tipo: 'fiado',
                     cliente,
                     comprador,
+                    fechaPago: fechaPago || '',
                     items: [...carritoVenta],
                     subtotalUsd,
                     ivaUsd,
@@ -6363,6 +6496,10 @@
                 document.getElementById('fiado-telefono').value = '';
                 document.getElementById('fiado-direccion').value = '';
                 document.getElementById('fiado-abono').value = '0';
+                if (document.getElementById('fiado-fecha-pago')) document.getElementById('fiado-fecha-pago').value = '';
+                if (document.getElementById('fiado-deuda-existente-id')) document.getElementById('fiado-deuda-existente-id').value = '';
+                if (document.getElementById('fiado-sumando-badge')) document.getElementById('fiado-sumando-badge').classList.add('hidden');
+                if (document.getElementById('fiado-buscar-existente')) document.getElementById('fiado-buscar-existente').value = '';
             } else {
                 if (metodo === 'efectivo_usd') {
                     st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + totalUsd;
@@ -6482,8 +6619,9 @@
             if (!st) return;
             const d = st.deudas.find(item => item.id === deudaId);
             if (!d) return;
+            const fechaTxt = d.fechaPago ? ` (fecha de pago: ${d.fechaPago})` : '';
             const msg = encodeURIComponent(
-                `Hola ${d.cliente}, le saludamos de ${st.nombre}. Le recordamos su saldo pendiente de ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)}). ¡Gracias!`
+                `Hola ${d.cliente}, le saludamos de ${st.nombre}. Le recordamos su saldo pendiente de ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)})${fechaTxt}. ¡Gracias!`
             );
             const tel = (d.telefono || '').replace(/\D/g, '');
             const url = tel ? `https://wa.me/${tel}?text=${msg}` : `https://wa.me/?text=${msg}`;
@@ -6503,6 +6641,10 @@
             if (idx < 0) return;
             const v = st.ventas[idx];
             if (v.tipo === 'devolucion') return;
+            const ahoraMs = obtenerHoraSeguraMs().nowMs;
+            if ((ahoraMs - (v.fecha || 0)) > UN_DIA_MS) {
+                return mostrarAviso('Ya pasó más de 1 día desde esta operación. No se puede anular; debes procesarla como Devolución de Producto.', 'Plazo de Anulación Vencido');
+            }
 
             const tasa = obtenerTasaActual(st);
             (v.items || []).forEach(item => {
@@ -6543,44 +6685,110 @@
             const st = obtenerTiendaActiva();
             const listaDeudas = document.getElementById('lista-deudas');
             const listaVentas = document.getElementById('lista-ventas');
+            const bannerVentas = document.getElementById('banner-fiados-vencidos-ventas');
             if (!st) return;
 
-            const pendientes = (st.deudas || []).filter(d => d.pendienteUsd > 0.001);
+            renderSelectorDeudoresFiado();
+
+            const hoy = new Date(obtenerHoraSeguraMs().nowMs);
+            hoy.setHours(0, 0, 0, 0);
+
+            const todasPendientes = (st.deudas || []).filter(d => d.pendienteUsd > 0.001);
+            const vencidasOHoy = [];
+            todasPendientes.forEach(d => {
+                if (d.fechaPago) {
+                    const fPago = new Date(d.fechaPago + 'T00:00:00');
+                    const diffDias = Math.ceil((fPago - hoy) / UN_DIA_MS);
+                    if (diffDias <= 0) vencidasOHoy.push({ d, diffDias });
+                }
+            });
+
+            if (bannerVentas) {
+                if (vencidasOHoy.length > 0) {
+                    bannerVentas.classList.remove('hidden');
+                    bannerVentas.innerHTML = `<p class="font-black text-rose-900">⏰ Recordatorio de Cobro (${vencidasOHoy.length} fiado(s) vencido(s) o vence hoy)</p>` +
+                        vencidasOHoy.slice(0, 3).map(({ d, diffDias }) => `
+                            <div class="bg-white p-2 rounded-xl border border-rose-200 flex items-center justify-between gap-2">
+                                <span class="font-bold text-slate-800 truncate">${escaparHtmlSeguro(d.cliente)} • ${diffDias === 0 ? 'Vence HOY' : `Vencido hace ${Math.abs(diffDias)}d`} (${formatearLocal(d.pendienteUsd, st)})</span>
+                                <button type="button" onclick="enviarCobroWhatsApp('${d.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0">📲 Cobrar</button>
+                            </div>
+                        `).join('');
+                } else {
+                    bannerVentas.classList.add('hidden');
+                }
+            }
+
+            const qFiado = (document.getElementById('fiados-search') ? document.getElementById('fiados-search').value : '').trim().toLowerCase();
+            const pendientes = todasPendientes.filter(d =>
+                !qFiado ||
+                (d.cliente || '').toLowerCase().includes(qFiado) ||
+                (d.docId || '').toLowerCase().includes(qFiado) ||
+                (d.telefono || '').toLowerCase().includes(qFiado)
+            );
+
             if (listaDeudas) {
                 const dVen = I18N[currentLang] || I18N.es;
                 if (pendientes.length === 0) {
                     listaDeudas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dVen.dyn_no_debts || 'No hay fiados pendientes.'}</div>`;
                 } else {
-                    listaDeudas.innerHTML = pendientes.map(d => `
-                        <div class="bg-white p-3 rounded-2xl shadow-sm border border-amber-200 space-y-2">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <p class="text-xs font-extrabold text-slate-900">👤 ${d.cliente}${d.docId ? ' (' + d.docId + ')' : ''}</p>
-                                    <p class="text-[10px] text-slate-500">${(d.items || []).map(i => i.nombre + ' x' + i.cantidad).join(', ')}</p>
+                    const visibles = pendientes.slice(0, limiteFiadosMostrados);
+                    listaDeudas.innerHTML = visibles.map(d => {
+                        let badgeFecha = '';
+                        let borderClass = 'border-amber-200';
+                        if (d.fechaPago) {
+                            const fPago = new Date(d.fechaPago + 'T00:00:00');
+                            const diffDias = Math.ceil((fPago - hoy) / UN_DIA_MS);
+                            if (diffDias < 0) {
+                                borderClass = 'border-rose-400';
+                                badgeFecha = `<span class="inline-block text-[10px] font-black bg-rose-100 text-rose-800 px-2 py-0.5 rounded mt-1">🚨 Vencido hace ${Math.abs(diffDias)} día(s) (${d.fechaPago})</span>`;
+                            } else if (diffDias === 0) {
+                                borderClass = 'border-amber-500';
+                                badgeFecha = `<span class="inline-block text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-0.5 rounded mt-1">⏰ Vence HOY (${d.fechaPago})</span>`;
+                            } else {
+                                badgeFecha = `<span class="inline-block text-[10px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded mt-1">📅 Paga el ${d.fechaPago} (en ${diffDias}d)</span>`;
+                            }
+                        }
+                        return `
+                            <div class="bg-white p-3 rounded-2xl shadow-sm border ${borderClass} space-y-2">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold text-slate-900 truncate">👤 ${escaparHtmlSeguro(d.cliente)}${d.docId ? ' (' + escaparHtmlSeguro(d.docId) + ')' : ''}</p>
+                                        <p class="text-[10px] text-slate-500 line-clamp-2">${(d.items || []).map(i => escaparHtmlSeguro(i.nombre) + ' x' + i.cantidad).join(', ')}</p>
+                                        ${badgeFecha}
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <p class="text-xs font-black text-red-600">${formatearLocal(d.pendienteUsd, st)}</p>
+                                        <p class="text-[10px] text-slate-500">${formatearUsd(d.pendienteUsd)}</p>
+                                    </div>
                                 </div>
-                                <div class="text-right">
-                                    <p class="text-xs font-black text-red-600">${formatearLocal(d.pendienteUsd, st)}</p>
-                                    <p class="text-[10px] text-slate-500">${formatearUsd(d.pendienteUsd)}</p>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="abrirModalAbono('${d.id}')" class="flex-1 bg-emerald-600 text-white py-1.5 rounded-xl text-[11px] font-bold">💵 Abonar</button>
+                                    <button type="button" onclick="prepararSumarAFiado('${d.id}')" class="flex-1 bg-blue-100 text-blue-900 border border-blue-200 py-1.5 rounded-xl text-[11px] font-bold">➕ Sumar</button>
+                                    <button type="button" onclick="enviarCobroWhatsApp('${d.id}')" class="flex-1 bg-green-50 text-green-800 border border-green-200 py-1.5 rounded-xl text-[11px] font-bold">📲 Cobrar</button>
                                 </div>
                             </div>
-                            <div class="flex gap-2">
-                                <button type="button" onclick="abrirModalAbono('${d.id}')" class="flex-1 bg-emerald-600 text-white py-1.5 rounded-xl text-[11px] font-bold">💵 Abonar</button>
-                                <button type="button" onclick="enviarCobroWhatsApp('${d.id}')" class="flex-1 bg-green-50 text-green-800 border border-green-200 py-1.5 rounded-xl text-[11px] font-bold">📲 WhatsApp</button>
-                            </div>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('') + (pendientes.length > limiteFiadosMostrados
+                        ? `<button type="button" onclick="limiteFiadosMostrados+=8; renderDeudasYVentas();" class="w-full py-2 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition">⬇️ Ver más fiados (${pendientes.length - limiteFiadosMostrados} restantes)</button>`
+                        : '');
                 }
             }
 
             if (listaVentas) {
-                const ventas = (st.ventas || []).slice(0, 15);
+                const todasVentas = st.ventas || [];
+                const ventas = todasVentas.slice(0, limiteVentasMostrados);
                 const dOps = I18N[currentLang] || I18N.es;
+                const ahoraMs = obtenerHoraSeguraMs().nowMs;
                 if (ventas.length === 0) {
                     listaVentas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dOps.dyn_no_ops || 'Aún no hay operaciones registradas.'}</div>`;
                 } else {
                     listaVentas.innerHTML = ventas.map(v => {
                         const badgeColor = v.tipo === 'devolucion' ? 'bg-rose-100 text-rose-800' : (v.tipo === 'fiado' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
-                        const cliLabel = v.comprador && v.comprador.nombre ? ` • ${v.comprador.nombre}` : '';
+                        const cliLabel = v.comprador && v.comprador.nombre ? ` • ${v.comprador.nombre}` : (v.cliente ? ` • ${v.cliente}` : '');
+                        const puedeAnular = v.tipo !== 'devolucion' && (ahoraMs - (v.fecha || 0)) <= UN_DIA_MS;
+                        const accionAnularHtml = puedeAnular
+                            ? `<button type="button" onclick="anularVentaReciente('${v.id}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg text-[10px] font-bold">${(I18N[currentLang] && I18N[currentLang].btn_void_sale) || '↩️ Anular'}</button>`
+                            : (v.tipo !== 'devolucion' ? `<span class="text-[9px] text-slate-400 font-semibold px-1.5 py-0.5 bg-slate-100 rounded">Solo devolución</span>` : '');
                         return `
                             <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center gap-2">
                                 <div class="min-w-0">
@@ -6596,14 +6804,16 @@
                                         <p class="text-xs font-black text-slate-900">${formatearLocal(v.totalUsd, st)}</p>
                                         <p class="text-[10px] text-slate-500">${formatearUsd(v.totalUsd)}</p>
                                     </div>
-                                    <div class="flex gap-1">
+                                    <div class="flex gap-1 items-center">
                                         <button type="button" onclick="abrirModalTicket('${v.id}')" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">🧾 Ticket</button>
-                                        ${v.tipo !== 'devolucion' ? `<button type="button" onclick="anularVentaReciente('${v.id}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg text-[10px] font-bold">${(I18N[currentLang] && I18N[currentLang].btn_void_sale) || '↩️ Anular'}</button>` : ''}
+                                        ${accionAnularHtml}
                                     </div>
                                 </div>
                             </div>
                         `;
-                    }).join('');
+                    }).join('') + (todasVentas.length > limiteVentasMostrados
+                        ? `<button type="button" onclick="limiteVentasMostrados+=8; renderDeudasYVentas();" class="w-full py-2 text-xs font-bold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">⬇️ Ver más operaciones (${todasVentas.length - limiteVentasMostrados} restantes)</button>`
+                        : '');
                 }
             }
         }
@@ -6710,7 +6920,8 @@
 
             const lista = document.getElementById('lista-finanzas');
             if (!lista) return;
-            const fin = (st.finanzas || []).slice(0, 25);
+            const todasFin = st.finanzas || [];
+            const fin = todasFin.slice(0, limiteFinanzasMostrados);
             if (fin.length === 0) {
                 const dCaj = I18N[currentLang] || I18N.es;
                 lista.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dCaj.dyn_no_cash || 'Sin movimientos registrados.'}</div>`;
@@ -6747,7 +6958,9 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (todasFin.length > limiteFinanzasMostrados
+                ? `<button type="button" onclick="limiteFinanzasMostrados+=10; renderCaja();" class="w-full py-2 text-xs font-bold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">⬇️ Ver más movimientos (${todasFin.length - limiteFinanzasMostrados} restantes)</button>`
+                : '');
         }
 
         function generarQRPorRol() {
@@ -7384,6 +7597,24 @@
                 }
             });
 
+            const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+            (st.deudas || []).forEach(d => {
+                if ((parseFloat(d.pendienteUsd) || 0) > 0.001 && d.fechaPago) {
+                    const fPago = new Date(d.fechaPago + 'T00:00:00');
+                    const diffDias = Math.ceil((fPago - hoy) / UN_DIA_MS);
+                    const keyFiado = `fiado_due_${d.id}_${hoyIso}`;
+                    if (diffDias <= 0 && !confirmadas.has(keyFiado)) {
+                        alertas.push({
+                            key: keyFiado,
+                            deudaId: d.id,
+                            texto: diffDias === 0
+                                ? `⏰ Fiado vence HOY: ${d.cliente} debe ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)}).`
+                                : `🚨 Fiado VENCIDO hace ${Math.abs(diffDias)} día(s): ${d.cliente} debe ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)}).`
+                        });
+                    }
+                }
+            });
+
             if (alertas.length === 0) {
                 panel.classList.add('hidden');
                 panel.innerHTML = '';
@@ -7394,7 +7625,10 @@
             panel.innerHTML = alertas.map(al => `
                 <div class="bg-amber-50 border border-amber-300 text-amber-950 p-3 rounded-2xl flex items-center justify-between gap-2 text-xs">
                     <span class="font-bold">${al.texto}</span>
-                    <button type="button" onclick="confirmarAlertaAnclada('${al.key}')" class="bg-amber-500 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px] shrink-0">OK</button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${al.deudaId ? `<button type="button" onclick="enviarCobroWhatsApp('${al.deudaId}')" class="bg-emerald-600 text-white font-extrabold px-2.5 py-1 rounded-lg text-[11px]">📲 Cobrar</button>` : ''}
+                        <button type="button" onclick="confirmarAlertaAnclada('${al.key}')" class="bg-amber-500 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[11px]">OK</button>
+                    </div>
                 </div>
             `).join('');
         }
