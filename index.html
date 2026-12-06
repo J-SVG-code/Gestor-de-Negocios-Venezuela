@@ -45,14 +45,14 @@
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-300 space-y-4 text-center">
             <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl mx-auto font-black">🏪</div>
             <div class="space-y-1">
-                <h3 class="text-base font-black text-slate-900">Negocio Cerrado en Este Momento</h3>
+                <h3 data-i18n="closed_modal_title" class="text-base font-black text-slate-900">Negocio Cerrado en Este Momento</h3>
                 <p id="cerrado-horario-biz-name" class="text-xs font-bold text-blue-900"></p>
             </div>
-            <p id="cerrado-horario-motivo" class="text-xs text-slate-600 leading-relaxed">
+            <p id="cerrado-horario-motivo" data-i18n="closed_modal_desc" class="text-xs text-slate-600 leading-relaxed">
                 El negocio físico se encuentra cerrado. Mientras esté cerrado, el personal operativo no puede registrar ventas, modificar inventario ni mover caja.
             </p>
             <div class="space-y-2 pt-1">
-                <button id="btn-abrir-negocio-desde-modal" type="button" onclick="abrirNegocioDesdeModalCerrado()" class="hidden w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs hover:bg-emerald-700 transition">
+                <button id="btn-abrir-negocio-desde-modal" type="button" onclick="abrirNegocioDesdeModalCerrado()" data-i18n="btn_open_biz_now" class="hidden w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs hover:bg-emerald-700 transition">
                     🔓 Abrir Negocio Ahora
                 </button>
                 <button type="button" onclick="cerrarSesion()" data-i18n="btn_logout" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-200 transition">
@@ -77,7 +77,7 @@
                 <button id="btn-ir-suscripcion-bloqueo" type="button" onclick="irASuscripcionDesdeBloqueo()" data-i18n="btn_go_subscription" class="w-full bg-blue-900 text-white font-extrabold py-3 rounded-xl text-xs hover:bg-blue-800 transition">
                     💳 Ir a Suscripción y Pago Móvil
                 </button>
-                <button id="btn-revalidar-hora-bloqueo" type="button" onclick="revalidarHoraYEstadoNube()" class="hidden w-full bg-amber-100 text-amber-950 font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-200 transition">
+                <button id="btn-revalidar-hora-bloqueo" type="button" onclick="revalidarHoraYEstadoNube()" data-i18n="btn_sync_date_cloud" class="hidden w-full bg-amber-100 text-amber-950 font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-200 transition">
                     🔄 Sincronizar Fecha y Estado con Internet
                 </button>
                 <button type="button" onclick="cerrarSesion()" data-i18n="btn_logout" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs hover:bg-slate-200 transition">
@@ -106,18 +106,18 @@
     <div id="modal-ticket-preview" class="fixed inset-0 bg-slate-900/75 z-[82] flex items-center justify-center p-4 hidden overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3 my-auto">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">🧾 Comprobante / Ticket de Venta</h3>
+                <h3 data-i18n="ticket_modal_title" class="text-sm font-extrabold text-slate-900">🧾 Comprobante / Ticket de Venta</h3>
                 <button type="button" onclick="cerrarModalTicket()" class="text-slate-500 font-bold px-2">✕</button>
             </div>
             <div id="ticket-visual-preview" class="bg-amber-50/40 border border-dashed border-slate-300 rounded-xl p-3.5 font-mono text-[11px] text-slate-800 space-y-1 max-h-[55vh] overflow-y-auto"></div>
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="imprimirTicketActual()" class="bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-slate-800 transition">
+                <button type="button" onclick="imprimirTicketActual()" data-i18n="btn_print_ticket" class="bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-slate-800 transition">
                     🖨️ Imprimir Ticket
                 </button>
-                <button type="button" onclick="enviarTicketWhatsAppActual()" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-emerald-700 transition">
+                <button type="button" onclick="enviarTicketWhatsAppActual()" data-i18n="btn_send_wa" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-emerald-700 transition">
                     📲 Enviar WhatsApp
                 </button>
-                <button type="button" onclick="descargarTicketTxtActual()" class="col-span-2 bg-blue-50 text-blue-900 border border-blue-200 font-bold py-2 rounded-xl text-xs hover:bg-blue-100 transition">
+                <button type="button" onclick="descargarTicketTxtActual()" data-i18n="btn_save_ticket" class="col-span-2 bg-blue-50 text-blue-900 border border-blue-200 font-bold py-2 rounded-xl text-xs hover:bg-blue-100 transition">
                     💾 Guardar Ticket en Dispositivo
                 </button>
             </div>
@@ -129,7 +129,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 my-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <div>
-                    <h3 class="text-sm font-extrabold text-slate-900">🎛️ Permisos Individuales</h3>
+                    <h3 data-i18n="perm_modal_title" class="text-sm font-extrabold text-slate-900">🎛️ Permisos Individuales</h3>
                     <p id="perm-miembro-subtitulo" class="text-[11px] text-slate-500 font-semibold"></p>
                 </div>
                 <button type="button" onclick="cerrarModalPermisosMiembro()" class="text-slate-500 font-bold px-2">✕</button>
@@ -137,45 +137,45 @@
             <input type="hidden" id="perm-miembro-index">
             <div class="space-y-2 text-xs">
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">📊 Ver Inicio y Gráficas</span>
+                    <span data-i18n="pm_home" class="font-bold text-slate-800">📊 Ver Inicio y Gráficas</span>
                     <input type="checkbox" id="pmi-inicio" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 cursor-pointer">
-                    <span class="font-bold text-amber-950">💼 Ver Dinero / Caja / Ganancias en Inicio</span>
+                    <span data-i18n="pm_money" class="font-bold text-amber-950">💼 Ver Dinero / Caja / Ganancias en Inicio</span>
                     <input type="checkbox" id="pmi-ver-dinero" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">📦 Acceso a Inventario y Precios</span>
+                    <span data-i18n="pm_inv" class="font-bold text-slate-800">📦 Acceso a Inventario y Precios</span>
                     <input type="checkbox" id="pmi-inventario" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">🤝 Realizar Ventas, Fiados y Devoluciones</span>
+                    <span data-i18n="pm_sales" class="font-bold text-slate-800">🤝 Realizar Ventas, Fiados y Devoluciones</span>
                     <input type="checkbox" id="pmi-ventas" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">💰 Acceso a Caja Multimoneda, Nómina y Dañados</span>
+                    <span data-i18n="pm_cash" class="font-bold text-slate-800">💰 Acceso a Caja Multimoneda, Nómina y Dañados</span>
                     <input type="checkbox" id="pmi-caja" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">🔗 Sincronizar Equipo por QR</span>
+                    <span data-i18n="pm_sync" class="font-bold text-slate-800">🔗 Sincronizar Equipo por QR</span>
                     <input type="checkbox" id="pmi-sync" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">📄 Descargar Reportes PDF</span>
+                    <span data-i18n="pm_pdf" class="font-bold text-slate-800">📄 Descargar Reportes PDF</span>
                     <input type="checkbox" id="pmi-pdf" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 cursor-pointer">
-                    <span class="font-bold text-emerald-950">🏪 Autorizar Abrir / Cerrar el Negocio</span>
+                    <span data-i18n="pm_open_close" class="font-bold text-emerald-950">🏪 Autorizar Abrir / Cerrar el Negocio</span>
                     <input type="checkbox" id="pmi-abrir-cerrar" class="w-4 h-4 rounded">
                 </label>
                 <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border cursor-pointer">
-                    <span class="font-bold text-slate-800">💳 Ver Sección de Suscripción</span>
+                    <span data-i18n="pm_sub" class="font-bold text-slate-800">💳 Ver Sección de Suscripción</span>
                     <input type="checkbox" id="pmi-suscripcion" class="w-4 h-4 rounded">
                 </label>
             </div>
             <div class="flex gap-2 pt-2">
-                <button type="button" onclick="cerrarModalPermisosMiembro()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
-                <button type="button" onclick="guardarPermisosMiembroIndividual()" class="flex-1 bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs">Guardar Permisos</button>
+                <button type="button" onclick="cerrarModalPermisosMiembro()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                <button type="button" onclick="guardarPermisosMiembroIndividual()" data-i18n="btn_save_perms" class="flex-1 bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs">Guardar Permisos</button>
             </div>
         </div>
     </div>
@@ -255,7 +255,7 @@
             </div>
             <div id="abono-ref-box" class="hidden">
                 <label data-i18n="lbl_ref_req" class="block text-[11px] font-bold text-slate-700 mb-1">Número de Referencia *</label>
-                <input type="text" id="abono-ref-input" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 00491827">
+                <input type="text" id="abono-ref-input" data-i18n-placeholder="ph_ref_ex" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 00491827">
             </div>
             <div>
                 <label data-i18n="lbl_installment_amount" class="block text-[11px] font-bold text-slate-700 mb-1">Monto del Abono *</label>
@@ -272,30 +272,30 @@
     <div id="modal-pago-proveedor" class="fixed inset-0 bg-slate-900/70 z-[75] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-3">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">🚚 Pagar / Abonar a Proveedor</h3>
+                <h3 data-i18n="pay_prov_title" class="text-sm font-extrabold text-slate-900">🚚 Pagar / Abonar a Proveedor</h3>
                 <button type="button" onclick="cerrarModalPagoProveedor()" class="text-slate-500 font-bold px-2">✕</button>
             </div>
             <input type="hidden" id="pago-prov-id">
             <p id="pago-prov-info" class="text-xs text-slate-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200"></p>
             <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">¿Con qué dinero pagas al proveedor? *</label>
+                <label data-i18n="lbl_prov_pay_source" class="block text-[11px] font-bold text-slate-700 mb-1">¿Con qué dinero pagas al proveedor? *</label>
                 <select id="pago-prov-cuenta" onchange="toggleRefPagoProveedor(this.value)" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
-                    <option value="efectivo_local">💵 Efectivo Moneda Local (Caja)</option>
-                    <option value="efectivo_usd">💲 Efectivo en Dólares USD (Caja)</option>
-                    <option value="banco">🏦 Dinero en Cuenta de Banco</option>
+                    <option value="efectivo_local" data-i18n="opt_cash_local_box">💵 Efectivo Moneda Local (Caja)</option>
+                    <option value="efectivo_usd" data-i18n="opt_cash_usd_box">💲 Efectivo en Dólares USD (Caja)</option>
+                    <option value="banco" data-i18n="opt_bank_acc">🏦 Dinero en Cuenta de Banco</option>
                 </select>
             </div>
             <div id="pago-prov-ref-box" class="hidden">
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Referencia Bancaria (Opcional)</label>
-                <input type="text" id="pago-prov-ref" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 00918273">
+                <label data-i18n="lbl_bank_ref_opt" class="block text-[11px] font-bold text-slate-700 mb-1">Referencia Bancaria (Opcional)</label>
+                <input type="text" id="pago-prov-ref" data-i18n-placeholder="ph_ref_ex" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 00918273">
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Monto a Pagar (en la moneda seleccionada) *</label>
+                <label data-i18n="lbl_pay_amount_sel" class="block text-[11px] font-bold text-slate-700 mb-1">Monto a Pagar (en la moneda seleccionada) *</label>
                 <input type="number" step="0.01" id="pago-prov-monto" class="w-full p-2.5 text-sm border-2 border-slate-300 rounded-xl" placeholder="0.00">
             </div>
             <div class="flex gap-2 pt-1">
-                <button type="button" onclick="cerrarModalPagoProveedor()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
-                <button type="button" onclick="confirmarPagoProveedor()" class="flex-1 bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs">Registrar Pago</button>
+                <button type="button" onclick="cerrarModalPagoProveedor()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                <button type="button" onclick="confirmarPagoProveedor()" data-i18n="btn_reg_pay" class="flex-1 bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs">Registrar Pago</button>
             </div>
         </div>
     </div>
@@ -313,7 +313,7 @@
             </p>
             <div>
                 <label data-i18n="lbl_message" class="block text-[11px] font-bold text-slate-700 mb-1">Mensaje / Detalle *</label>
-                <textarea id="soporte-mensaje-input" rows="4" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl" placeholder="Escribe tu sugerencia o solicita la eliminación completa de tus datos..."></textarea>
+                <textarea id="soporte-mensaje-input" rows="4" data-i18n-placeholder="ph_support_msg" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl" placeholder="Escribe tu sugerencia o solicita la eliminación completa de tus datos..."></textarea>
             </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="cerrarModalSoporte()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
@@ -352,7 +352,7 @@
                 <div class="space-y-2.5 pt-2">
                     <button type="button" onclick="irPasoAuth('register-1')" data-i18n="btn_start" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm hover:bg-slate-800 transition shadow-md">Empezar (Crear Cuenta Nueva)</button>
                     <button type="button" onclick="irPasoAuth('login')" data-i18n="btn_have_account" class="w-full bg-white text-slate-900 border-2 border-slate-900 font-bold py-3 rounded-2xl text-sm hover:bg-slate-50 transition">Ya tengo una cuenta</button>
-                    <p class="text-[11px] text-center text-slate-500 pt-1">¿Eres empleado o socio? Crea tu cuenta o inicia sesión primero para unirte por QR o ID.</p>
+                    <p data-i18n="welcome_team_hint" class="text-[11px] text-center text-slate-500 pt-1">¿Eres empleado o socio? Crea tu cuenta o inicia sesión primero para unirte por QR o ID.</p>
                 </div>
                 <p data-i18n="dev_credit" class="text-[10px] text-center text-slate-400">Desarrollado por Joelvy José Salazar Vargas</p>
             </div>
@@ -371,11 +371,11 @@
                 <div class="space-y-3 pt-2">
                     <div>
                         <label data-i18n="lbl_email" class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico *</label>
-                        <input type="email" id="reg-email" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl focus:border-slate-900 outline-none" placeholder="ejemplo@correo.com">
+                        <input type="email" id="reg-email" data-i18n-placeholder="ph_email" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl focus:border-slate-900 outline-none" placeholder="ejemplo@correo.com">
                     </div>
                     <div>
                         <label data-i18n="lbl_pass" class="block text-xs font-bold text-slate-700 mb-1">Contraseña Segura *</label>
-                        <input type="password" id="reg-pass" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl focus:border-slate-900 outline-none" placeholder="Mínimo 6 caracteres">
+                        <input type="password" id="reg-pass" data-i18n-placeholder="ph_pass_min" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl focus:border-slate-900 outline-none" placeholder="Mínimo 6 caracteres">
                     </div>
                     <label class="flex items-start gap-2.5 pt-1 cursor-pointer">
                         <input type="checkbox" id="reg-terms" class="mt-1 w-4 h-4 rounded border-slate-400">
@@ -389,7 +389,7 @@
             </div>
             <div class="space-y-2 mt-6">
                 <button type="button" onclick="registrarCuentaCorreo()" data-i18n="btn_continue" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">Continuar</button>
-                <button type="button" onclick="irPasoAuth('login')" class="w-full bg-white text-blue-800 border border-blue-200 font-bold py-2.5 rounded-2xl text-xs hover:bg-blue-50 transition">
+                <button type="button" onclick="irPasoAuth('login')" data-i18n="btn_already_have_login" class="w-full bg-white text-blue-800 border border-blue-200 font-bold py-2.5 rounded-2xl text-xs hover:bg-blue-50 transition">
                     ¿Ya tienes cuenta? Inicia sesión para continuar
                 </button>
             </div>
@@ -418,14 +418,14 @@
         <div id="auth-step-register-2" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full w-full"></div></div>
-                <h2 class="text-xl font-extrabold text-slate-900">¿Cómo usarás GestorPro?</h2>
-                <p class="text-xs text-slate-500">Elige si vas a registrar un negocio propio o si te vas a unir como empleado o socio a un negocio ya existente.</p>
+                <h2 data-i18n="reg2_how_title" class="text-xl font-extrabold text-slate-900">¿Cómo usarás GestorPro?</h2>
+                <p data-i18n="reg2_how_sub" class="text-xs text-slate-500">Elige si vas a registrar un negocio propio o si te vas a unir como empleado o socio a un negocio ya existente.</p>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="tab-reg2-dueno" onclick="cambiarModoRegistro2('dueno')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm">
+                    <button type="button" id="tab-reg2-dueno" onclick="cambiarModoRegistro2('dueno')" data-i18n="tab_im_owner" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm">
                         👑 Soy Dueño
                     </button>
-                    <button type="button" id="tab-reg2-equipo" onclick="cambiarModoRegistro2('equipo')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-900 border border-blue-200">
+                    <button type="button" id="tab-reg2-equipo" onclick="cambiarModoRegistro2('equipo')" data-i18n="tab_im_team" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-900 border border-blue-200">
                         👷 Empleado / Socio
                     </button>
                 </div>
@@ -434,30 +434,30 @@
                     <p data-i18n="biz_setup_sub" class="text-xs text-slate-500">Se asignará un ID único a tu negocio y 15 días gratis de prueba desde la fecha de ingreso.</p>
                     <div>
                         <label data-i18n="lbl_biz_name" class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu negocio *</label>
-                        <input type="text" id="reg-biz-name" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. Bodega La Esperanza">
+                        <input type="text" id="reg-biz-name" data-i18n-placeholder="ph_biz_name" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. Bodega La Esperanza">
                     </div>
                     <div>
                         <label data-i18n="lbl_biz_rif" class="block text-xs font-bold text-slate-700 mb-1">Cédula o RIF del negocio *</label>
-                        <input type="text" id="reg-biz-rif" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. J-40123456-9 o V-18456789">
+                        <input type="text" id="reg-biz-rif" data-i18n-placeholder="ph_biz_doc" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="Ej. J-40123456-9 o V-18456789">
                     </div>
                 </div>
 
                 <div id="box-reg2-equipo" class="hidden space-y-3 pt-1 bg-blue-50/70 border border-blue-200 p-4 rounded-2xl">
-                    <p class="text-xs text-blue-950 font-semibold leading-relaxed">
+                    <p data-i18n="reg2_team_desc" class="text-xs text-blue-950 font-semibold leading-relaxed">
                         Conéctate directamente al negocio de tu jefe o socio escaneando su QR o ingresando el ID del negocio (no necesitas crear un negocio propio).
                     </p>
-                    <button type="button" onclick="iniciarFlujoQRRegistroObligatorio()" class="w-full bg-blue-800 text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-900 transition flex items-center justify-center gap-2 shadow">
+                    <button type="button" onclick="iniciarFlujoQRRegistroObligatorio()" data-i18n="btn_scan_biz_qr" class="w-full bg-blue-800 text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-900 transition flex items-center justify-center gap-2 shadow">
                         📷 Escanear QR del Negocio
                     </button>
                     <div class="pt-2 border-t border-blue-200 space-y-2">
-                        <label class="block text-[11px] font-bold text-slate-700">O ingresa el ID del Negocio (ej. BIZ-XXXX) *</label>
+                        <label data-i18n="lbl_or_enter_biz_id" class="block text-[11px] font-bold text-slate-700">O ingresa el ID del Negocio (ej. BIZ-XXXX) *</label>
                         <input type="text" id="reg2-manual-store-id" class="w-full p-2.5 text-xs border rounded-xl font-mono uppercase bg-white" placeholder="BIZ-...">
-                        <label class="block text-[11px] font-bold text-slate-700">Rol a solicitar *</label>
+                        <label data-i18n="lbl_role_to_request" class="block text-[11px] font-bold text-slate-700">Rol a solicitar *</label>
                         <select id="reg2-manual-join-role" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
-                            <option value="empleado">👷 Empleado</option>
-                            <option value="socio">🤝 Socio (Solo Plan 3)</option>
+                            <option value="empleado" data-i18n="opt_employee">👷 Empleado</option>
+                            <option value="socio" data-i18n="opt_partner_p3">🤝 Socio (Solo Plan 3)</option>
                         </select>
-                        <button type="button" onclick="procesarCodigoManualDesdeReg2()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">
+                        <button type="button" onclick="procesarCodigoManualDesdeReg2()" data-i18n="btn_send_req_id" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">
                             Enviar Solicitud con este ID
                         </button>
                     </div>
@@ -469,21 +469,21 @@
         <div id="auth-step-qr-waiting" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4 my-auto text-center bg-white p-6 rounded-3xl shadow-xl border border-blue-100">
                 <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center text-3xl mx-auto animate-pulse">⏳</div>
-                <h2 class="text-lg font-extrabold text-slate-900">Solicitud de Ingreso Enviada</h2>
+                <h2 data-i18n="qr_wait_title" class="text-lg font-extrabold text-slate-900">Solicitud de Ingreso Enviada</h2>
                 <p id="qr-waiting-detalle" class="text-xs text-slate-600 leading-relaxed">
                     Tu solicitud fue enviada al dueño del negocio y se notificó a su correo. Apenas el dueño acepte tu ingreso, entrarás automáticamente.
                 </p>
-                <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-[11px] text-blue-950 font-semibold">
+                <div data-i18n="qr_wait_hint" class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-[11px] text-blue-950 font-semibold">
                     Puedes dejar esta pantalla abierta o verificar manualmente si el dueño ya aceptó.
                 </div>
                 <div class="space-y-2 pt-2">
-                    <button type="button" onclick="verificarEstadoSolicitudQRManual()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs hover:bg-emerald-700 transition">
+                    <button type="button" onclick="verificarEstadoSolicitudQRManual()" data-i18n="btn_check_accepted" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs hover:bg-emerald-700 transition">
                         🔄 Verificar si ya fui aceptado
                     </button>
-                    <button type="button" id="btn-notificar-dueno-qr-email" onclick="abrirCorreoNotificacionQR()" class="w-full bg-blue-900 text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-800 transition">
+                    <button type="button" id="btn-notificar-dueno-qr-email" onclick="abrirCorreoNotificacionQR()" data-i18n="btn_notify_owner_email" class="w-full bg-blue-900 text-white font-bold py-3 rounded-xl text-xs hover:bg-blue-800 transition">
                         ✉️ Enviar Aviso al Correo del Dueño
                     </button>
-                    <button type="button" onclick="cancelarEsperaQR()" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+                    <button type="button" onclick="cancelarEsperaQR()" data-i18n="btn_cancel_back" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
                         ← Cancelar y Volver
                     </button>
                 </div>
@@ -501,7 +501,7 @@
                 <div class="space-y-3 pt-2">
                     <div>
                         <label data-i18n="lbl_email" class="block text-xs font-bold text-slate-700 mb-1">Correo Electrónico</label>
-                        <input type="email" id="login-email" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="ejemplo@correo.com">
+                        <input type="email" id="login-email" data-i18n-placeholder="ph_email" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="ejemplo@correo.com">
                     </div>
                     <div>
                         <label data-i18n="lbl_pass" class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
@@ -522,7 +522,7 @@
                 <p data-i18n="rec_sub" class="text-xs text-slate-500">Ingresa tu correo electrónico registrado para recibir el enlace de restablecimiento.</p>
                 <div>
                     <label data-i18n="lbl_email" class="block text-xs font-bold text-slate-700 mb-1">Correo electrónico registrado</label>
-                    <input type="email" id="rec-target-input" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="ejemplo@correo.com">
+                    <input type="email" id="rec-target-input" data-i18n-placeholder="ph_email" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl" placeholder="ejemplo@correo.com">
                 </div>
                 <button type="button" onclick="enviarCodigoRecuperacion()" data-i18n="btn_send_reset" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl text-xs">Enviar Enlace de Recuperación</button>
                 <div id="rec-code-box" class="hidden space-y-3 pt-2 border-t border-slate-200">
@@ -626,11 +626,11 @@
 
             <div class="flex items-center gap-2">
                 <nav class="hidden lg:flex items-center gap-1 text-xs">
-                    <button type="button" id="top-nav-inicio" onclick="navegarSeccion('inicio')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📊 Inicio</button>
-                    <button type="button" id="top-nav-inventario" onclick="navegarSeccion('inventario')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📦 Inventario</button>
-                    <button type="button" id="top-nav-ventas" onclick="navegarSeccion('ventas')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">🤝 Ventas</button>
-                    <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
-                    <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
+                    <button type="button" id="top-nav-inicio" onclick="navegarSeccion('inicio')" data-i18n="top_home" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📊 Inicio</button>
+                    <button type="button" id="top-nav-inventario" onclick="navegarSeccion('inventario')" data-i18n="top_inv" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📦 Inventario</button>
+                    <button type="button" id="top-nav-ventas" onclick="navegarSeccion('ventas')" data-i18n="top_sales" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">🤝 Ventas</button>
+                    <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" data-i18n="top_cash" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
+                    <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" data-i18n="top_settings" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
                 </nav>
                 <button type="button" onclick="toggleMenuLateral(true)" aria-label="Menú" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex flex-col items-center justify-center gap-1 w-10 h-10 shrink-0">
                     <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
@@ -642,12 +642,12 @@
     </header>
 
     <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
-    <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 pb-12 hidden">
+    <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 pb-24 lg:pb-12 hidden">
 
         <div id="banner-solicitudes-qr-inicio" class="hidden mb-4 bg-indigo-50 border-2 border-indigo-500 text-indigo-950 p-3.5 rounded-2xl shadow-md space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-black">🔔 Solicitud de Ingreso (Empleado / Socio)</span>
-                <button type="button" onclick="navegarSeccion('sincronizar')" class="text-[10px] bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg">Ir a Sincronizar</button>
+                <span data-i18n="banner_join_req" class="text-xs font-black">🔔 Solicitud de Ingreso (Empleado / Socio)</span>
+                <button type="button" onclick="navegarSeccion('sincronizar')" data-i18n="btn_go_sync" class="text-[10px] bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg">Ir a Sincronizar</button>
             </div>
             <div id="lista-solicitudes-qr-inicio" class="space-y-1.5"></div>
         </div>
@@ -657,8 +657,8 @@
 
             <div id="banner-aviso-vencimiento-3d" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-2xl shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-black">⏰ Recordatorio de Pago (Vence en ≤ 3 días)</span>
-                    <button type="button" onclick="navegarSeccion('suscripcion')" class="text-[10px] bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-lg">Pagar</button>
+                    <span data-i18n="banner_due_3d" class="text-xs font-black">⏰ Recordatorio de Pago (Vence en ≤ 3 días)</span>
+                    <button type="button" onclick="navegarSeccion('suscripcion')" data-i18n="btn_pay_short" class="text-[10px] bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-lg">Pagar</button>
                 </div>
                 <p id="texto-aviso-vencimiento-3d" class="text-[11px] leading-relaxed"></p>
             </div>
@@ -676,7 +676,7 @@
                         <span id="res-vencimiento-texto" class="text-right font-bold">--</span>
                     </div>
                     <div class="flex justify-between items-center text-[11px] bg-black/25 px-3 py-1.5 rounded-xl border border-white/10">
-                        <span class="text-blue-200 font-bold">⏳ Tiempo para bloqueo:</span>
+                        <span data-i18n="lbl_time_to_lock" class="text-blue-200 font-bold">⏳ Tiempo para bloqueo:</span>
                         <span id="res-countdown-bloqueo" class="font-mono font-black text-amber-300">--d --h --m --s</span>
                     </div>
 
@@ -706,7 +706,7 @@
                             <div class="flex justify-between"><span data-i18n="lbl_cash_usd">💲 Efectivo en Dólares (USD):</span> <span id="res-caja-usd" class="font-bold text-emerald-300">$0.00</span></div>
                             <div class="flex justify-between"><span data-i18n="lbl_bank">🏦 Cuenta de Banco:</span> <span id="res-caja-banco" class="font-bold text-sky-300">$0.00</span></div>
                             <div class="flex justify-between border-t border-white/15 pt-1 mt-1"><span data-i18n="lbl_receivable">⏳ Por Cobrar (Clientes Fiados):</span> <span id="res-deudas" class="font-bold text-emerald-200">$0.00</span></div>
-                            <div class="flex justify-between"><span>🚚 Por Pagar (Deudas Proveedores):</span> <span id="res-deudas-proveedores" class="font-bold text-red-300">$0.00</span></div>
+                            <div class="flex justify-between"><span data-i18n="lbl_payable_prov">🚚 Por Pagar (Deudas Proveedores):</span> <span id="res-deudas-proveedores" class="font-bold text-red-300">$0.00</span></div>
                             <div class="flex justify-between"><span data-i18n="lbl_losses">⚠️ Pérdidas (Dañados/Mermas):</span> <span id="res-perdidas-danados" class="font-bold text-rose-300">$0.00</span></div>
                             <div class="flex justify-between"><span data-i18n="lbl_stock_to_sell">📦 Mercancía por Vender:</span> <span id="res-falta-vender" class="font-bold text-amber-200">$0.00</span></div>
                         </div>
@@ -717,6 +717,7 @@
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h3 data-i18n="chart_title" class="text-xs font-extrabold text-slate-800">📈 Ingresos, Gastos y Ganancias/Pérdidas</h3>
                         <select id="inicio-rango-grafica" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
+                            <option value="hoy" data-i18n="range_today">Hoy</option>
                             <option value="semana" data-i18n="range_week">Última semana</option>
                             <option value="mes" selected data-i18n="range_month">Último mes</option>
                             <option value="año" data-i18n="range_year">Último año</option>
@@ -732,7 +733,8 @@
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <h3 data-i18n="top_title" class="text-xs font-extrabold text-slate-800">🏆 Más Vendidos y Mayor Ganancia</h3>
                             <select id="inicio-rango-top" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
-                                <option value="semana" data-i18n="range_week">Última semana</option>
+                                <option value="hoy" data-i18n="range_today">Hoy</option>
+                            <option value="semana" data-i18n="range_week">Última semana</option>
                                 <option value="mes" selected data-i18n="range_month">Último mes</option>
                                 <option value="año" data-i18n="range_year">Último año</option>
                             </select>
@@ -779,42 +781,36 @@
                 </div>
 
                 <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl space-y-2 text-xs">
-                    <label class="block text-[11px] font-extrabold text-emerald-950">💳 Origen del Pago de esta Compra *</label>
+                    <label data-i18n="lbl_buy_pay_origin" class="block text-[11px] font-extrabold text-emerald-950">💳 Origen del Pago de esta Compra *</label>
                     <select id="prod-origen-pago" onchange="toggleOrigenPagoProducto(this.value); calcularPreviewProducto();" class="w-full p-2.5 text-xs border border-emerald-300 rounded-xl bg-white font-bold text-slate-900 outline-none">
-                        <option value="efectivo_local">💵 Efectivo Moneda Local (Descuenta de Caja Local)</option>
-                        <option value="efectivo_usd">💲 Efectivo en Dólares USD (Descuenta de Caja USD)</option>
-                        <option value="banco">🏦 Dinero en Cuenta de Banco (Descuenta de Banco)</option>
-                        <option value="fiado_proveedor">⏳ Fiado / Crédito con Proveedor (No descuenta caja aún)</option>
+                        <option value="efectivo_local" data-i18n="opt_buy_local">💵 Efectivo Moneda Local (Descuenta de Caja Local)</option>
+                        <option value="efectivo_usd" data-i18n="opt_buy_usd">💲 Efectivo en Dólares USD (Descuenta de Caja USD)</option>
+                        <option value="banco" data-i18n="opt_buy_bank">🏦 Dinero en Cuenta de Banco (Descuenta de Banco)</option>
+                        <option value="fiado_proveedor" data-i18n="opt_buy_credit_prov">⏳ Fiado / Crédito con Proveedor (No descuenta caja aún)</option>
                     </select>
                     <div id="box-prod-fiado-info" class="hidden space-y-2 pt-1 border-t border-emerald-200">
-                        <p class="text-[11px] text-amber-900 font-bold bg-amber-100/80 px-2.5 py-1.5 rounded-lg">
+                        <p data-i18n="msg_buy_credit_prov" class="text-[11px] text-amber-900 font-bold bg-amber-100/80 px-2.5 py-1.5 rounded-lg">
                             ⚠️ Compra fiada: indica el nombre del proveedor abajo para registrar la deuda por pagar.
                         </p>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Abono Inicial al Proveedor (Opcional, en moneda de registro)</label>
+                            <label data-i18n="lbl_init_prov_pay" class="block text-[11px] font-bold text-slate-700 mb-1">Abono Inicial al Proveedor (Opcional, en moneda de registro)</label>
                             <input type="number" step="0.01" id="prod-abono-proveedor" value="0" min="0" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white font-bold" placeholder="0.00">
                         </div>
                         <div id="box-prod-abono-cuenta" class="hidden">
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">¿De dónde sale el abono inicial?</label>
+                            <label data-i18n="lbl_where_init_pay" class="block text-[11px] font-bold text-slate-700 mb-1">¿De dónde sale el abono inicial?</label>
                             <select id="prod-abono-cuenta" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
-                                <option value="efectivo_local">💵 Efectivo Moneda Local</option>
-                                <option value="efectivo_usd">💲 Efectivo en Dólares (USD)</option>
-                                <option value="banco">🏦 Cuenta de Banco</option>
+                                <option value="efectivo_local" data-i18n="pm_local">💵 Efectivo Moneda Local</option>
+                                <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
+                                <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
                 <form id="form-producto" class="space-y-3">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label data-i18n="lbl_barcode" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Barras</label>
-                            <input type="text" id="prod-barcode" class="w-full p-2.5 text-xs border rounded-xl font-mono" placeholder="Ej. 759111222">
-                        </div>
-                        <div>
-                            <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
-                            <input type="text" id="prod-nombre" required class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Arroz Blanco 1kg">
-                        </div>
+                    <div>
+                        <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
+                        <input type="text" id="prod-nombre" required data-i18n-placeholder="ph_prod_name" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Arroz Blanco 1kg">
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
@@ -832,51 +828,62 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-toggle-inv-avanzado" onclick="toggleInvAvanzado()" data-i18n="btn_inv_more_opts" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-between transition">
+                        <span>➕ Más detalles (Código, Foto, Proveedor, Caducidad)</span>
+                    </button>
+
+                    <div id="inv-campos-avanzados" class="hidden space-y-3 pt-1">
                         <div>
-                            <label data-i18n="lbl_expiry" class="block text-[11px] font-bold text-slate-600 mb-1">📅 Fecha Caducidad</label>
-                            <input type="date" id="prod-caducidad" class="w-full p-2 text-xs border rounded-xl bg-white">
+                            <label data-i18n="lbl_barcode" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Barras</label>
+                            <input type="text" id="prod-barcode" data-i18n-placeholder="ph_barcode" class="w-full p-2.5 text-xs border rounded-xl font-mono" placeholder="Ej. 759111222">
                         </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label data-i18n="lbl_expiry" class="block text-[11px] font-bold text-slate-600 mb-1">📅 Fecha Caducidad</label>
+                                <input type="date" id="prod-caducidad" class="w-full p-2 text-xs border rounded-xl bg-white">
+                            </div>
+                            <div>
+                                <label id="lbl-prod-proveedor" data-i18n="lbl_supplier" class="block text-[11px] font-bold text-slate-600 mb-1">🚚 Proveedor</label>
+                                <input type="text" id="prod-proveedor" data-i18n-placeholder="ph_supplier" class="w-full p-2 text-xs border rounded-xl" placeholder="Ej. Distribuidora Central">
+                            </div>
+                        </div>
+
                         <div>
-                            <label id="lbl-prod-proveedor" data-i18n="lbl_supplier" class="block text-[11px] font-bold text-slate-600 mb-1">🚚 Proveedor</label>
-                            <input type="text" id="prod-proveedor" class="w-full p-2 text-xs border rounded-xl" placeholder="Ej. Distribuidora Central">
+                            <label data-i18n="lbl_supplier_phone" class="block text-[11px] font-bold text-slate-600 mb-1">📞 Teléfono del Proveedor</label>
+                            <input type="tel" id="prod-prov-tel" data-i18n-placeholder="ph_phone" class="w-full p-2 text-xs border rounded-xl" placeholder="Ej. +58 414-5550199">
                         </div>
-                    </div>
 
-                    <div>
-                        <label data-i18n="lbl_supplier_phone" class="block text-[11px] font-bold text-slate-600 mb-1">📞 Teléfono del Proveedor</label>
-                        <input type="tel" id="prod-prov-tel" class="w-full p-2 text-xs border rounded-xl" placeholder="Ej. +58 414-5550199">
-                    </div>
+                        <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-xs font-bold text-amber-950 cursor-pointer">
+                            <input type="checkbox" id="prod-seguir-proveedor" class="w-4 h-4 rounded">
+                            <span data-i18n="chk_same_supplier">Seguir agregando más productos para este mismo proveedor</span>
+                        </label>
 
-                    <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-xs font-bold text-amber-950 cursor-pointer">
-                        <input type="checkbox" id="prod-seguir-proveedor" class="w-4 h-4 rounded">
-                        <span data-i18n="chk_same_supplier">Seguir agregando más productos para este mismo proveedor</span>
-                    </label>
-
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                        <p data-i18n="lbl_prod_photo" class="text-[11px] font-bold text-slate-700">🖼️ Imagen del Producto (Opcional)</p>
-                        <div class="flex gap-2">
-                            <label class="flex-1 bg-blue-600 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
-                                <span data-i18n="btn_take_photo">📸 Tomar Foto</span>
-                                <input type="file" accept="image/*" capture="environment" onchange="procesarImagenProducto(event)" class="hidden">
-                            </label>
-                            <label class="flex-1 bg-slate-800 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
-                                <span data-i18n="btn_gallery">🖼️ Galería</span>
-                                <input type="file" accept="image/*" onchange="procesarImagenProducto(event)" class="hidden">
-                            </label>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <p data-i18n="lbl_prod_photo" class="text-[11px] font-bold text-slate-700">🖼️ Imagen del Producto (Opcional)</p>
+                            <div class="flex gap-2">
+                                <label class="flex-1 bg-blue-600 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    <span data-i18n="btn_take_photo">📸 Tomar Foto</span>
+                                    <input type="file" accept="image/*" capture="environment" onchange="procesarImagenProducto(event)" class="hidden">
+                                </label>
+                                <label class="flex-1 bg-slate-800 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    <span data-i18n="btn_gallery">🖼️ Galería</span>
+                                    <input type="file" accept="image/*" onchange="procesarImagenProducto(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div id="prod-img-preview-box" class="hidden flex items-center gap-3 pt-1">
+                                <img id="prod-img-preview" src="" class="w-14 h-14 object-cover rounded-xl border">
+                                <button type="button" onclick="limpiarImagenProducto()" data-i18n="btn_remove_photo" class="text-xs text-red-600 font-bold">✕ Quitar imagen</button>
+                            </div>
                         </div>
-                        <div id="prod-img-preview-box" class="hidden flex items-center gap-3 pt-1">
-                            <img id="prod-img-preview" src="" class="w-14 h-14 object-cover rounded-xl border">
-                            <button type="button" onclick="limpiarImagenProducto()" data-i18n="btn_remove_photo" class="text-xs text-red-600 font-bold">✕ Quitar imagen</button>
-                        </div>
-                    </div>
 
-                    <div class="space-y-2 pt-1 border-t border-slate-100">
-                        <div class="flex justify-between items-center">
-                            <label data-i18n="lbl_extra_expenses" class="text-[11px] font-bold text-slate-600">Gastos Adicionales (Flete, Bolsas...)</label>
-                            <button type="button" onclick="agregarCampoGastoExtra()" data-i18n="btn_add_expense" class="text-xs bg-slate-100 text-blue-700 px-2.5 py-1 rounded-lg font-bold">➕ Gasto</button>
+                        <div class="space-y-2 pt-1 border-t border-slate-100">
+                            <div class="flex justify-between items-center">
+                                <label data-i18n="lbl_extra_expenses" class="text-[11px] font-bold text-slate-600">Gastos Adicionales (Flete, Bolsas...)</label>
+                                <button type="button" onclick="agregarCampoGastoExtra()" data-i18n="btn_add_expense" class="text-xs bg-slate-100 text-blue-700 px-2.5 py-1 rounded-lg font-bold">➕ Gasto</button>
+                            </div>
+                            <div id="contenedor-gastos-extras" class="space-y-2"></div>
                         </div>
-                        <div id="contenedor-gastos-extras" class="space-y-2"></div>
                     </div>
 
                     <div id="preview-prod-box" class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-xs hidden space-y-1">
@@ -894,16 +901,19 @@
             <div class="space-y-4">
                 <div id="box-deudas-proveedores" class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 space-y-2.5 hidden">
                     <div class="flex justify-between items-center">
-                        <h2 class="text-xs font-extrabold text-amber-950">🚚 Cuentas por Pagar a Proveedores (Fiado)</h2>
+                        <h2 data-i18n="prov_debts_title" class="text-xs font-extrabold text-amber-950">🚚 Cuentas por Pagar a Proveedores (Fiado)</h2>
                         <span id="total-deuda-prov-badge" class="text-[11px] font-black text-red-600">$0.00</span>
                     </div>
                     <div id="lista-deudas-proveedores" class="space-y-2"></div>
                 </div>
 
                 <div class="space-y-2">
-                    <div class="flex justify-between items-center">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
                         <h2 class="text-xs font-extrabold text-slate-800"><span data-i18n="inv_list_title">📋 Inventario Actual</span> (<span id="inv-count">0</span>)</h2>
-                        <input type="text" id="inv-search" oninput="renderInventario()" class="p-1.5 text-xs border rounded-lg w-40 md:w-52" placeholder="🔍">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-filtro-stock-bajo" onclick="toggleFiltroStockBajo()" data-i18n="btn_low_stock" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-amber-300 bg-amber-50 text-amber-900">⚠️ Stock ≤15</button>
+                            <input type="text" id="inv-search" oninput="renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-36 md:w-48" placeholder="🔍">
+                        </div>
                     </div>
                     <div id="lista-inventario" class="space-y-2"></div>
                 </div>
@@ -931,28 +941,28 @@
 
                 <div id="box-datos-comprador" class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
                     <label class="flex items-center justify-between text-[11px] font-extrabold text-blue-950 cursor-pointer">
-                        <span>🧾 Registrar venta a nombre de Cliente / Empresa</span>
+                        <span data-i18n="chk_sale_client">🧾 Registrar venta a nombre de Cliente / Empresa</span>
                         <input type="checkbox" id="venta-con-cliente-check" onchange="toggleDatosClienteVenta(this.checked)" class="w-4 h-4 rounded">
                     </label>
                     <div id="campos-cliente-factura" class="hidden space-y-2 pt-1 border-t border-blue-200 text-xs">
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nombre o Razón Social *</label>
-                                <input type="text" id="venta-cli-nombre" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Inversiones Sol C.A.">
+                                <label data-i18n="lbl_cli_biz_name" class="block text-[10px] font-bold text-slate-700 mb-0.5">Nombre o Razón Social *</label>
+                                <input type="text" id="venta-cli-nombre" data-i18n-placeholder="ph_cli_biz" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Inversiones Sol C.A.">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Cédula / RIF *</label>
-                                <input type="text" id="venta-cli-doc" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Ej. J-40555123-0 / V-19222333">
+                                <label data-i18n="lbl_doc_id_req" class="block text-[10px] font-bold text-slate-700 mb-0.5">Cédula / RIF *</label>
+                                <input type="text" id="venta-cli-doc" data-i18n-placeholder="ph_cli_doc" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Ej. J-40555123-0 / V-19222333">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Teléfono / WhatsApp</label>
-                                <input type="tel" id="venta-cli-tel" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 584141234567">
+                                <label data-i18n="lbl_phone_wa" class="block text-[10px] font-bold text-slate-700 mb-0.5">Teléfono / WhatsApp</label>
+                                <input type="tel" id="venta-cli-tel" data-i18n-placeholder="ph_wa_num" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 584141234567">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Dirección Fiscal / Entrega</label>
-                                <input type="text" id="venta-cli-dir" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Av. Bolívar, Local 4">
+                                <label data-i18n="lbl_fiscal_addr" class="block text-[10px] font-bold text-slate-700 mb-0.5">Dirección Fiscal / Entrega</label>
+                                <input type="text" id="venta-cli-dir" data-i18n-placeholder="ph_addr" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Av. Bolívar, Local 4">
                             </div>
                         </div>
                     </div>
@@ -960,9 +970,11 @@
 
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                     <p data-i18n="lbl_cart_box" class="text-[11px] font-extrabold text-slate-700">🛒 Carrito de Venta (Obligatorio agregar productos)</p>
+                    <input type="text" id="venta-buscar-prod" oninput="poblarSelectVentas()" data-i18n-placeholder="ph_search_sale" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="🔍 Buscar producto rápido por nombre o código...">
+                    <div id="venta-accesos-rapidos" class="flex flex-wrap gap-1.5"></div>
                     <div class="grid grid-cols-3 gap-2">
                         <select id="venta-producto" onchange="actualizarPrecioLocalVentaPreview()" class="col-span-2 p-2 text-xs border rounded-xl bg-white"></select>
-                        <input type="number" id="venta-cantidad" min="1" value="1" oninput="actualizarPrecioLocalVentaPreview()" class="p-2 text-xs border rounded-xl bg-white" placeholder="Cant.">
+                        <input type="number" id="venta-cantidad" min="1" value="1" oninput="actualizarPrecioLocalVentaPreview()" data-i18n-placeholder="ph_qty" class="p-2 text-xs border rounded-xl bg-white" placeholder="Cant.">
                     </div>
                     <p id="venta-item-local-preview" class="text-[11px] font-bold text-blue-900 bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200"></p>
                     <button type="button" onclick="agregarProductoAlCarritoVenta()" data-i18n="btn_add_to_cart" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition">
@@ -982,7 +994,7 @@
                         </select>
                         <div id="box-ref-pago" class="hidden">
                             <label data-i18n="lbl_ref_req" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Comprobante / Referencia *</label>
-                            <input type="text" id="venta-comprobante" class="w-full p-2 text-xs border rounded-xl font-mono bg-white" placeholder="Ej. Ref #102938">
+                            <input type="text" id="venta-comprobante" data-i18n-placeholder="ph_ref_short" class="w-full p-2 text-xs border rounded-xl font-mono bg-white" placeholder="Ej. Ref #102938">
                         </div>
 
                         <div class="pt-2 border-t border-slate-200 space-y-1 text-xs">
@@ -995,7 +1007,10 @@
                         <div id="box-cobro-vuelto" class="pt-2 space-y-2">
                             <div>
                                 <label data-i18n="lbl_paid_amount" class="block text-[11px] font-bold text-slate-700 mb-1">Monto con el que paga el cliente</label>
-                                <input type="number" step="0.01" id="venta-monto-pagado" oninput="calcularTotalesVentaUI()" class="w-full p-2 text-xs border rounded-xl bg-white font-bold" placeholder="0.00">
+                                <div class="flex gap-2">
+                                    <input type="number" step="0.01" id="venta-monto-pagado" oninput="calcularTotalesVentaUI()" class="flex-1 p-2 text-xs border rounded-xl bg-white font-bold" placeholder="0.00">
+                                    <button type="button" onclick="aplicarPagoExactoVenta()" data-i18n="btn_exact_pay" class="px-3 py-2 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-extrabold shrink-0 hover:bg-emerald-200">Pago exacto</button>
+                                </div>
                             </div>
                             <div id="venta-resultado-pago" class="p-2.5 rounded-xl bg-white border text-xs font-extrabold"></div>
                         </div>
@@ -1004,21 +1019,21 @@
                     <div id="campos-fiado" class="space-y-2 bg-amber-50 p-3 rounded-xl border border-amber-200 hidden">
                         <div>
                             <label data-i18n="lbl_debtor_name" class="block text-[11px] font-bold text-amber-900 mb-1">Nombre del Cliente (Deudor) *</label>
-                            <input type="text" id="fiado-cliente" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Mariana Gómez">
+                            <input type="text" id="fiado-cliente" data-i18n-placeholder="ph_person_name" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Mariana Gómez">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[11px] font-bold text-amber-900 mb-1">Cédula / RIF</label>
-                                <input type="text" id="fiado-doc" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Ej. V-20111222">
+                                <label data-i18n="lbl_doc_id" class="block text-[11px] font-bold text-amber-900 mb-1">Cédula / RIF</label>
+                                <input type="text" id="fiado-doc" data-i18n-placeholder="ph_person_doc" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Ej. V-20111222">
                             </div>
                             <div>
                                 <label data-i18n="lbl_client_wa" class="block text-[11px] font-bold text-amber-900 mb-1">Teléfono WhatsApp</label>
-                                <input type="tel" id="fiado-telefono" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 584129998877">
+                                <input type="tel" id="fiado-telefono" data-i18n-placeholder="ph_wa_num" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 584129998877">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-amber-900 mb-1">Dirección del Cliente</label>
-                            <input type="text" id="fiado-direccion" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Calle Principal, Casa 12">
+                            <label data-i18n="lbl_client_addr" class="block text-[11px] font-bold text-amber-900 mb-1">Dirección del Cliente</label>
+                            <input type="text" id="fiado-direccion" data-i18n-placeholder="ph_home_addr" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Calle Principal, Casa 12">
                         </div>
                         <div>
                             <label data-i18n="lbl_initial_installment" class="block text-[11px] font-bold text-amber-900 mb-1">Abono Inicial (Opcional)</label>
@@ -1067,9 +1082,9 @@
                     <form id="form-producto-danado" class="space-y-2.5">
                         <div class="grid grid-cols-3 gap-2">
                             <select id="danado-producto" required class="col-span-2 p-2.5 text-xs border rounded-xl bg-white"></select>
-                            <input type="number" id="danado-cantidad" min="1" required class="p-2.5 text-xs border rounded-xl" placeholder="Cant.">
+                            <input type="number" id="danado-cantidad" min="1" required data-i18n-placeholder="ph_qty" class="p-2.5 text-xs border rounded-xl" placeholder="Cant.">
                         </div>
-                        <input type="text" id="danado-motivo" class="w-full p-2 text-xs border rounded-xl" placeholder="Motivo (Ej. Empaque roto, vencimiento)">
+                        <input type="text" id="danado-motivo" data-i18n-placeholder="ph_damaged_reason" class="w-full p-2 text-xs border rounded-xl" placeholder="Motivo (Ej. Empaque roto, vencimiento)">
                         <button type="submit" data-i18n="btn_reg_damaged" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-rose-700 transition">Registrar Producto Dañado como Pérdida</button>
                     </form>
                 </div>
@@ -1103,7 +1118,7 @@
                             </div>
                             <div>
                                 <label data-i18n="lbl_desc_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre / Destino *</label>
-                                <input type="text" id="cap-desc" required class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Luis Martínez / Alquiler">
+                                <input type="text" id="cap-desc" required data-i18n-placeholder="ph_cash_desc" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Luis Martínez / Alquiler">
                             </div>
                         </div>
                         <button type="submit" data-i18n="btn_reg_move" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs hover:bg-slate-800 transition">Registrar Movimiento</button>
@@ -1122,7 +1137,7 @@
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center gap-2">
                     <h2 data-i18n="sync_title" class="text-sm font-extrabold text-slate-800">🔗 Sincronización de Equipo por QR</h2>
-                    <button type="button" onclick="refrescarSolicitudesQRManual()" class="text-[11px] bg-blue-50 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg">🔄 Actualizar</button>
+                    <button type="button" onclick="refrescarSolicitudesQRManual()" data-i18n="btn_refresh" class="text-[11px] bg-blue-50 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg">🔄 Actualizar</button>
                 </div>
                 <p class="text-[11px] text-slate-500">
                     <span data-i18n="sync_desc">Al escanear este QR en inicio, el usuario deberá registrarse con correo y contraseña para vincularse a</span>
@@ -1132,7 +1147,7 @@
                 <div>
                     <label data-i18n="lbl_select_role" class="block text-[11px] font-bold text-slate-700 mb-1">Selecciona el rol del dispositivo a vincular:</label>
                     <select id="qr-invite-role" onchange="generarQRPorRol()" class="w-full p-2.5 text-xs border-2 border-blue-600 rounded-xl bg-blue-50 font-bold text-blue-950">
-                        <option value="empleado">👷 Empleado (Permisos configurables por el dueño)</option>
+                        <option value="empleado" data-i18n="opt_emp_perm">👷 Empleado (Permisos configurables por el dueño)</option>
                         <option value="socio">🤝 Socio (Solo Plan 3)</option>
                     </select>
                 </div>
@@ -1140,7 +1155,7 @@
                                 <div id="qr-role-box" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-2">
                     <div id="qr-image-box" class="flex justify-center"></div>
                     <p id="qr-text-code" class="text-[10px] font-mono text-slate-600 bg-white p-1.5 rounded border select-all break-all"></p>
-                    <button type="button" onclick="copiarCodigoNegocioSync()" class="w-full bg-blue-100 text-blue-900 border border-blue-300 font-bold py-2 rounded-xl text-xs hover:bg-blue-200 transition">
+                    <button type="button" onclick="copiarCodigoNegocioSync()" data-i18n="btn_copy_biz_id" class="w-full bg-blue-100 text-blue-900 border border-blue-300 font-bold py-2 rounded-xl text-xs hover:bg-blue-200 transition">
                         📋 Copiar ID del Negocio para Enviar
                     </button>
                     <p id="qr-limits-info" class="text-[11px] font-bold text-blue-800"></p>
@@ -1148,7 +1163,7 @@
 
 
                 <div id="box-solicitudes-qr-pendientes" class="pt-3 border-t border-slate-200 space-y-2 hidden">
-                    <h3 class="text-xs font-extrabold text-indigo-900">📩 Solicitudes Pendientes por Aprobar</h3>
+                    <h3 data-i18n="pending_qr_title" class="text-xs font-extrabold text-indigo-900">📩 Solicitudes Pendientes por Aprobar</h3>
                     <div id="lista-solicitudes-qr-sync" class="space-y-2"></div>
                 </div>
 
@@ -1163,7 +1178,7 @@
         <!-- ==================== SECCIÓN 6: SUSCRIPCIÓN Y PAGO MÓVIL ==================== -->
         <section id="sec-suscripcion" class="app-section max-w-xl mx-auto space-y-4 hidden">
             <div id="sub-aviso-3d-box" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-2xl text-xs space-y-1">
-                <p class="font-black">⏰ Tu cuota vence en 3 días o menos — paga antes de la fecha límite</p>
+                <p data-i18n="sub_due_3d_title" class="font-black">⏰ Tu cuota vence en 3 días o menos — paga antes de la fecha límite</p>
                 <p id="sub-aviso-3d-detalle" class="text-[11px]"></p>
             </div>
 
@@ -1176,14 +1191,14 @@
                     <b data-i18n="lbl_biz_id">ID del Negocio:</b> <span id="sub-biz-id" class="text-amber-300 font-bold">--</span>
                 </p>
                 <div class="bg-white/10 px-3 py-2 rounded-xl text-[11px] space-y-0.5">
-                    <p><b>Plan actual del negocio:</b> <span id="sub-plan-actual-nombre" class="text-amber-300 font-extrabold">Plan 1 - Individual ($6/mes)</span></p>
-                    <p class="text-blue-100"><b>Cupo de sincronización:</b> <span id="sub-plan-actual-cupo">1 teléfono (Solo Dueño)</span></p>
+                    <p><b data-i18n="lbl_curr_plan">Plan actual del negocio:</b> <span id="sub-plan-actual-nombre" class="text-amber-300 font-extrabold">Plan 1 - Individual ($6/mes)</span></p>
+                    <p class="text-blue-100"><b data-i18n="lbl_sync_quota">Cupo de sincronización:</b> <span id="sub-plan-actual-cupo">1 teléfono (Solo Dueño)</span></p>
                 </div>
                 <p class="text-[11px] text-blue-100 leading-relaxed">
                     <b data-i18n="lbl_join_date">Fecha de ingreso:</b> <span id="sub-fecha-ingreso">--</span>
                 </p>
                 <p class="text-[11px] text-emerald-200 leading-relaxed">
-                    <b>Vencimiento / Bloqueo:</b> <span id="sub-fecha-vencimiento">--</span>
+                    <b data-i18n="lbl_expiry_lock">Vencimiento / Bloqueo:</b> <span id="sub-fecha-vencimiento">--</span>
                 </p>
                 <p class="text-[11px] text-amber-300 font-mono font-bold">
                     ⏳ Conteo regresivo: <span id="sub-countdown-bloqueo">--d --h --m --s</span>
@@ -1196,9 +1211,9 @@
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
                 <h3 data-i18n="pm_data_title" class="text-xs font-extrabold text-slate-900">🏦 Datos de Pago Móvil</h3>
                 <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs space-y-1.5 text-slate-800">
-                    <div class="flex justify-between"><span class="font-bold text-slate-600">Banco:</span> <span class="font-mono font-black text-blue-950">0102</span></div>
-                    <div class="flex justify-between"><span class="font-bold text-slate-600">Teléfono:</span> <span class="font-mono font-black text-blue-950">04121988110</span></div>
-                    <div class="flex justify-between"><span class="font-bold text-slate-600">C.I. / RIF:</span> <span class="font-mono font-black text-blue-950">30022434</span></div>
+                    <div class="flex justify-between"><span data-i18n="lbl_bank_word" class="font-bold text-slate-600">Banco:</span> <span class="font-mono font-black text-blue-950">0102</span></div>
+                    <div class="flex justify-between"><span data-i18n="lbl_phone_word" class="font-bold text-slate-600">Teléfono:</span> <span class="font-mono font-black text-blue-950">04121988110</span></div>
+                    <div class="flex justify-between"><span data-i18n="lbl_doc_word" class="font-bold text-slate-600">C.I. / RIF:</span> <span class="font-mono font-black text-blue-950">30022434</span></div>
                 </div>
 
                 <div id="sub-qr-container" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-center">
@@ -1212,14 +1227,14 @@
                     <div>
                         <label data-i18n="lbl_plan_select" class="block text-[11px] font-bold text-slate-700 mb-1">Selecciona tu Plan Mensual *</label>
                         <select id="sub-plan-select" onchange="this.dataset.userTouched='1'; actualizarResumenPlanSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
-                            <option value="plan1">Plan 1 ($6/mes) - Solo Dueño (1 teléfono)</option>
-                            <option value="plan2">Plan 2 ($10/mes) - Dueño + hasta 2 Empleados</option>
-                            <option value="plan3">Plan 3 ($23/mes) - Dueño + hasta 2 Socios + hasta 6 Empleados</option>
+                            <option value="plan1" data-i18n="opt_plan1">Plan 1 ($6/mes) - Solo Dueño (1 teléfono)</option>
+                            <option value="plan2" data-i18n="opt_plan2">Plan 2 ($10/mes) - Dueño + hasta 2 Empleados</option>
+                            <option value="plan3" data-i18n="opt_plan3">Plan 3 ($23/mes) - Dueño + hasta 2 Socios + hasta 6 Empleados</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Empleados Extra Adicionales (+$2/mes cada uno)</label>
+                        <label data-i18n="lbl_extra_emp" class="block text-[11px] font-bold text-slate-700 mb-1">Empleados Extra Adicionales (+$2/mes cada uno)</label>
                         <input type="number" id="sub-extra-emp-input" min="0" max="50" value="0" oninput="this.dataset.userTouched='1'; actualizarResumenPlanSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
                     </div>
 
@@ -1230,7 +1245,7 @@
 
                     <div>
                         <label data-i18n="lbl_ref_number" class="block text-[11px] font-bold text-slate-700 mb-1">Número de Referencia del Pago Móvil *</label>
-                        <input type="text" id="sub-ref-input" oninput="validarBotonEnvioSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 0012345678">
+                        <input type="text" id="sub-ref-input" oninput="validarBotonEnvioSuscripcion()" data-i18n-placeholder="ph_ref_long" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 0012345678">
                     </div>
 
                     <div id="sub-envio-acciones" class="space-y-2 pt-2">
@@ -1250,10 +1265,10 @@
             <div class="space-y-4">
                 <div id="store-hours-control-box" class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-3">
                     <div class="flex justify-between items-center gap-2">
-                        <h2 class="text-xs font-extrabold text-slate-900">🏪 Apertura, Cierre y Horario del Negocio</h2>
+                        <h2 data-i18n="hours_title" class="text-xs font-extrabold text-slate-900">🏪 Apertura, Cierre y Horario del Negocio</h2>
                         <span id="ajustes-estado-apertura-badge" class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ABIERTO</span>
                     </div>
-                    <p class="text-[11px] text-slate-500">
+                    <p data-i18n="hours_desc" class="text-[11px] text-slate-500">
                         Cuando el negocio físico esté cerrado, ningún empleado o socio sin autorización podrá acceder a operar ni modificar datos.
                     </p>
                     <button id="btn-toggle-apertura-negocio" type="button" onclick="alternarAperturaManualNegocio()" class="w-full bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-700 transition shadow-sm">
@@ -1263,15 +1278,15 @@
                     <div id="owner-schedule-config" class="pt-2 border-t border-slate-100 space-y-2">
                         <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                             <input type="checkbox" id="horario-auto-check" onchange="guardarHorarioNegocio()" class="w-4 h-4 rounded">
-                            <span>Activar horario automático de apertura y cierre diario</span>
+                            <span data-i18n="chk_auto_hours">Activar horario automático de apertura y cierre diario</span>
                         </label>
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Hora de Abrir</label>
+                                <label data-i18n="lbl_open_time" class="block text-[10px] font-bold text-slate-600 mb-0.5">Hora de Abrir</label>
                                 <input type="time" id="horario-hora-abrir" value="08:00" onchange="guardarHorarioNegocio()" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Hora de Cerrar</label>
+                                <label data-i18n="lbl_close_time" class="block text-[10px] font-bold text-slate-600 mb-0.5">Hora de Cerrar</label>
                                 <input type="time" id="horario-hora-cerrar" value="18:00" onchange="guardarHorarioNegocio()" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
                             </div>
                         </div>
@@ -1291,7 +1306,7 @@
                     <h2 data-i18n="fx_section_title" class="text-xs font-extrabold text-slate-800">💱 Tasa de Cambio (1 USD en Moneda Local / BCV)</h2>
                     <p data-i18n="fx_section_desc" class="text-[11px] text-slate-500">Define el precio de 1 USD en moneda local para calcular precios en Inventario, Ventas y suscripciones.</p>
                     <div class="flex gap-2">
-                        <input type="number" step="0.01" id="input-tasa-usd" class="flex-1 p-2.5 text-xs border rounded-xl font-bold" placeholder="Ej. 45.00">
+                        <input type="number" step="0.01" id="input-tasa-usd" data-i18n-placeholder="ph_rate_ex" class="flex-1 p-2.5 text-xs border rounded-xl font-bold" placeholder="Ej. 45.00">
                         <button type="button" onclick="guardarTasaUsd()" data-i18n="btn_save" class="bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Guardar</button>
                     </div>
                 </div>
@@ -1299,7 +1314,7 @@
                 <div id="owner-capital-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="init_cap_title" class="text-xs font-extrabold text-slate-800">💰 Capital Inicial del Negocio (Solo Dueño)</h2>
                     <div class="grid grid-cols-3 gap-2">
-                        <input type="number" step="0.01" id="input-capital-negocio" class="col-span-2 p-2.5 text-xs border rounded-xl" placeholder="Ej. 1000.00">
+                        <input type="number" step="0.01" id="input-capital-negocio" data-i18n-placeholder="ph_cap_ex" class="col-span-2 p-2.5 text-xs border rounded-xl" placeholder="Ej. 1000.00">
                         <select id="input-capital-moneda" class="p-2 text-xs border rounded-xl bg-white font-bold">
                             <option value="local" data-i18n="lbl_local_short">Local</option>
                             <option value="usd">USD</option>
@@ -1333,9 +1348,9 @@
                     <h2 data-i18n="my_businesses_title" class="text-xs font-extrabold text-slate-800">🏢 Mis Negocios Independientes</h2>
                     <p data-i18n="my_businesses_desc" class="text-[11px] text-slate-500">Cada negocio recibe su propio ID único, fecha de ingreso y suscripción independiente.</p>
                     <div class="space-y-2">
-                        <input type="text" id="nuevo-negocio-nombre" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Nombre del nuevo negocio">
+                        <input type="text" id="nuevo-negocio-nombre" data-i18n-placeholder="ph_new_biz_name" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Nombre del nuevo negocio">
                         <div class="flex gap-2">
-                            <input type="text" id="nuevo-negocio-rif" class="flex-1 p-2.5 text-xs border rounded-xl" placeholder="Cédula o RIF (Ej. J-30987654-1)">
+                            <input type="text" id="nuevo-negocio-rif" data-i18n-placeholder="ph_new_biz_doc" class="flex-1 p-2.5 text-xs border rounded-xl" placeholder="Cédula o RIF (Ej. J-30987654-1)">
                             <button type="button" onclick="crearNegocio()" data-i18n="btn_create" class="bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Crear</button>
                         </div>
                     </div>
@@ -1368,6 +1383,32 @@
 
     </main>
 
+    <!-- ==================== BARRA INFERIOR MÓVIL (1 TOQUE) ==================== -->
+    <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 lg:hidden hidden shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+        <div class="grid grid-cols-5 items-center text-[10px] font-bold text-slate-600">
+            <button type="button" id="mnav-inicio" onclick="navegarSeccion('inicio')" class="mnav-item py-2 flex flex-col items-center gap-0.5 text-blue-800">
+                <span class="text-base leading-none">📊</span>
+                <span data-i18n="mnav_home">Inicio</span>
+            </button>
+            <button type="button" id="mnav-ventas" onclick="navegarSeccion('ventas')" class="mnav-item py-2 flex flex-col items-center gap-0.5">
+                <span class="text-base leading-none">🤝</span>
+                <span data-i18n="mnav_sales">Vender</span>
+            </button>
+            <button type="button" id="mnav-inventario" onclick="navegarSeccion('inventario')" class="mnav-item py-2 flex flex-col items-center gap-0.5">
+                <span class="text-base leading-none">📦</span>
+                <span data-i18n="mnav_inv">Inventario</span>
+            </button>
+            <button type="button" id="mnav-caja" onclick="navegarSeccion('caja')" class="mnav-item py-2 flex flex-col items-center gap-0.5">
+                <span class="text-base leading-none">💰</span>
+                <span data-i18n="mnav_cash">Caja</span>
+            </button>
+            <button type="button" id="mnav-mas" onclick="toggleMenuLateral(true)" class="py-2 flex flex-col items-center gap-0.5">
+                <span class="text-base leading-none">☰</span>
+                <span data-i18n="mnav_more">Más</span>
+            </button>
+        </div>
+    </nav>
+
     <div id="print-area" class="hidden"></div>
 
     <!-- ==================== FIREBASE SDK ==================== -->
@@ -1382,8 +1423,16 @@
             onSnapshot,
             collection,
             addDoc,
+            deleteDoc,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+        import {
+            getStorage,
+            ref as storageRef,
+            uploadString,
+            getDownloadURL,
+            deleteObject
+        } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
         import {
             getAuth,
             createUserWithEmailAndPassword,
@@ -1407,6 +1456,7 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
+        const storage = getStorage(app);
         auth.languageCode = document.documentElement.lang || 'es';
 
         let registeredAuthUser = null;
@@ -1421,7 +1471,7 @@
                     if (snap.exists()) {
                         const remoteUser = snap.data();
                         if (typeof window.sincronizarSesionDesdeNube === "function") {
-                            window.sincronizarSesionDesdeNube(remoteUser, user.uid);
+                            await window.sincronizarSesionDesdeNube(remoteUser, user.uid);
                         }
                     } else if (typeof window.asegurarPerfilUsuarioNube === "function") {
                         await window.asegurarPerfilUsuarioNube(user);
@@ -1563,6 +1613,7 @@
             delete copia.paidUntil;
             delete copia.planId;
             delete copia.extraEmployees;
+            delete copia.activa;
             return copia;
         }
 
@@ -1722,25 +1773,147 @@
             }, { merge: true });
         };
 
-        window.guardarTiendaNube = async function(storeObj) {
+        const imgSubMemCache = {};
+        const lastStoreSyncedSig = {};
+
+        function calcSimpleSig(obj) {
+            try {
+                const str = JSON.stringify(obj);
+                let h = 2166136261;
+                for (let i = 0; i < str.length; i++) {
+                    h ^= str.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                }
+                return str.length + ':' + (h >>> 0).toString(16);
+            } catch (_) {
+                return String(Date.now());
+            }
+        }
+
+        window.subirImagenProductoNube = async function(storeId, prodId, dataUrl) {
+            if (!navigator.onLine || !storeId || !prodId || !dataUrl || !String(dataUrl).startsWith('data:image/')) {
+                return null;
+            }
+            try {
+                const fRef = storageRef(storage, `stores/${storeId}/products/${prodId}.jpg`);
+                await uploadString(fRef, dataUrl, 'data_url');
+                const url = await getDownloadURL(fRef);
+                return { imagenUrl: url, imagenStorage: 'storage' };
+            } catch (_) {
+                try {
+                    await setDoc(doc(db, "stores", storeId, "product_images", prodId), {
+                        imagen: dataUrl,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    try { localStorage.setItem(`gp_pimg_${storeId}_${prodId}`, dataUrl); } catch (_) {}
+                    imgSubMemCache[`${storeId}_${prodId}`] = dataUrl;
+                    return { imagenDocId: prodId, imagenStorage: 'firestore_sub' };
+                } catch (_) {
+                    return null;
+                }
+            }
+        };
+
+        window.cargarImagenProductoSubNube = async function(storeId, prodId) {
+            if (!storeId || !prodId) return '';
+            const key = `${storeId}_${prodId}`;
+            if (imgSubMemCache[key]) return imgSubMemCache[key];
+            try {
+                const cached = localStorage.getItem(`gp_pimg_${key}`);
+                if (cached) {
+                    imgSubMemCache[key] = cached;
+                    return cached;
+                }
+            } catch (_) {}
+            if (!navigator.onLine) return '';
+            try {
+                const snap = await getDoc(doc(db, "stores", storeId, "product_images", prodId));
+                if (snap.exists() && snap.data().imagen) {
+                    const imgData = snap.data().imagen;
+                    imgSubMemCache[key] = imgData;
+                    try { localStorage.setItem(`gp_pimg_${key}`, imgData); } catch (_) {}
+                    return imgData;
+                }
+            } catch (_) {}
+            return '';
+        };
+
+        window.eliminarImagenProductoNube = async function(storeId, prodId) {
+            if (!storeId || !prodId) return;
+            delete imgSubMemCache[`${storeId}_${prodId}`];
+            try { localStorage.removeItem(`gp_pimg_${storeId}_${prodId}`); } catch (_) {}
+            if (!navigator.onLine) return;
+            try { await deleteObject(storageRef(storage, `stores/${storeId}/products/${prodId}.jpg`)); } catch (_) {}
+            try { await deleteDoc(doc(db, "stores", storeId, "product_images", prodId)); } catch (_) {}
+        };
+
+        async function prepararTiendaParaNube(storeObj) {
+            const limpio = limpiarCamposProtegidosParaCliente({ ...storeObj });
+            if (Array.isArray(storeObj.inventario)) {
+                const invCloud = [];
+                for (let i = 0; i < storeObj.inventario.length; i++) {
+                    const orig = storeObj.inventario[i];
+                    const p = { ...orig };
+                    if (p.imagen && String(p.imagen).startsWith('data:image/')) {
+                        const res = await window.subirImagenProductoNube(storeObj.storeId, p.id, p.imagen);
+                        if (res && res.imagenUrl) {
+                            p.imagenUrl = res.imagenUrl;
+                            p.imagenStorage = 'storage';
+                            delete p.imagen;
+                            orig.imagenUrl = res.imagenUrl;
+                            orig.imagenStorage = 'storage';
+                            delete orig.imagen;
+                        } else if (res && res.imagenDocId) {
+                            p.imagenDocId = res.imagenDocId;
+                            p.imagenStorage = 'firestore_sub';
+                            delete p.imagen;
+                            orig.imagenDocId = res.imagenDocId;
+                            orig.imagenStorage = 'firestore_sub';
+                        }
+                    } else if (p.imagenUrl || p.imagenDocId) {
+                        delete p.imagen;
+                    }
+                    invCloud.push(p);
+                }
+                limpio.inventario = invCloud;
+            }
+            return limpio;
+        }
+
+        window.guardarTiendaNube = async function(storeObj, forceSync = false) {
             const uid = window.obtenerUidActual();
             if (isRemoteUpdate || !storeObj || !storeObj.storeId || !uid) return;
-            const limpio = limpiarCamposProtegidosParaCliente(storeObj);
+            const limpioLocal = limpiarCamposProtegidosParaCliente(storeObj);
             if (!navigator.onLine) {
-                window.encolarSincronizacionPendiente('store', limpio);
+                window.encolarSincronizacionPendiente('store', limpioLocal);
                 return;
             }
             try {
+                const limpioCloud = await prepararTiendaParaNube(storeObj);
+                const sig = calcSimpleSig(limpioCloud);
+                if (!forceSync && lastStoreSyncedSig[storeObj.storeId] === sig) {
+                    window.marcarSincronizadoOk();
+                    return;
+                }
                 const docRef = doc(db, "stores", storeObj.storeId);
                 await setDoc(docRef, {
-                    ...limpio,
+                    ...limpioCloud,
                     ownerUid: storeObj.ownerUid || uid,
                     updatedAt: serverTimestamp(),
                     lastClientSyncMs: Date.now()
                 }, { merge: true });
+                lastStoreSyncedSig[storeObj.storeId] = sig;
+                try {
+                    const stAll = JSON.parse(localStorage.getItem('gp_stores') || '[]');
+                    const idxS = stAll.findIndex(s => (s.storeId || s.id) === storeObj.storeId);
+                    if (idxS >= 0) {
+                        stAll[idxS] = storeObj;
+                        localStorage.setItem('gp_stores', JSON.stringify(stAll));
+                    }
+                } catch (_) {}
                 window.marcarSincronizadoOk();
             } catch (e) {
-                window.encolarSincronizacionPendiente('store', limpio);
+                window.encolarSincronizacionPendiente('store', limpioLocal);
             }
         };
 
@@ -1748,6 +1921,7 @@
             const uid = (auth.currentUser && auth.currentUser.uid) || (userProfile && userProfile.uid);
             if (!uid || !userProfile) return;
             const payload = limpiarCamposProtegidosParaCliente({ ...userProfile, uid });
+            delete payload.stores;
             if (!navigator.onLine) {
                 window.encolarSincronizacionPendiente('user', payload);
                 return;
@@ -1846,12 +2020,13 @@
             const restantes = [];
             for (const storeId of Object.keys(consolidadoStores)) {
                 try {
-                    const limpio = limpiarCamposProtegidosParaCliente(consolidadoStores[storeId]);
+                    const limpio = await prepararTiendaParaNube(consolidadoStores[storeId]);
                     await setDoc(doc(db, "stores", storeId), {
                         ...limpio,
                         updatedAt: serverTimestamp(),
                         lastClientSyncMs: Date.now()
                     }, { merge: true });
+                    lastStoreSyncedSig[storeId] = calcSimpleSig(limpio);
                 } catch (e) {
                     restantes.push({ kind: 'store', payload: consolidadoStores[storeId], queuedAt: Date.now() });
                 }
@@ -1860,6 +2035,7 @@
             if (ultimoUser) {
                 try {
                     const limpioUser = limpiarCamposProtegidosParaCliente(ultimoUser);
+                    delete limpioUser.stores;
                     await setDoc(doc(db, "users", ultimoUser.uid), limpioUser, { merge: true });
                 } catch (e) {
                     restantes.push({ kind: 'user', payload: ultimoUser, queuedAt: Date.now() });
@@ -2067,7 +2243,154 @@
                 btn_send_email: "Enviar a Soporte",
                 locked_title: "Negocio Inhabilitado o Suscripción Vencida",
                 locked_desc: "El periodo de prueba o suscripción de este negocio ha finalizado o fue inhabilitado. El acceso está restringido para todos los usuarios vinculados a este negocio.",
-                btn_go_subscription: "💳 Ir a Suscripción y Pago Móvil"
+                btn_go_subscription: "💳 Ir a Suscripción y Pago Móvil",
+                closed_modal_title: "Negocio Cerrado en Este Momento",
+                closed_modal_desc: "El negocio físico se encuentra cerrado. Mientras esté cerrado, el personal operativo no puede registrar ventas, modificar inventario ni mover caja.",
+                btn_open_biz_now: "🔓 Abrir Negocio Ahora",
+                btn_sync_date_cloud: "🔄 Sincronizar Fecha y Estado con Internet",
+                ticket_modal_title: "🧾 Comprobante / Ticket de Venta",
+                btn_print_ticket: "🖨️ Imprimir Ticket",
+                btn_send_wa: "📲 Enviar WhatsApp",
+                btn_save_ticket: "💾 Guardar Ticket en Dispositivo",
+                perm_modal_title: "🎛️ Permisos Individuales",
+                pm_home: "📊 Ver Inicio y Gráficas",
+                pm_money: "💼 Ver Dinero / Caja / Ganancias en Inicio",
+                pm_inv: "📦 Acceso a Inventario y Precios",
+                pm_sales: "🤝 Realizar Ventas, Fiados y Devoluciones",
+                pm_cash: "💰 Acceso a Caja Multimoneda, Nómina y Dañados",
+                pm_sync: "🔗 Sincronizar Equipo por QR",
+                pm_pdf: "📄 Descargar Reportes PDF",
+                pm_open_close: "🏪 Autorizar Abrir / Cerrar el Negocio",
+                pm_sub: "💳 Ver Sección de Suscripción",
+                btn_save_perms: "Guardar Permisos",
+                pay_prov_title: "🚚 Pagar / Abonar a Proveedor",
+                lbl_prov_pay_source: "¿Con qué dinero pagas al proveedor? *",
+                opt_cash_local_box: "💵 Efectivo Moneda Local (Caja)",
+                opt_cash_usd_box: "💲 Efectivo en Dólares USD (Caja)",
+                opt_bank_acc: "🏦 Dinero en Cuenta de Banco",
+                lbl_bank_ref_opt: "Referencia Bancaria (Opcional)",
+                lbl_pay_amount_sel: "Monto a Pagar (en la moneda seleccionada) *",
+                btn_reg_pay: "Registrar Pago",
+                welcome_team_hint: "¿Eres empleado o socio? Crea tu cuenta o inicia sesión primero para unirte por QR o ID.",
+                btn_already_have_login: "¿Ya tienes cuenta? Inicia sesión para continuar",
+                reg2_how_title: "¿Cómo usarás GestorPro?",
+                reg2_how_sub: "Elige si vas a registrar un negocio propio o si te vas a unir como empleado o socio a un negocio ya existente.",
+                tab_im_owner: "👑 Soy Dueño",
+                tab_im_team: "👷 Empleado / Socio",
+                reg2_team_desc: "Conéctate directamente al negocio de tu jefe o socio escaneando su QR o ingresando el ID del negocio (no necesitas crear un negocio propio).",
+                btn_scan_biz_qr: "📷 Escanear QR del Negocio",
+                lbl_or_enter_biz_id: "O ingresa el ID del Negocio (ej. BIZ-XXXX) *",
+                lbl_role_to_request: "Rol a solicitar *",
+                opt_employee: "👷 Empleado",
+                opt_partner_p3: "🤝 Socio (Solo Plan 3)",
+                btn_send_req_id: "Enviar Solicitud con este ID",
+                qr_wait_title: "Solicitud de Ingreso Enviada",
+                qr_wait_hint: "Puedes dejar esta pantalla abierta o verificar manualmente si el dueño ya aceptó.",
+                btn_check_accepted: "🔄 Verificar si ya fui aceptado",
+                btn_notify_owner_email: "✉️ Enviar Aviso al Correo del Dueño",
+                btn_cancel_back: "← Cancelar y Volver",
+                top_home: "📊 Inicio",
+                top_inv: "📦 Inventario",
+                top_sales: "🤝 Ventas",
+                top_cash: "💰 Caja",
+                top_settings: "⚙️ Ajustes",
+                banner_join_req: "🔔 Solicitud de Ingreso (Empleado / Socio)",
+                btn_go_sync: "Ir a Sincronizar",
+                banner_due_3d: "⏰ Recordatorio de Pago (Vence en ≤ 3 días)",
+                btn_pay_short: "Pagar",
+                lbl_time_to_lock: "⏳ Tiempo para bloqueo:",
+                lbl_payable_prov: "🚚 Por Pagar (Deudas Proveedores):",
+                lbl_buy_pay_origin: "💳 Origen del Pago de esta Compra *",
+                opt_buy_local: "💵 Efectivo Moneda Local (Descuenta de Caja Local)",
+                opt_buy_usd: "💲 Efectivo en Dólares USD (Descuenta de Caja USD)",
+                opt_buy_bank: "🏦 Dinero en Cuenta de Banco (Descuenta de Banco)",
+                opt_buy_credit_prov: "⏳ Fiado / Crédito con Proveedor (No descuenta caja aún)",
+                msg_buy_credit_prov: "⚠️ Compra fiada: indica el nombre del proveedor abajo para registrar la deuda por pagar.",
+                lbl_init_prov_pay: "Abono Inicial al Proveedor (Opcional, en moneda de registro)",
+                lbl_where_init_pay: "¿De dónde sale el abono inicial?",
+                prov_debts_title: "🚚 Cuentas por Pagar a Proveedores (Fiado)",
+                chk_sale_client: "🧾 Registrar venta a nombre de Cliente / Empresa",
+                lbl_cli_biz_name: "Nombre o Razón Social *",
+                lbl_doc_id_req: "Cédula / RIF *",
+                lbl_phone_wa: "Teléfono / WhatsApp",
+                lbl_fiscal_addr: "Dirección Fiscal / Entrega",
+                lbl_doc_id: "Cédula / RIF",
+                lbl_client_addr: "Dirección del Cliente",
+                btn_refresh: "🔄 Actualizar",
+                opt_emp_perm: "👷 Empleado (Permisos configurables por el dueño)",
+                btn_copy_biz_id: "📋 Copiar ID del Negocio para Enviar",
+                pending_qr_title: "📩 Solicitudes Pendientes por Aprobar",
+                sub_due_3d_title: "⏰ Tu cuota vence en 3 días o menos — paga antes de la fecha límite",
+                lbl_curr_plan: "Plan actual del negocio:",
+                lbl_sync_quota: "Cupo de sincronización:",
+                lbl_expiry_lock: "Vencimiento / Bloqueo:",
+                lbl_bank_word: "Banco:",
+                lbl_phone_word: "Teléfono:",
+                lbl_doc_word: "Cédula / RIF:",
+                opt_plan1: "Plan 1 ($6/mes) - Solo Dueño (1 teléfono)",
+                opt_plan2: "Plan 2 ($10/mes) - Dueño + hasta 2 Empleados",
+                opt_plan3: "Plan 3 ($23/mes) - Dueño + hasta 2 Socios + hasta 6 Empleados",
+                lbl_extra_emp: "Empleados Extra Adicionales (+$2/mes cada uno)",
+                hours_title: "🏪 Apertura, Cierre y Horario del Negocio",
+                hours_desc: "Cuando el negocio físico esté cerrado, ningún empleado o socio sin autorización podrá acceder a operar ni modificar datos.",
+                chk_auto_hours: "Activar horario automático de apertura y cierre diario",
+                lbl_open_time: "Hora de Abrir",
+                lbl_close_time: "Hora de Cerrar",
+                ph_ref_ex: "Ej. 00491827",
+                ph_support_msg: "Escribe tu sugerencia o solicita la eliminación completa de tus datos...",
+                ph_email: "ejemplo@correo.com",
+                ph_pass_min: "Mínimo 6 caracteres",
+                ph_biz_name: "Ej. Bodega La Esperanza",
+                ph_biz_doc: "Ej. J-40123456-9 o V-18456789",
+                ph_barcode: "Ej. 759111222",
+                ph_prod_name: "Ej. Arroz Blanco 1kg",
+                ph_supplier: "Ej. Distribuidora Central",
+                ph_phone: "Ej. +58 414-5550199",
+                ph_search: "🔍 Buscar...",
+                ph_cli_biz: "Ej. Inversiones Sol C.A.",
+                ph_cli_doc: "Ej. J-40555123-0 / V-19222333",
+                ph_wa_num: "Ej. 584141234567",
+                ph_addr: "Ej. Av. Bolívar, Local 4",
+                ph_qty: "Cant.",
+                ph_ref_short: "Ej. Ref #102938",
+                ph_person_name: "Ej. Mariana Gómez",
+                ph_person_doc: "Ej. V-20111222",
+                ph_home_addr: "Ej. Calle Principal, Casa 12",
+                ph_damaged_reason: "Motivo (Ej. Empaque roto, vencimiento)",
+                ph_cash_desc: "Ej. Luis Martínez / Alquiler",
+                ph_ref_long: "Ej. 0012345678",
+                ph_rate_ex: "Ej. 45.00",
+                ph_cap_ex: "Ej. 1000.00",
+                ph_new_biz_name: "Nombre del nuevo negocio",
+                ph_new_biz_doc: "Cédula o RIF (Ej. J-30987654-1)",
+                dyn_open: "ABIERTO",
+                dyn_closed: "CERRADO",
+                dyn_btn_open: "🔓 Abrir Negocio Ahora",
+                dyn_btn_close: "🔒 Cerrar Negocio Ahora",
+                dyn_role_owner: "👑 Dueño (Control Total)",
+                dyn_role_partner: "🤝 Socio",
+                dyn_role_emp: "👷 Empleado",
+                dyn_chart_labels: ["Ventas", "Gastos", "Pérdidas", "Ganancia Neta"],
+                dyn_no_products: "No hay productos registrados.",
+                dyn_sell_lbl: "Venta:",
+                dyn_buy_lbl: "Compra:",
+                dyn_no_code: "Sin código",
+                dyn_avail_sale: "Disponible para venta",
+                dyn_cart_empty: "El carrito está vacío. Agrega al menos un producto.",
+                dyn_no_debts: "No hay fiados pendientes.",
+                dyn_no_ops: "Aún no hay operaciones registradas.",
+                dyn_no_cash: "Sin movimientos registrados.",
+                range_today: "Hoy",
+                btn_inv_more_opts: "➕ Más detalles (Código, Foto, Proveedor, Caducidad)",
+                btn_low_stock: "⚠️ Stock ≤15",
+                ph_search_sale: "🔍 Buscar producto rápido por nombre o código...",
+                btn_exact_pay: "Pago exacto",
+                mnav_home: "Inicio",
+                mnav_sales: "Vender",
+                mnav_inv: "Inventario",
+                mnav_cash: "Caja",
+                mnav_more: "Más",
+                btn_void_sale: "↩️ Anular",
             },
             en: {
                 notice_title: "GestorPro Notice",
@@ -2102,7 +2425,7 @@
                 biz_setup_title: "Tell us about you and your business",
                 biz_setup_sub: "Each business gets a unique ID and 15 free trial days from its join date.",
                 lbl_biz_name: "Business Name *",
-                lbl_biz_rif: "Business ID / Tax ID (RIF) *",
+                lbl_biz_rif: "Business ID / Tax ID *",
                 btn_finish_reg: "Create My Business",
                 login_title: "Sign in to your account",
                 login_sub: "Recover all your businesses and records (works online or offline if you already signed in on this device).",
@@ -2255,7 +2578,154 @@
                 btn_send_email: "Send to Support",
                 locked_title: "Business Disabled or Subscription Expired",
                 locked_desc: "The trial or subscription period for this business has ended or been disabled. Access is restricted for all users linked to this business.",
-                btn_go_subscription: "💳 Go to Subscription & Pago Móvil"
+                btn_go_subscription: "💳 Go to Subscription & Pago Móvil",
+                closed_modal_title: "Business Currently Closed",
+                closed_modal_desc: "The physical business is closed. While closed, staff cannot record sales, edit inventory, or move cash.",
+                btn_open_biz_now: "🔓 Open Business Now",
+                btn_sync_date_cloud: "🔄 Sync Date & Status Online",
+                ticket_modal_title: "🧾 Sales Receipt / Ticket",
+                btn_print_ticket: "🖨️ Print Ticket",
+                btn_send_wa: "📲 Send WhatsApp",
+                btn_save_ticket: "💾 Save Ticket to Device",
+                perm_modal_title: "🎛️ Individual Permissions",
+                pm_home: "📊 View Home & Charts",
+                pm_money: "💼 View Cash / Money / Profit on Home",
+                pm_inv: "📦 Access Inventory & Prices",
+                pm_sales: "🤝 Make Sales, Credits & Returns",
+                pm_cash: "💰 Access Multi-Currency Cash, Payroll & Damaged",
+                pm_sync: "🔗 Sync Team via QR",
+                pm_pdf: "📄 Download PDF Reports",
+                pm_open_close: "🏪 Allow Opening / Closing Business",
+                pm_sub: "💳 View Subscription Section",
+                btn_save_perms: "Save Permissions",
+                pay_prov_title: "🚚 Pay / Installment to Supplier",
+                lbl_prov_pay_source: "Which account pays the supplier? *",
+                opt_cash_local_box: "💵 Local Currency Cash (Register)",
+                opt_cash_usd_box: "💲 Cash in Dollars USD (Register)",
+                opt_bank_acc: "🏦 Bank Account Funds",
+                lbl_bank_ref_opt: "Bank Reference (Optional)",
+                lbl_pay_amount_sel: "Amount to Pay (in selected currency) *",
+                btn_reg_pay: "Record Payment",
+                welcome_team_hint: "Are you an employee or partner? Create your account or sign in first to join via QR or ID.",
+                btn_already_have_login: "Already have an account? Sign in to continue",
+                reg2_how_title: "How will you use GestorPro?",
+                reg2_how_sub: "Choose whether to register your own business or join an existing one as an employee or partner.",
+                tab_im_owner: "👑 I'm an Owner",
+                tab_im_team: "👷 Employee / Partner",
+                reg2_team_desc: "Connect directly to your boss's or partner's business by scanning their QR or entering the Business ID (no need to create your own business).",
+                btn_scan_biz_qr: "📷 Scan Business QR",
+                lbl_or_enter_biz_id: "Or enter Business ID (e.g. BIZ-XXXX) *",
+                lbl_role_to_request: "Role to request *",
+                opt_employee: "👷 Employee",
+                opt_partner_p3: "🤝 Partner (Plan 3 Only)",
+                btn_send_req_id: "Send Request with this ID",
+                qr_wait_title: "Join Request Sent",
+                qr_wait_hint: "You can leave this screen open or manually check if the owner has accepted.",
+                btn_check_accepted: "🔄 Check if I was accepted",
+                btn_notify_owner_email: "✉️ Notify Owner by Email",
+                btn_cancel_back: "← Cancel & Go Back",
+                top_home: "📊 Home",
+                top_inv: "📦 Inventory",
+                top_sales: "🤝 Sales",
+                top_cash: "💰 Cash",
+                top_settings: "⚙️ Settings",
+                banner_join_req: "🔔 Join Request (Employee / Partner)",
+                btn_go_sync: "Go to Sync",
+                banner_due_3d: "⏰ Payment Reminder (Due in ≤ 3 days)",
+                btn_pay_short: "Pay",
+                lbl_time_to_lock: "⏳ Time until lock:",
+                lbl_payable_prov: "🚚 Payable (Supplier Debts):",
+                lbl_buy_pay_origin: "💳 Payment Source for this Purchase *",
+                opt_buy_local: "💵 Local Cash (Deducts from Local Cash)",
+                opt_buy_usd: "💲 Cash in USD (Deducts from USD Cash)",
+                opt_buy_bank: "🏦 Bank Account (Deducts from Bank)",
+                opt_buy_credit_prov: "⏳ Credit with Supplier (Does not deduct cash yet)",
+                msg_buy_credit_prov: "⚠️ Credit purchase: enter the supplier's name below to record the payable debt.",
+                lbl_init_prov_pay: "Initial Supplier Payment (Optional, in entry currency)",
+                lbl_where_init_pay: "Where does the initial payment come from?",
+                prov_debts_title: "🚚 Accounts Payable to Suppliers (Credit)",
+                chk_sale_client: "🧾 Register sale under Customer / Company name",
+                lbl_cli_biz_name: "Name or Company Name *",
+                lbl_doc_id_req: "ID / Tax ID *",
+                lbl_phone_wa: "Phone / WhatsApp",
+                lbl_fiscal_addr: "Billing / Delivery Address",
+                lbl_doc_id: "ID / Tax ID",
+                lbl_client_addr: "Customer Address",
+                btn_refresh: "🔄 Refresh",
+                opt_emp_perm: "👷 Employee (Permissions configurable by owner)",
+                btn_copy_biz_id: "📋 Copy Business ID to Share",
+                pending_qr_title: "📩 Pending Join Requests",
+                sub_due_3d_title: "⏰ Your fee is due in 3 days or less — pay before the deadline",
+                lbl_curr_plan: "Current business plan:",
+                lbl_sync_quota: "Sync quota:",
+                lbl_expiry_lock: "Expiration / Lock:",
+                lbl_bank_word: "Bank:",
+                lbl_phone_word: "Phone:",
+                lbl_doc_word: "ID / Tax ID:",
+                opt_plan1: "Plan 1 ($6/mo) - Owner Only (1 device)",
+                opt_plan2: "Plan 2 ($10/mo) - Owner + up to 2 Employees",
+                opt_plan3: "Plan 3 ($23/mo) - Owner + up to 2 Partners + up to 6 Employees",
+                lbl_extra_emp: "Additional Extra Employees (+$2/mo each)",
+                hours_title: "🏪 Business Open, Close & Schedule",
+                hours_desc: "When the physical business is closed, no unauthorized employee or partner can operate or modify data.",
+                chk_auto_hours: "Enable automatic daily opening and closing hours",
+                lbl_open_time: "Opening Time",
+                lbl_close_time: "Closing Time",
+                ph_ref_ex: "e.g. 00491827",
+                ph_support_msg: "Write your suggestion or request full deletion of your data...",
+                ph_email: "example@email.com",
+                ph_pass_min: "Minimum 6 characters",
+                ph_biz_name: "e.g. Hope Grocery Store",
+                ph_biz_doc: "e.g. 12-3456789",
+                ph_barcode: "e.g. 759111222",
+                ph_prod_name: "e.g. White Rice 1kg",
+                ph_supplier: "e.g. Central Distributors",
+                ph_phone: "e.g. +1 555-0199",
+                ph_search: "🔍 Search...",
+                ph_cli_biz: "e.g. Sun Investments LLC",
+                ph_cli_doc: "e.g. 98-7654321",
+                ph_wa_num: "e.g. 15551234567",
+                ph_addr: "e.g. 123 Main St, Suite 4",
+                ph_qty: "Qty",
+                ph_ref_short: "e.g. Ref #102938",
+                ph_person_name: "e.g. Mary Smith",
+                ph_person_doc: "e.g. ID-20111222",
+                ph_home_addr: "e.g. 45 Oak Street",
+                ph_damaged_reason: "Reason (e.g. Broken package, expired)",
+                ph_cash_desc: "e.g. John Doe / Rent",
+                ph_ref_long: "e.g. 0012345678",
+                ph_rate_ex: "e.g. 45.00",
+                ph_cap_ex: "e.g. 1000.00",
+                ph_new_biz_name: "New business name",
+                ph_new_biz_doc: "ID or Tax ID (e.g. 12-3456789)",
+                dyn_open: "OPEN",
+                dyn_closed: "CLOSED",
+                dyn_btn_open: "🔓 Open Business Now",
+                dyn_btn_close: "🔒 Close Business Now",
+                dyn_role_owner: "👑 Owner (Full Control)",
+                dyn_role_partner: "🤝 Partner",
+                dyn_role_emp: "👷 Employee",
+                dyn_chart_labels: ["Sales", "Expenses", "Losses", "Net Profit"],
+                dyn_no_products: "No products registered.",
+                dyn_sell_lbl: "Sell:",
+                dyn_buy_lbl: "Buy:",
+                dyn_no_code: "No barcode",
+                dyn_avail_sale: "Available for sale",
+                dyn_cart_empty: "Cart is empty. Add at least one product.",
+                dyn_no_debts: "No pending credits.",
+                dyn_no_ops: "No operations recorded yet.",
+                dyn_no_cash: "No movements recorded.",
+                range_today: "Today",
+                btn_inv_more_opts: "➕ More details (Barcode, Photo, Supplier, Expiry)",
+                btn_low_stock: "⚠️ Stock ≤15",
+                ph_search_sale: "🔍 Quick search product by name or barcode...",
+                btn_exact_pay: "Exact pay",
+                mnav_home: "Home",
+                mnav_sales: "Sell",
+                mnav_inv: "Inventory",
+                mnav_cash: "Cash",
+                mnav_more: "More",
+                btn_void_sale: "↩️ Void",
             },
             pt: {
                 notice_title: "Aviso do GestorPro",
@@ -2290,7 +2760,7 @@
                 biz_setup_title: "Conte-nos sobre você e seu negócio",
                 biz_setup_sub: "Cada negócio recebe um ID único e 15 dias grátis de teste a partir da data de entrada.",
                 lbl_biz_name: "Nome do seu negócio *",
-                lbl_biz_rif: "Documento / ID fiscal do negócio *",
+                lbl_biz_rif: "CPF ou CNPJ do negócio *",
                 btn_finish_reg: "Criar Meu Negócio",
                 login_title: "Entre na sua conta",
                 login_sub: "Recupere todos os seus negócios e registros (funciona online ou offline se já entrou neste aparelho).",
@@ -2443,7 +2913,154 @@
                 btn_send_email: "Enviar a Suporte",
                 locked_title: "Negócio Desativado ou Assinatura Vencida",
                 locked_desc: "O período de teste ou assinatura deste negócio terminou ou foi desativado. O acesso está bloqueado para todos os usuários vinculados a este negócio.",
-                btn_go_subscription: "💳 Ir para Assinatura e Pago Móvil"
+                btn_go_subscription: "💳 Ir para Assinatura e Pago Móvil",
+                closed_modal_title: "Negócio Fechado no Momento",
+                closed_modal_desc: "O negócio físico está fechado. Enquanto estiver fechado, os funcionários não podem registrar vendas, alterar estoque nem movimentar o caixa.",
+                btn_open_biz_now: "🔓 Abrir Negócio Agora",
+                btn_sync_date_cloud: "🔄 Sincronizar Data e Status na Internet",
+                ticket_modal_title: "🧾 Comprovante / Cupom de Venda",
+                btn_print_ticket: "🖨️ Imprimir Cupom",
+                btn_send_wa: "📲 Enviar WhatsApp",
+                btn_save_ticket: "💾 Salvar Cupom no Aparelho",
+                perm_modal_title: "🎛️ Permissões Individuais",
+                pm_home: "📊 Ver Início e Gráficos",
+                pm_money: "💼 Ver Dinheiro / Caixa / Lucros no Início",
+                pm_inv: "📦 Acesso ao Estoque e Preços",
+                pm_sales: "🤝 Realizar Vendas, Fiados e Devoluções",
+                pm_cash: "💰 Acesso ao Caixa Multimoeda, Folha e Danificados",
+                pm_sync: "🔗 Sincronizar Equipe por QR",
+                pm_pdf: "📄 Baixar Relatórios PDF",
+                pm_open_close: "🏪 Autorizar Abrir / Fechar o Negócio",
+                pm_sub: "💳 Ver Seção de Assinatura",
+                btn_save_perms: "Salvar Permissões",
+                pay_prov_title: "🚚 Pagar / Abonar Fornecedor",
+                lbl_prov_pay_source: "Com qual dinheiro você paga o fornecedor? *",
+                opt_cash_local_box: "💵 Dinheiro Moeda Local (Caixa)",
+                opt_cash_usd_box: "💲 Dinheiro em Dólares USD (Caixa)",
+                opt_bank_acc: "🏦 Dinheiro em Conta Bancária",
+                lbl_bank_ref_opt: "Referência Bancária (Opcional)",
+                lbl_pay_amount_sel: "Valor a Pagar (na moeda selecionada) *",
+                btn_reg_pay: "Registrar Pagamento",
+                welcome_team_hint: "Você é funcionário ou sócio? Crie sua conta ou entre primeiro para vincular-se por QR ou ID.",
+                btn_already_have_login: "Já tem conta? Entre para continuar",
+                reg2_how_title: "Como você vai usar o GestorPro?",
+                reg2_how_sub: "Escolha se vai cadastrar um negócio próprio ou se vai entrar como funcionário ou sócio em um negócio existente.",
+                tab_im_owner: "👑 Sou Dono",
+                tab_im_team: "👷 Funcionário / Sócio",
+                reg2_team_desc: "Conecte-se diretamente ao negócio do seu chefe ou sócio escaneando o QR ou digitando o ID do negócio (não precisa criar negócio próprio).",
+                btn_scan_biz_qr: "📷 Escanear QR do Negócio",
+                lbl_or_enter_biz_id: "Ou digite o ID do Negócio (ex. BIZ-XXXX) *",
+                lbl_role_to_request: "Cargo a solicitar *",
+                opt_employee: "👷 Funcionário",
+                opt_partner_p3: "🤝 Sócio (Apenas Plano 3)",
+                btn_send_req_id: "Enviar Solicitação com este ID",
+                qr_wait_title: "Solicitação de Entrada Enviada",
+                qr_wait_hint: "Você pode deixar esta tela aberta ou verificar manualmente se o dono já aceitou.",
+                btn_check_accepted: "🔄 Verificar se já fui aceito",
+                btn_notify_owner_email: "✉️ Enviar Aviso para o E-mail do Dono",
+                btn_cancel_back: "← Cancelar e Voltar",
+                top_home: "📊 Início",
+                top_inv: "📦 Estoque",
+                top_sales: "🤝 Vendas",
+                top_cash: "💰 Caixa",
+                top_settings: "⚙️ Ajustes",
+                banner_join_req: "🔔 Solicitação de Entrada (Funcionário / Sócio)",
+                btn_go_sync: "Ir para Sincronizar",
+                banner_due_3d: "⏰ Lembrete de Pagamento (Vence em ≤ 3 dias)",
+                btn_pay_short: "Pagar",
+                lbl_time_to_lock: "⏳ Tempo para bloqueio:",
+                lbl_payable_prov: "🚚 A Pagar (Dívidas Fornecedores):",
+                lbl_buy_pay_origin: "💳 Origem do Pagamento desta Compra *",
+                opt_buy_local: "💵 Dinheiro Moeda Local (Desconta do Caixa Local)",
+                opt_buy_usd: "💲 Dinheiro em Dólares USD (Desconta do Caixa USD)",
+                opt_buy_bank: "🏦 Conta Bancária (Desconta do Banco)",
+                opt_buy_credit_prov: "⏳ Fiado / Crédito com Fornecedor (Não desconta do caixa ainda)",
+                msg_buy_credit_prov: "⚠️ Compra fiada: informe o nome do fornecedor abaixo para registrar a dívida a pagar.",
+                lbl_init_prov_pay: "Entrada / Abono Inicial ao Fornecedor (Opcional, na moeda de registro)",
+                lbl_where_init_pay: "De onde sai o abono inicial?",
+                prov_debts_title: "🚚 Contas a Pagar a Fornecedores (Fiado)",
+                chk_sale_client: "🧾 Registrar venda em nome de Cliente / Empresa",
+                lbl_cli_biz_name: "Nome ou Razão Social *",
+                lbl_doc_id_req: "CPF / CNPJ *",
+                lbl_phone_wa: "Telefone / WhatsApp",
+                lbl_fiscal_addr: "Endereço Fiscal / Entrega",
+                lbl_doc_id: "CPF / CNPJ",
+                lbl_client_addr: "Endereço do Cliente",
+                btn_refresh: "🔄 Atualizar",
+                opt_emp_perm: "👷 Funcionário (Permissões configuráveis pelo dono)",
+                btn_copy_biz_id: "📋 Copiar ID do Negócio para Enviar",
+                pending_qr_title: "📩 Solicitações Pendentes de Aprovação",
+                sub_due_3d_title: "⏰ Sua mensalidade vence em 3 dias ou menos — pague antes do prazo",
+                lbl_curr_plan: "Plano atual do negócio:",
+                lbl_sync_quota: "Limite de sincronização:",
+                lbl_expiry_lock: "Vencimento / Bloqueio:",
+                lbl_bank_word: "Banco:",
+                lbl_phone_word: "Telefone:",
+                lbl_doc_word: "CPF / CNPJ:",
+                opt_plan1: "Plano 1 ($6/mês) - Apenas Dono (1 aparelho)",
+                opt_plan2: "Plano 2 ($10/mês) - Dono + até 2 Funcionários",
+                opt_plan3: "Plano 3 ($23/mês) - Dono + até 2 Sócios + até 6 Funcionários",
+                lbl_extra_emp: "Funcionários Extras Adicionais (+$2/mês cada)",
+                hours_title: "🏪 Abertura, Fechamento e Horário do Negócio",
+                hours_desc: "Quando o negócio físico estiver fechado, nenhum funcionário ou sócio sem autorização poderá operar ou alterar dados.",
+                chk_auto_hours: "Ativar horário automático de abertura e fechamento diário",
+                lbl_open_time: "Hora de Abrir",
+                lbl_close_time: "Hora de Fechar",
+                ph_ref_ex: "Ex. 00491827",
+                ph_support_msg: "Escreva sua sugestão ou solicite a exclusão completa dos seus dados...",
+                ph_email: "exemplo@email.com",
+                ph_pass_min: "Mínimo 6 caracteres",
+                ph_biz_name: "Ex. Mercearia Esperança",
+                ph_biz_doc: "Ex. 123.456.789-00 ou 12.345.678/0001-90",
+                ph_barcode: "Ex. 789111222",
+                ph_prod_name: "Ex. Arroz Branco 1kg",
+                ph_supplier: "Ex. Distribuidora Central",
+                ph_phone: "Ex. +55 11 99999-0000",
+                ph_search: "🔍 Buscar...",
+                ph_cli_biz: "Ex. Investimentos Sol Ltda.",
+                ph_cli_doc: "Ex. 12.345.678/0001-90 / 123.456.789-00",
+                ph_wa_num: "Ex. 5511999990000",
+                ph_addr: "Ex. Rua das Flores, Loja 4",
+                ph_qty: "Qtd.",
+                ph_ref_short: "Ex. Ref #102938",
+                ph_person_name: "Ex. Mariana Silva",
+                ph_person_doc: "Ex. 123.456.789-00",
+                ph_home_addr: "Ex. Rua Principal, Casa 12",
+                ph_damaged_reason: "Motivo (Ex. Embalagem rasgada, vencido)",
+                ph_cash_desc: "Ex. Lucas Oliveira / Aluguel",
+                ph_ref_long: "Ex. 0012345678",
+                ph_rate_ex: "Ex. 5.50",
+                ph_cap_ex: "Ex. 1000.00",
+                ph_new_biz_name: "Nome do novo negócio",
+                ph_new_biz_doc: "CPF ou CNPJ (Ex. 12.345.678/0001-90)",
+                dyn_open: "ABERTO",
+                dyn_closed: "FECHADO",
+                dyn_btn_open: "🔓 Abrir Negócio Agora",
+                dyn_btn_close: "🔒 Fechar Negócio Agora",
+                dyn_role_owner: "👑 Dono (Controle Total)",
+                dyn_role_partner: "🤝 Sócio",
+                dyn_role_emp: "👷 Funcionário",
+                dyn_chart_labels: ["Vendas", "Despesas", "Perdas", "Lucro Líquido"],
+                dyn_no_products: "Nenhum produto cadastrado.",
+                dyn_sell_lbl: "Venda:",
+                dyn_buy_lbl: "Compra:",
+                dyn_no_code: "Sem código",
+                dyn_avail_sale: "Disponível para venda",
+                dyn_cart_empty: "O carrinho está vazio. Adicione pelo menos um produto.",
+                dyn_no_debts: "Não há fiados pendentes.",
+                dyn_no_ops: "Ainda não há operações registradas.",
+                dyn_no_cash: "Sem movimentações registradas.",
+                range_today: "Hoje",
+                btn_inv_more_opts: "➕ Mais detalhes (Código, Foto, Fornecedor, Validade)",
+                btn_low_stock: "⚠️ Estoque ≤15",
+                ph_search_sale: "🔍 Busca rápida por nome ou código...",
+                btn_exact_pay: "Valor exato",
+                mnav_home: "Início",
+                mnav_sales: "Vender",
+                mnav_inv: "Estoque",
+                mnav_cash: "Caixa",
+                mnav_more: "Mais",
+                btn_void_sale: "↩️ Cancelar",
             }
         };
 
@@ -2472,6 +3089,10 @@
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (dict[key]) el.innerText = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
             });
 
             renderizarTodo();
@@ -2884,6 +3505,7 @@
         window.esImagenDataUrlValida = function(src) {
             if (!src || typeof src !== 'string') return false;
             const trimmed = src.trim();
+            if (/^https?:\/\//i.test(trimmed)) return true;
             if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return false;
             const b64 = trimmed.split(',')[1].trim();
             return b64.length >= 64 && (b64.length % 4 === 0);
@@ -3435,7 +4057,8 @@
             if (stActual) limpiarCacheYDatosInexistentes(stActual);
 
             if (currentUser && deviceSession.role === 'dueno') {
-                currentUser.stores = stores;
+                currentUser.storeIds = stores.map(s => s.storeId || s.id).filter(Boolean);
+                delete currentUser.stores;
                 currentUser.activeStoreId = activeStoreId;
             }
 
@@ -3460,7 +4083,8 @@
                     const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || currentUser.uid;
                     currentUser.uid = uidActual;
                     if (deviceSession.role === 'dueno') {
-                        currentUser.stores = stores;
+                        currentUser.storeIds = stores.map(s => s.storeId || s.id).filter(Boolean);
+                        delete currentUser.stores;
                     }
                     currentUser.activeStoreId = activeStoreId;
                     currentUser.role = deviceSession.role;
@@ -3499,7 +4123,7 @@
 
         window.limpiarCacheYDatosInexistentes = limpiarCacheYDatosInexistentes;
 
-        window.sincronizarSesionDesdeNube = function(remoteUser, uid) {
+        window.sincronizarSesionDesdeNube = async function(remoteUser, uid) {
             if (!remoteUser) return;
             currentUser = { ...currentUser, ...remoteUser, uid };
             if (remoteUser.role) {
@@ -3507,9 +4131,31 @@
             }
             if (currentUser.role && currentUser.role !== 'dueno' && currentUser.linkedStoreId) {
                 stores = stores.filter(s => (s.storeId || s.id) === currentUser.linkedStoreId);
-            } else if (Array.isArray(remoteUser.stores) && remoteUser.stores.length > 0 && deviceSession.role === 'dueno') {
-                stores = remoteUser.stores;
-                activeStoreId = remoteUser.activeStoreId || stores[0].storeId || stores[0].id;
+            } else if (deviceSession.role === 'dueno') {
+                const idsRemotos = Array.isArray(remoteUser.storeIds) && remoteUser.storeIds.length > 0
+                    ? remoteUser.storeIds
+                    : (Array.isArray(remoteUser.stores) ? remoteUser.stores.map(s => s.storeId || s.id).filter(Boolean) : []);
+                if (idsRemotos.length > 0 && navigator.onLine && typeof window.obtenerTiendaPorIdNube === 'function') {
+                    const cargadas = [];
+                    for (const sId of idsRemotos) {
+                        const remSt = await window.obtenerTiendaPorIdNube(sId);
+                        if (remSt) {
+                            cargadas.push(remSt);
+                        } else {
+                            const locSt = (remoteUser.stores || stores).find(x => (x.storeId || x.id) === sId);
+                            if (locSt) cargadas.push(locSt);
+                        }
+                    }
+                    if (cargadas.length > 0) {
+                        stores = cargadas;
+                        activeStoreId = remoteUser.activeStoreId || stores[0].storeId || stores[0].id;
+                    }
+                } else if (Array.isArray(remoteUser.stores) && remoteUser.stores.length > 0) {
+                    stores = remoteUser.stores;
+                    activeStoreId = remoteUser.activeStoreId || stores[0].storeId || stores[0].id;
+                }
+                currentUser.storeIds = stores.map(s => s.storeId || s.id).filter(Boolean);
+                delete currentUser.stores;
             }
             localStorage.setItem('gp_user', JSON.stringify(currentUser));
             localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
@@ -3540,11 +4186,46 @@
                         if (currentUser) currentUser.role = rolNormalizado;
                     }
                 }
-                const prevCreatedAt = stores[idx].createdAt;
-                const prevLockMs = stores[idx].lockDateMs;
+                const prevStore = stores[idx];
+                const prevCreatedAt = prevStore.createdAt;
+                const prevLockMs = prevStore.lockDateMs;
+                let tieneColaPendiente = false;
+                try {
+                    const cola = JSON.parse(localStorage.getItem('gp_sync_queue') || '[]');
+                    tieneColaPendiente = cola.some(q => q.kind === 'store' && q.payload && (q.payload.storeId || q.payload.id) === remoteStore.storeId);
+                } catch (_) {}
+
+                const mergeArrayById = (localArr, remoteArr) => {
+                    const rArr = Array.isArray(remoteArr) ? remoteArr : [];
+                    if (!tieneColaPendiente) return rArr;
+                    const map = new Map();
+                    rArr.forEach(item => { if (item && item.id) map.set(String(item.id), item); });
+                    (Array.isArray(localArr) ? localArr : []).forEach(item => {
+                        if (item && item.id && !map.has(String(item.id))) map.set(String(item.id), item);
+                    });
+                    return Array.from(map.values());
+                };
+
+                const invMerged = (Array.isArray(remoteStore.inventario) ? remoteStore.inventario : []).map(rp => {
+                    const lp = (prevStore.inventario || []).find(x => x.id === rp.id);
+                    if (lp && lp.imagen && !rp.imagenUrl && !rp.imagen) {
+                        return { ...rp, imagen: lp.imagen };
+                    }
+                    return rp;
+                });
+                if (tieneColaPendiente && Array.isArray(prevStore.inventario)) {
+                    const rIds = new Set(invMerged.map(x => x.id));
+                    prevStore.inventario.forEach(lp => { if (lp && lp.id && !rIds.has(lp.id)) invMerged.unshift(lp); });
+                }
+
                 const merged = limpiarCacheYDatosInexistentes({
-                    ...stores[idx],
+                    ...prevStore,
                     ...remoteStore,
+                    inventario: invMerged,
+                    ventas: mergeArrayById(prevStore.ventas, remoteStore.ventas),
+                    deudas: mergeArrayById(prevStore.deudas, remoteStore.deudas),
+                    deudasProveedores: mergeArrayById(prevStore.deudasProveedores, remoteStore.deudasProveedores),
+                    finanzas: mergeArrayById(prevStore.finanzas, remoteStore.finanzas),
                     createdAt: prevCreatedAt || remoteStore.createdAt,
                     lockDateMs: remoteStore.lockDateMs || prevLockMs || 0
                 });
@@ -3687,6 +4368,7 @@
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('app-header').classList.add('hidden');
             document.getElementById('app-main').classList.add('hidden');
+            const mbn = document.getElementById('mobile-bottom-nav'); if (mbn) mbn.classList.add('hidden');
             irPasoAuth('register-1');
             mostrarAviso(
                 `Negocio ${parsedStoreName ? '"' + parsedStoreName + '" ' : ''}(${limpioId}) seleccionado como ${rolLimpio.toUpperCase()}. Crea tu cuenta (o inicia sesión si ya tienes una) para enviar tu solicitud sin crear ningún negocio propio.`,
@@ -3813,6 +4495,7 @@
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('app-header').classList.add('hidden');
             document.getElementById('app-main').classList.add('hidden');
+            const mbn = document.getElementById('mobile-bottom-nav'); if (mbn) mbn.classList.add('hidden');
             document.getElementById('qr-waiting-detalle').innerHTML =
                 `Solicitaste unirte a <b>${remoteStore.nombre}</b> (ID: <b>${remoteStore.storeId}</b>) como <b>${rolLimpio.toUpperCase()}</b> con el correo <b>${email}</b>.<br><br>Se envió una notificación al dueño (<b>${reqObj.ownerEmail}</b>) para que acepte tu ingreso.`;
             irPasoAuth('qr-waiting');
@@ -4142,15 +4825,28 @@
                                 return;
                             }
                         }
-                    } else if (Array.isArray(remoteProfile.stores) && remoteProfile.stores.length > 0) {
-                        stores = remoteProfile.stores;
-                        activeStoreId = remoteProfile.activeStoreId || stores[0].storeId || stores[0].id;
-                        for (let i = 0; i < stores.length; i++) {
-                            const sId = stores[i].storeId || stores[i].id;
-                            if (typeof window.obtenerTiendaPorIdNube === 'function') {
-                                const actualizada = await window.obtenerTiendaPorIdNube(sId);
-                                if (actualizada) stores[i] = actualizada;
+                    } else {
+                        const idsLogin = Array.isArray(remoteProfile.storeIds) && remoteProfile.storeIds.length > 0
+                            ? remoteProfile.storeIds
+                            : (Array.isArray(remoteProfile.stores) ? remoteProfile.stores.map(s => s.storeId || s.id).filter(Boolean) : []);
+                        if (idsLogin.length > 0) {
+                            const cargadas = [];
+                            for (const sId of idsLogin) {
+                                let stData = null;
+                                if (typeof window.obtenerTiendaPorIdNube === 'function') {
+                                    stData = await window.obtenerTiendaPorIdNube(sId);
+                                }
+                                if (!stData && Array.isArray(remoteProfile.stores)) {
+                                    stData = remoteProfile.stores.find(s => (s.storeId || s.id) === sId) || null;
+                                }
+                                if (stData) cargadas.push(stData);
                             }
+                            stores = cargadas;
+                            if (stores.length > 0) {
+                                activeStoreId = remoteProfile.activeStoreId || stores[0].storeId || stores[0].id;
+                            }
+                            currentUser.storeIds = stores.map(s => s.storeId || s.id).filter(Boolean);
+                            delete currentUser.stores;
                         }
                     }
                 } else {
@@ -4233,6 +4929,7 @@
             toggleMenuLateral(false);
             document.getElementById('app-header').classList.add('hidden');
             document.getElementById('app-main').classList.add('hidden');
+            const mbn = document.getElementById('mobile-bottom-nav'); if (mbn) mbn.classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             irPasoAuth('welcome');
         }
@@ -4241,6 +4938,7 @@
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-header').classList.remove('hidden');
             document.getElementById('app-main').classList.remove('hidden');
+            const mbnShow = document.getElementById('mobile-bottom-nav'); if (mbnShow) mbnShow.classList.remove('hidden');
             aplicarPermisosRolUI();
             const st = obtenerTiendaActiva();
             if (st) {
@@ -4292,10 +4990,11 @@
             const perms = obtenerPermisosEfectivosUsuario(st);
 
             const badge = document.getElementById('drawer-role-badge');
+            const dictRole = I18N[currentLang] || I18N.es;
             const roleLabels = {
-                dueno: '👑 Dueño (Control Total)',
-                socio: '🤝 Socio',
-                empleado: '👷 Empleado'
+                dueno: dictRole.dyn_role_owner || '👑 Dueño (Control Total)',
+                socio: dictRole.dyn_role_partner || '🤝 Socio',
+                empleado: dictRole.dyn_role_emp || '👷 Empleado'
             };
             if (badge) badge.innerText = roleLabels[role] || '👷 Empleado';
 
@@ -4321,6 +5020,14 @@
             if (topInv) topInv.classList.toggle('hidden', !perms.inventario);
             if (topVentas) topVentas.classList.toggle('hidden', !perms.ventas);
             if (topCaja) topCaja.classList.toggle('hidden', !perms.caja);
+            const mInicio = document.getElementById('mnav-inicio');
+            const mInv = document.getElementById('mnav-inventario');
+            const mVentas = document.getElementById('mnav-ventas');
+            const mCaja = document.getElementById('mnav-caja');
+            if (mInicio) mInicio.classList.toggle('hidden', !perms.inicio);
+            if (mInv) mInv.classList.toggle('hidden', !perms.inventario);
+            if (mVentas) mVentas.classList.toggle('hidden', !perms.ventas);
+            if (mCaja) mCaja.classList.toggle('hidden', !perms.caja);
 
             const moneyBlocks = ['inicio-bloque-cifras-dinero', 'inicio-bloque-ubicacion-dinero', 'inicio-top-ganancia-box'];
             moneyBlocks.forEach(id => {
@@ -4404,11 +5111,20 @@
             }
             ['inicio', 'inventario', 'ventas', 'caja', 'ajustes'].forEach(id => {
                 const topBtn = document.getElementById('top-nav-' + id);
-                if (!topBtn) return;
-                if (id === secId) {
-                    topBtn.classList.add('bg-blue-700', 'ring-1', 'ring-white/40');
-                } else {
-                    topBtn.classList.remove('bg-blue-700', 'ring-1', 'ring-white/40');
+                if (topBtn) {
+                    if (id === secId) {
+                        topBtn.classList.add('bg-blue-700', 'ring-1', 'ring-white/40');
+                    } else {
+                        topBtn.classList.remove('bg-blue-700', 'ring-1', 'ring-white/40');
+                    }
+                }
+                const mBtn = document.getElementById('mnav-' + id);
+                if (mBtn) {
+                    if (id === secId) {
+                        mBtn.classList.add('text-blue-800', 'font-black');
+                    } else {
+                        mBtn.classList.remove('text-blue-800', 'font-black');
+                    }
                 }
             });
 
@@ -4560,14 +5276,14 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxW = 480;
+                    const maxW = 320;
                     const scale = img.width > maxW ? (maxW / img.width) : 1;
                     const canvas = document.createElement('canvas');
                     canvas.width = Math.round(img.width * scale);
                     canvas.height = Math.round(img.height * scale);
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    imagenProductoTemporal = canvas.toDataURL('image/jpeg', 0.72);
+                    imagenProductoTemporal = canvas.toDataURL('image/jpeg', 0.65);
                     document.getElementById('prod-img-preview').src = imagenProductoTemporal;
                     document.getElementById('prod-img-preview-box').classList.remove('hidden');
                 };
@@ -4939,6 +5655,24 @@
             mostrarAviso('Abono a proveedor registrado y descontado de caja.', 'Pago Registrado');
         }
 
+        let filtroStockBajoActivo = false;
+
+        function toggleInvAvanzado() {
+            const box = document.getElementById('inv-campos-avanzados');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function toggleFiltroStockBajo() {
+            filtroStockBajoActivo = !filtroStockBajoActivo;
+            const btn = document.getElementById('btn-filtro-stock-bajo');
+            if (btn) {
+                btn.className = filtroStockBajoActivo
+                    ? 'px-2.5 py-1.5 text-[11px] font-black rounded-lg border border-amber-500 bg-amber-500 text-slate-950 shadow-sm'
+                    : 'px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-amber-300 bg-amber-50 text-amber-900';
+            }
+            renderInventario();
+        }
+
         function renderInventario() {
             const st = obtenerTiendaActiva();
             const lista = document.getElementById('lista-inventario');
@@ -4948,30 +5682,48 @@
             if (!st) return;
             const perms = obtenerPermisosEfectivosUsuario(st);
             const verPrecios = deviceSession.role === 'dueno' || perms.inventario;
-            const items = (st.inventario || []).filter(p =>
-                !q ||
-                p.nombre.toLowerCase().includes(q) ||
-                (p.barcode && p.barcode.toLowerCase().includes(q)) ||
-                (p.proveedor && p.proveedor.toLowerCase().includes(q))
-            );
+            const items = (st.inventario || []).filter(p => {
+                const matchText = !q ||
+                    p.nombre.toLowerCase().includes(q) ||
+                    (p.barcode && p.barcode.toLowerCase().includes(q)) ||
+                    (p.proveedor && p.proveedor.toLowerCase().includes(q));
+                const matchLow = !filtroStockBajoActivo || (parseInt(p.stock) || 0) <= 15;
+                return matchText && matchLow;
+            });
             if (count) count.innerText = items.length;
             if (!lista) return;
 
+            const dInv = I18N[currentLang] || I18N.es;
             if (items.length === 0) {
-                lista.innerHTML = `<div class="bg-white p-4 rounded-2xl text-center text-xs text-slate-400 border border-slate-100">No hay productos registrados.</div>`;
+                lista.innerHTML = `<div class="bg-white p-4 rounded-2xl text-center text-xs text-slate-400 border border-slate-100">${dInv.dyn_no_products || 'No hay productos registrados.'}</div>`;
                 return;
             }
 
             lista.innerHTML = items.map(p => {
-                const imgValida = typeof window.esImagenDataUrlValida === 'function' && window.esImagenDataUrlValida(p.imagen);
+                let imgSrc = p.imagenUrl || p.imagen || '';
+                if (!imgSrc && p.imagenDocId) {
+                    try { imgSrc = localStorage.getItem(`gp_pimg_${st.storeId}_${p.id}`) || ''; } catch (_) {}
+                }
+                const imgValida = typeof window.esImagenDataUrlValida === 'function' && window.esImagenDataUrlValida(imgSrc);
                 const thumb = imgValida
-                    ? `<img src="${p.imagen}" alt="${p.nombre}" class="w-12 h-12 rounded-xl object-cover border shrink-0">`
-                    : `<div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center text-lg font-black shrink-0">📦</div>`;
+                    ? `<img id="inv-img-${p.id}" src="${imgSrc}" alt="${p.nombre}" loading="lazy" class="w-12 h-12 rounded-xl object-cover border shrink-0">`
+                    : `<div id="inv-thumb-${p.id}" class="w-12 h-12 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center text-lg font-black shrink-0">📦</div>`;
+                if (!imgValida && p.imagenDocId && typeof window.cargarImagenProductoSubNube === 'function') {
+                    window.cargarImagenProductoSubNube(st.storeId, p.id).then(loaded => {
+                        if (loaded && typeof window.esImagenDataUrlValida === 'function' && window.esImagenDataUrlValida(loaded)) {
+                            p.imagen = loaded;
+                            const boxEl = document.getElementById(`inv-thumb-${p.id}`);
+                            if (boxEl) {
+                                boxEl.outerHTML = `<img id="inv-img-${p.id}" src="${loaded}" alt="${p.nombre}" class="w-12 h-12 rounded-xl object-cover border shrink-0">`;
+                            }
+                        }
+                    });
+                }
                 const cadTxt = p.caducidad ? `<span class="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-semibold">Cad: ${p.caducidad}</span>` : '';
                 const provTxt = p.proveedor ? `<span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">🚚 ${p.proveedor}${p.provTel ? ' • ' + p.provTel : ''}</span>` : '';
                 const preciosHtml = verPrecios
-                    ? `<p class="text-[11px] text-slate-600 mt-0.5">Venta: <b class="text-emerald-700">${formatearLocal(p.precioVentaUsd, st)}</b> (${formatearUsd(p.precioVentaUsd)}) • Compra: ${formatearUsd(p.precioCompraUsd)}</p>`
-                    : `<p class="text-[11px] text-slate-500 mt-0.5">Disponible para venta</p>`;
+                    ? `<p class="text-[11px] text-slate-600 mt-0.5">${dInv.dyn_sell_lbl || 'Venta:'} <b class="text-emerald-700">${formatearLocal(p.precioVentaUsd, st)}</b> (${formatearUsd(p.precioVentaUsd)}) • ${dInv.dyn_buy_lbl || 'Compra:'} ${formatearUsd(p.precioCompraUsd)}</p>`
+                    : `<p class="text-[11px] text-slate-500 mt-0.5">${dInv.dyn_avail_sale || 'Disponible para venta'}</p>`;
 
                 return `
                     <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between gap-2">
@@ -4979,7 +5731,7 @@
                             ${thumb}
                             <div class="min-w-0">
                                 <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}</p>
-                                <p class="text-[10px] font-mono text-slate-400">${p.barcode || 'Sin código'} • Stock: <b class="text-slate-800">${p.stock}</b></p>
+                                <p class="text-[10px] font-mono text-slate-400">${p.barcode || (dInv.dyn_no_code || 'Sin código')} • Stock: <b class="text-slate-800">${p.stock}</b></p>
                                 ${preciosHtml}
                                 <div class="flex flex-wrap gap-1 mt-1">${cadTxt}${provTxt}</div>
                             </div>
@@ -5047,6 +5799,9 @@
 
             st.inventario = st.inventario.filter(p => p.id !== id);
             carritoVenta = carritoVenta.filter(item => item.prodId !== id);
+            if (typeof window.eliminarImagenProductoNube === 'function') {
+                window.eliminarImagenProductoNube(st.storeId, id);
+            }
             guardarTodo({ syncCloud: true, syncUser: false });
         }
 
@@ -5078,13 +5833,59 @@
             const st = obtenerTiendaActiva();
             const sel = document.getElementById('venta-producto');
             const selDanado = document.getElementById('danado-producto');
+            const chipsBox = document.getElementById('venta-accesos-rapidos');
             if (!st) return;
-            const opts = (st.inventario || []).map(p =>
+            const inv = st.inventario || [];
+            const q = (document.getElementById('venta-buscar-prod') ? document.getElementById('venta-buscar-prod').value : '').trim().toLowerCase();
+            const filtrados = inv.filter(p =>
+                !q ||
+                p.nombre.toLowerCase().includes(q) ||
+                (p.barcode && p.barcode.toLowerCase().includes(q))
+            );
+            const optsAll = inv.map(p =>
                 `<option value="${p.id}">${p.nombre} (Stock: ${p.stock}) - ${formatearLocal(p.precioVentaUsd, st)}</option>`
             ).join('');
-            if (sel) sel.innerHTML = opts || `<option value="">Sin productos en inventario</option>`;
-            if (selDanado) selDanado.innerHTML = opts || `<option value="">Sin productos en inventario</option>`;
+            const optsFiltered = filtrados.map(p =>
+                `<option value="${p.id}">${p.nombre} (Stock: ${p.stock}) - ${formatearLocal(p.precioVentaUsd, st)}</option>`
+            ).join('');
+            if (sel) sel.innerHTML = optsFiltered || `<option value="">Sin coincidencias</option>`;
+            if (selDanado) selDanado.innerHTML = optsAll || `<option value="">Sin productos en inventario</option>`;
+
+            if (chipsBox) {
+                const rapidos = (q ? filtrados : inv.filter(p => (parseInt(p.stock) || 0) > 0)).slice(0, 6);
+                chipsBox.innerHTML = rapidos.map(p =>
+                    `<button type="button" onclick="agregarRapidoAlCarrito('${p.id}')" class="bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm active:scale-95 transition">+ ${escaparHtmlSeguro(p.nombre)}</button>`
+                ).join('');
+            }
             actualizarPrecioLocalVentaPreview();
+        }
+
+        function agregarRapidoAlCarrito(prodId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const tipo = document.getElementById('venta-tipo').value;
+            const prod = (st.inventario || []).find(p => p.id === prodId);
+            if (!prod) return;
+            if (tipo !== 'devolucion' && prod.stock < 1) {
+                return mostrarAviso(`Stock insuficiente de "${prod.nombre}".`, 'Stock Insuficiente');
+            }
+            const existing = carritoVenta.find(item => item.prodId === prod.id);
+            if (existing) {
+                if (tipo !== 'devolucion' && prod.stock < existing.cantidad + 1) {
+                    return mostrarAviso(`No puedes exceder el stock disponible (${prod.stock}).`, 'Stock Insuficiente');
+                }
+                existing.cantidad += 1;
+            } else {
+                carritoVenta.push({
+                    prodId: prod.id,
+                    nombre: prod.nombre,
+                    cantidad: 1,
+                    precioVentaUsd: prod.precioVentaUsd,
+                    precioCompraUsd: prod.precioCompraUsd
+                });
+            }
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
         }
 
         function actualizarPrecioLocalVentaPreview() {
@@ -5162,23 +5963,63 @@
             calcularTotalesVentaUI();
         }
 
+        function cambiarCantidadCarrito(index, delta) {
+            const item = carritoVenta[index];
+            if (!item) return;
+            const st = obtenerTiendaActiva();
+            const tipo = document.getElementById('venta-tipo').value;
+            const nueva = item.cantidad + delta;
+            if (nueva <= 0) {
+                carritoVenta.splice(index, 1);
+            } else {
+                if (st && tipo !== 'devolucion') {
+                    const prod = (st.inventario || []).find(p => p.id === item.prodId);
+                    if (prod && prod.stock < nueva) {
+                        return mostrarAviso(`No puedes exceder el stock disponible (${prod.stock}).`, 'Stock Insuficiente');
+                    }
+                }
+                item.cantidad = nueva;
+            }
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
+        }
+
+        function aplicarPagoExactoVenta() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const metodo = document.getElementById('venta-metodo-pago').value;
+            const tasa = obtenerTasaActual(st);
+            const { totalUsd } = calcularTotalesVentaUI();
+            const exacto = metodo === 'efectivo_usd' ? totalUsd : (totalUsd * tasa);
+            const input = document.getElementById('venta-monto-pagado');
+            if (input) {
+                input.value = exacto > 0 ? exacto.toFixed(2) : '';
+                calcularTotalesVentaUI();
+            }
+        }
+
         function renderCarritoVenta() {
             const st = obtenerTiendaActiva();
             const cont = document.getElementById('carrito-venta-lista');
             if (!cont) return;
             if (carritoVenta.length === 0) {
-                cont.innerHTML = `<p class="text-[11px] text-slate-400 italic">El carrito está vacío. Agrega al menos un producto.</p>`;
+                const dCart = I18N[currentLang] || I18N.es;
+                cont.innerHTML = `<p class="text-[11px] text-slate-400 italic">${dCart.dyn_cart_empty || 'El carrito está vacío. Agrega al menos un producto.'}</p>`;
                 return;
             }
             cont.innerHTML = carritoVenta.map((item, idx) => {
                 const subUsd = item.precioVentaUsd * item.cantidad;
                 return `
-                    <div class="flex justify-between items-center bg-white p-2 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center bg-white p-2 rounded-xl border border-slate-200 gap-2">
                         <div class="min-w-0">
                             <p class="font-bold text-slate-800 truncate">${item.nombre} <span class="text-blue-700">x${item.cantidad}</span></p>
                             <p class="text-[10px] text-slate-500">${formatearLocal(subUsd, st)} (${formatearUsd(subUsd)})</p>
                         </div>
-                        <button type="button" onclick="quitarItemCarrito(${idx})" class="text-red-600 font-bold px-2">✕</button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="cambiarCantidadCarrito(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-800 font-black text-xs">−</button>
+                            <button type="button" onclick="cambiarCantidadCarrito(${idx}, 1)" class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-black text-xs">+</button>
+                            <button type="button" onclick="quitarItemCarrito(${idx})" class="text-red-600 font-bold px-1.5">✕</button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -5610,6 +6451,55 @@
             window.open(url, '_blank');
         }
 
+        function anularVentaReciente(ventaId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (verificarBloqueoNegocioActivo()) return;
+            if (verificarBloqueoPorHorarioOCierre()) return;
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio' && !perms.ventas) {
+                return mostrarAviso('No tienes permiso para anular ventas.', 'Acceso Restringido');
+            }
+            const idx = (st.ventas || []).findIndex(v => v.id === ventaId);
+            if (idx < 0) return;
+            const v = st.ventas[idx];
+            if (v.tipo === 'devolucion') return;
+
+            const tasa = obtenerTasaActual(st);
+            (v.items || []).forEach(item => {
+                const prod = (st.inventario || []).find(p => p.id === item.prodId);
+                if (prod) prod.stock = (parseInt(prod.stock) || 0) + (parseInt(item.cantidad) || 0);
+            });
+
+            if (v.tipo === 'contado') {
+                const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                ajustarSaldoCuentaUsd(st, cuenta, -(parseFloat(v.totalUsd) || 0));
+                st.finanzas.unshift({
+                    id: 'FIN-' + Date.now(),
+                    tipo: 'devolucion',
+                    cuenta,
+                    montoUsd: parseFloat(v.totalUsd) || 0,
+                    descripcion: `Anulación venta ${v.id}`,
+                    fecha: Date.now()
+                });
+            } else if (v.tipo === 'fiado') {
+                const dIdx = (st.deudas || []).findIndex(d => d.cliente === v.cliente && Math.abs((d.montoTotalUsd || 0) - (v.totalUsd || 0)) < 0.05);
+                if (dIdx >= 0) {
+                    const deuda = st.deudas[dIdx];
+                    const pagado = Math.max(0, (deuda.montoTotalUsd || 0) - (deuda.pendienteUsd || 0));
+                    if (pagado > 0) {
+                        const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                        ajustarSaldoCuentaUsd(st, cuenta, -pagado);
+                    }
+                    st.deudas.splice(dIdx, 1);
+                }
+            }
+
+            st.ventas.splice(idx, 1);
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso('Venta anulada: stock y caja restaurados.', 'Venta Anulada');
+        }
+
         function renderDeudasYVentas() {
             const st = obtenerTiendaActiva();
             const listaDeudas = document.getElementById('lista-deudas');
@@ -5618,8 +6508,9 @@
 
             const pendientes = (st.deudas || []).filter(d => d.pendienteUsd > 0.001);
             if (listaDeudas) {
+                const dVen = I18N[currentLang] || I18N.es;
                 if (pendientes.length === 0) {
-                    listaDeudas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">No hay fiados pendientes.</div>`;
+                    listaDeudas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dVen.dyn_no_debts || 'No hay fiados pendientes.'}</div>`;
                 } else {
                     listaDeudas.innerHTML = pendientes.map(d => `
                         <div class="bg-white p-3 rounded-2xl shadow-sm border border-amber-200 space-y-2">
@@ -5644,8 +6535,9 @@
 
             if (listaVentas) {
                 const ventas = (st.ventas || []).slice(0, 15);
+                const dOps = I18N[currentLang] || I18N.es;
                 if (ventas.length === 0) {
-                    listaVentas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">Aún no hay operaciones registradas.</div>`;
+                    listaVentas.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dOps.dyn_no_ops || 'Aún no hay operaciones registradas.'}</div>`;
                 } else {
                     listaVentas.innerHTML = ventas.map(v => {
                         const badgeColor = v.tipo === 'devolucion' ? 'bg-rose-100 text-rose-800' : (v.tipo === 'fiado' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
@@ -5665,7 +6557,10 @@
                                         <p class="text-xs font-black text-slate-900">${formatearLocal(v.totalUsd, st)}</p>
                                         <p class="text-[10px] text-slate-500">${formatearUsd(v.totalUsd)}</p>
                                     </div>
-                                    <button type="button" onclick="abrirModalTicket('${v.id}')" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">🧾 Ticket</button>
+                                    <div class="flex gap-1">
+                                        <button type="button" onclick="abrirModalTicket('${v.id}')" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">🧾 Ticket</button>
+                                        ${v.tipo !== 'devolucion' ? `<button type="button" onclick="anularVentaReciente('${v.id}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-lg text-[10px] font-bold">${(I18N[currentLang] && I18N[currentLang].btn_void_sale) || '↩️ Anular'}</button>` : ''}
+                                    </div>
                                 </div>
                             </div>
                         `;
@@ -5778,7 +6673,8 @@
             if (!lista) return;
             const fin = (st.finanzas || []).slice(0, 25);
             if (fin.length === 0) {
-                lista.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">Sin movimientos registrados.</div>`;
+                const dCaj = I18N[currentLang] || I18N.es;
+                lista.innerHTML = `<div class="bg-white p-3 rounded-2xl text-xs text-slate-400 border border-slate-100 text-center">${dCaj.dyn_no_cash || 'Sin movimientos registrados.'}</div>`;
                 return;
             }
 
@@ -6230,6 +7126,11 @@
 
         function obtenerRangoMs(rango) {
             const ahora = obtenerHoraSeguraMs().nowMs;
+            if (rango === 'hoy') {
+                const d = new Date(ahora);
+                d.setHours(0, 0, 0, 0);
+                return d.getTime();
+            }
             if (rango === 'semana') return ahora - (7 * 24 * 60 * 60 * 1000);
             if (rango === 'año') return ahora - (365 * 24 * 60 * 60 * 1000);
             return ahora - (30 * 24 * 60 * 60 * 1000);
@@ -6328,20 +7229,21 @@
             const pillOpen = document.getElementById('header-store-open-pill');
             const badgeAjustesOpen = document.getElementById('ajustes-estado-apertura-badge');
             const btnToggleOpen = document.getElementById('btn-toggle-apertura-negocio');
+            const dictOpen = I18N[currentLang] || I18N.es;
             if (pillOpen) {
-                pillOpen.innerText = estApertura.abierto ? 'ABIERTO' : 'CERRADO';
+                pillOpen.innerText = estApertura.abierto ? (dictOpen.dyn_open || 'ABIERTO') : (dictOpen.dyn_closed || 'CERRADO');
                 pillOpen.className = estApertura.abierto
                     ? 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-black'
                     : 'text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black';
             }
             if (badgeAjustesOpen) {
-                badgeAjustesOpen.innerText = estApertura.abierto ? 'ABIERTO' : 'CERRADO';
+                badgeAjustesOpen.innerText = estApertura.abierto ? (dictOpen.dyn_open || 'ABIERTO') : (dictOpen.dyn_closed || 'CERRADO');
                 badgeAjustesOpen.className = estApertura.abierto
                     ? 'text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
                     : 'text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
             }
             if (btnToggleOpen) {
-                btnToggleOpen.innerText = st.negocioCerradoManual ? '🔓 Abrir Negocio Ahora' : '🔒 Cerrar Negocio Ahora';
+                btnToggleOpen.innerText = st.negocioCerradoManual ? (dictOpen.dyn_btn_open || '🔓 Abrir Negocio Ahora') : (dictOpen.dyn_btn_close || '🔒 Cerrar Negocio Ahora');
                 btnToggleOpen.className = st.negocioCerradoManual
                     ? 'w-full bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-emerald-700 transition shadow-sm'
                     : 'w-full bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-700 transition shadow-sm';
@@ -6479,7 +7381,9 @@
                 (m.gananciaNetaUsd * tasa).toFixed(2)
             ];
 
+            const chartLabels = (I18N[currentLang] && I18N[currentLang].dyn_chart_labels) || ['Ventas', 'Gastos', 'Pérdidas', 'Ganancia Neta'];
             if (financeChartInstance) {
+                financeChartInstance.data.labels = chartLabels;
                 financeChartInstance.data.datasets[0].data = datos;
                 financeChartInstance.update();
                 return;
@@ -6488,7 +7392,7 @@
             financeChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Ventas', 'Gastos', 'Pérdidas', 'Ganancia Neta'],
+                    labels: chartLabels,
                     datasets: [{
                         label: `Moneda Local (${rango})`,
                         data: datos,
@@ -6517,45 +7421,115 @@
             const st = obtenerTiendaActiva();
             if (!st) return;
             const perms = obtenerPermisosEfectivosUsuario(st);
+            const pdfI18n = {
+                es: {
+                    noPerm: 'No tienes permiso para descargar reportes PDF.',
+                    noPermTitle: 'Acceso Restringido',
+                    locale: 'es-VE',
+                    bizDefault: 'Mi Negocio',
+                    subtitle: 'GestorPro · Reporte Ejecutivo',
+                    issued: 'Fecha de emisión',
+                    salesMonth: 'Ventas (Último Mes)',
+                    receivableShort: 'Por Cobrar (Fiados)',
+                    netProfit: 'Ganancia / Pérdida Neta',
+                    colIndicator: 'Indicador Financiero',
+                    colLocal: 'Moneda Local',
+                    colUsd: 'USD',
+                    initCap: 'Capital Inicial',
+                    invStock: 'Invertido en Stock',
+                    receivableLong: 'Por Cobrar (Clientes Fiados)',
+                    payableProv: 'Por Pagar (Proveedores)',
+                    opExpenses: 'Gastos Operativos y Nómina (Último Mes)',
+                    damagedLosses: 'Pérdidas por Dañados',
+                    footerLeft: 'Documento generado automáticamente con GestorPro',
+                    footerRight: 'Página 1 de 1'
+                },
+                en: {
+                    noPerm: 'You do not have permission to download PDF reports.',
+                    noPermTitle: 'Restricted Access',
+                    locale: 'en-US',
+                    bizDefault: 'My Business',
+                    subtitle: 'GestorPro · Executive Report',
+                    issued: 'Issue Date',
+                    salesMonth: 'Sales (Last Month)',
+                    receivableShort: 'Receivable (Credits)',
+                    netProfit: 'Net Profit / Loss',
+                    colIndicator: 'Financial Indicator',
+                    colLocal: 'Local Currency',
+                    colUsd: 'USD',
+                    initCap: 'Initial Capital',
+                    invStock: 'Invested in Stock',
+                    receivableLong: 'Receivable (Customer Credits)',
+                    payableProv: 'Payable (Suppliers)',
+                    opExpenses: 'Operating Expenses & Payroll (Last Month)',
+                    damagedLosses: 'Damaged / Shrinkage Losses',
+                    footerLeft: 'Document automatically generated with GestorPro',
+                    footerRight: 'Page 1 of 1'
+                },
+                pt: {
+                    noPerm: 'Você não tem permissão para baixar relatórios em PDF.',
+                    noPermTitle: 'Acesso Restrito',
+                    locale: 'pt-BR',
+                    bizDefault: 'Meu Negócio',
+                    subtitle: 'GestorPro · Relatório Executivo',
+                    issued: 'Data de emissão',
+                    salesMonth: 'Vendas (Último Mês)',
+                    receivableShort: 'A Receber (Fiados)',
+                    netProfit: 'Lucro / Prejuízo Líquido',
+                    colIndicator: 'Indicador Financeiro',
+                    colLocal: 'Moeda Local',
+                    colUsd: 'USD',
+                    initCap: 'Capital Inicial',
+                    invStock: 'Investido em Estoque',
+                    receivableLong: 'A Receber (Clientes Fiados)',
+                    payableProv: 'A Pagar (Fornecedores)',
+                    opExpenses: 'Despesas Operacionais e Folha (Último Mês)',
+                    damagedLosses: 'Perdas por Danificados',
+                    footerLeft: 'Documento gerado automaticamente pelo GestorPro',
+                    footerRight: 'Página 1 de 1'
+                }
+            };
+            const tPdf = pdfI18n[currentLang] || pdfI18n.es;
+
             if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio' && !perms.pdf) {
-                return mostrarAviso('No tienes permiso para descargar reportes PDF.', 'Acceso Restringido');
+                return mostrarAviso(tPdf.noPerm, tPdf.noPermTitle);
             }
 
             const m = calcularMetricasFinancieras(st, 'mes');
-            const fechaEmision = new Date(obtenerHoraSeguraMs().nowMs).toLocaleDateString('es-VE', {
+            const fechaEmision = new Date(obtenerHoraSeguraMs().nowMs).toLocaleDateString(tPdf.locale, {
                 day: '2-digit',
                 month: 'long',
                 year: 'numeric'
             });
-            const nombreNegocio = escaparHtmlSeguro(st.nombre || 'Mi Negocio');
+            const nombreNegocio = escaparHtmlSeguro(st.nombre || tPdf.bizDefault);
             const colorGanancia = m.gananciaNetaUsd >= 0 ? '#065f46' : '#b91c1c';
 
             const html = `
                 <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:12px 8px;color:#0f172a;max-width:780px;margin:0 auto;">
                     <div style="border-top:6px solid #3730a3;padding-top:18px;padding-bottom:18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
                         <div>
-                            <div style="font-size:11px;font-weight:700;color:#3730a3;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;">GestorPro · Reporte Ejecutivo</div>
+                            <div style="font-size:11px;font-weight:700;color:#3730a3;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;">${tPdf.subtitle}</div>
                             <h1 style="margin:0;font-size:22px;font-weight:800;color:#0f172a;line-height:1.2;">${nombreNegocio}</h1>
                         </div>
                         <div style="text-align:right;font-size:12px;color:#334155;">
-                            <div style="font-weight:700;color:#0f172a;font-size:13px;">Fecha de emisión</div>
+                            <div style="font-weight:700;color:#0f172a;font-size:13px;">${tPdf.issued}</div>
                             <div>${fechaEmision}</div>
                         </div>
                     </div>
 
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 0;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">
                         <div>
-                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Ventas (Último Mes)</div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">${tPdf.salesMonth}</div>
                             <div style="font-size:18px;font-weight:800;color:#0f172a;">${formatearUsd(m.ventasTotalesUsd)}</div>
                             <div style="font-size:11px;color:#475569;">${formatearLocal(m.ventasTotalesUsd, st)}</div>
                         </div>
                         <div>
-                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Por Cobrar (Fiados)</div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">${tPdf.receivableShort}</div>
                             <div style="font-size:18px;font-weight:800;color:#92400e;">${formatearUsd(m.porCobrarUsd)}</div>
                             <div style="font-size:11px;color:#475569;">${formatearLocal(m.porCobrarUsd, st)}</div>
                         </div>
                         <div>
-                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">Ganancia / Pérdida Neta</div>
+                            <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:4px;">${tPdf.netProfit}</div>
                             <div style="font-size:18px;font-weight:800;color:${colorGanancia};">${formatearUsd(m.gananciaNetaUsd)}</div>
                             <div style="font-size:11px;color:#475569;">${formatearLocal(m.gananciaNetaUsd, st)}</div>
                         </div>
@@ -6564,49 +7538,49 @@
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
                         <thead>
                             <tr>
-                                <th style="text-align:left;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">Indicador Financiero</th>
-                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">Moneda Local</th>
-                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">USD</th>
+                                <th style="text-align:left;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">${tPdf.colIndicator}</th>
+                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">${tPdf.colLocal}</th>
+                                <th style="text-align:right;font-size:11px;font-weight:700;padding:10px 10px;border-bottom:2px solid #0f172a;color:#0f172a;">${tPdf.colUsd}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Capital Inicial</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.initCap}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.capitalInicialUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.capitalInicialUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Invertido en Stock</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.invStock}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.invertidoStockUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.invertidoStockUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Ventas (Último Mes)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.salesMonth}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.ventasTotalesUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.ventasTotalesUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Por Cobrar (Clientes Fiados)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.receivableLong}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.porCobrarUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.porCobrarUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Por Pagar (Proveedores)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.payableProv}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.porPagarProveedoresUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.porPagarProveedoresUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Gastos Operativos y Nómina (Último Mes)</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.opExpenses}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.gastosOperativosUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.gastosOperativosUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">Pérdidas por Dañados</td>
+                                <td style="padding:10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">${tPdf.damagedLosses}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearLocal(m.perdidasDanadosUsd, st)}</td>
                                 <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;white-space:nowrap;">${formatearUsd(m.perdidasDanadosUsd)}</td>
                             </tr>
                             <tr>
-                                <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;font-weight:800;color:#0f172a;">Ganancia / Pérdida Neta</td>
+                                <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;font-weight:800;color:#0f172a;">${tPdf.netProfit}</td>
                                 <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;text-align:right;font-family:monospace;font-weight:800;color:${colorGanancia};white-space:nowrap;">${formatearLocal(m.gananciaNetaUsd, st)}</td>
                                 <td style="padding:11px 10px;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;background:#f8fafc;text-align:right;font-family:monospace;font-weight:800;color:${colorGanancia};white-space:nowrap;">${formatearUsd(m.gananciaNetaUsd)}</td>
                             </tr>
@@ -6614,8 +7588,8 @@
                     </table>
 
                     <div style="margin-top:22px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:11px;color:#475569;">
-                        <span>Documento generado automáticamente con GestorPro</span>
-                        <span>Página 1 de 1</span>
+                        <span>${tPdf.footerLeft}</span>
+                        <span>${tPdf.footerRight}</span>
                     </div>
                 </div>
             `;
@@ -6730,6 +7704,7 @@
                 document.getElementById('auth-screen').classList.remove('hidden');
                 document.getElementById('app-header').classList.add('hidden');
                 document.getElementById('app-main').classList.add('hidden');
+            const mbn = document.getElementById('mobile-bottom-nav'); if (mbn) mbn.classList.add('hidden');
                 document.getElementById('qr-waiting-detalle').innerHTML =
                     `Tu solicitud para <b>${pendingWaitingApproval.storeName || pendingWaitingApproval.storeId}</b> (${(pendingWaitingApproval.role || 'empleado').toUpperCase()}) sigue pendiente de aprobación por el dueño.`;
                 irPasoAuth('qr-waiting');
