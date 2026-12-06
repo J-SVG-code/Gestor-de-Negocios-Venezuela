@@ -87,6 +87,34 @@
         </div>
     </div>
 
+    <!-- ==================== GUÍA RÁPIDA PASO A PASO (SOLO NUEVOS INTEGRANTES) ==================== -->
+    <div id="modal-guia-rapida" class="fixed inset-0 z-[88] hidden">
+        <div id="guia-backdrop" class="fixed inset-0 bg-slate-950/70 transition-opacity"></div>
+        <div id="guia-spotlight" class="fixed pointer-events-none rounded-2xl border-2 border-amber-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.72)] transition-all duration-300 hidden z-[89]"></div>
+        <div id="guia-card-wrapper" class="fixed inset-x-0 bottom-4 sm:inset-0 sm:flex sm:items-center sm:justify-center p-4 z-[90] pointer-events-none">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5 pointer-events-auto mx-auto">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="guia-paso-badge" class="text-[11px] font-black bg-blue-100 text-blue-900 px-2.5 py-1 rounded-full">Paso 1 de 5</span>
+                    <button type="button" onclick="cerrarGuiaRapida(true)" id="guia-btn-saltar" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">Saltar ✕</button>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                    <div id="guia-progreso-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+                <div class="flex items-start gap-3 pt-1">
+                    <div id="guia-icono" class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-900 flex items-center justify-center text-2xl shrink-0 border border-blue-100">👋</div>
+                    <div class="space-y-1 min-w-0">
+                        <h3 id="guia-titulo" class="text-sm font-black text-slate-900 leading-snug"></h3>
+                        <p id="guia-descripcion" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" id="guia-btn-anterior" onclick="cambiarPasoGuia(-1)" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition hidden">← Anterior</button>
+                    <button type="button" id="guia-btn-siguiente" onclick="cambiarPasoGuia(1)" class="flex-1 bg-blue-900 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs hover:bg-blue-800 transition shadow-md">Siguiente →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL AMIGABLE ==================== -->
     <div id="modal-aviso-app" class="fixed inset-0 bg-slate-900/60 z-[85] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4">
@@ -603,6 +631,7 @@
         </div>
 
         <div class="p-3 border-t border-slate-200 space-y-2">
+            <button type="button" onclick="toggleMenuLateral(false); iniciarGuiaRapida(true);" class="w-full py-2 text-xs font-bold text-blue-800 bg-blue-50 rounded-xl hover:bg-blue-100" data-i18n="btn_quick_guide">❓ Guía Rápida de Uso</button>
             <button type="button" onclick="cerrarSesion()" class="w-full py-2 text-xs font-bold text-red-600 bg-red-50 rounded-xl hover:bg-red-100" data-i18n="btn_logout">🚪 Cerrar Sesión</button>
             <p data-i18n="dev_credit" class="text-[9px] text-center text-slate-400">© Joelvy José Salazar Vargas</p>
         </div>
@@ -2111,6 +2140,7 @@
                 menu_sync: "Sincronizar Equipo (QR)",
                 menu_subscription: "Suscripción y Pago Móvil",
                 menu_settings: "Ajustes, Negocios y Datos",
+                btn_quick_guide: "❓ Guía Rápida de Uso",
                 btn_logout: "🚪 Cerrar Sesión",
                 home_summary_title: "📊 Resumen Financiero en Vivo",
                 lbl_join_date: "Fecha de ingreso:",
@@ -2446,6 +2476,7 @@
                 menu_sync: "Sync Team (QR)",
                 menu_subscription: "Subscription & Pago Móvil",
                 menu_settings: "Settings, Businesses & Data",
+                btn_quick_guide: "❓ Quick Start Guide",
                 btn_logout: "🚪 Log Out",
                 home_summary_title: "📊 Live Financial Summary",
                 lbl_join_date: "Join date:",
@@ -2781,6 +2812,7 @@
                 menu_sync: "Sincronizar Equipe (QR)",
                 menu_subscription: "Assinatura e Pago Móvil",
                 menu_settings: "Ajustes, Negócios e Dados",
+                btn_quick_guide: "❓ Guia Rápido de Uso",
                 btn_logout: "🚪 Sair",
                 home_summary_title: "📊 Resumo Financeiro ao Vivo",
                 lbl_join_date: "Data de entrada:",
@@ -4599,20 +4631,23 @@
                 if (remoteStore) {
                     pendingWaitingApproval = null;
                     localStorage.removeItem('gp_pending_qr_approval');
-                    await finalizarEntradaUsuarioVinculado(remoteStore, role, email, uid);
+                    await finalizarEntradaUsuarioVinculado(remoteStore, role, email, uid, true);
                     mostrarAviso(`¡El dueño aceptó tu ingreso a "${remoteStore.nombre}" como ${role.toUpperCase()}!`, 'Acceso Aprobado');
                 }
             }
         };
 
-        async function finalizarEntradaUsuarioVinculado(remoteStore, assignedRole, email, uid) {
+        async function finalizarEntradaUsuarioVinculado(remoteStore, assignedRole, email, uid, esNuevoIntegrante = false) {
             const roleFinal = assignedRole === 'encargado' ? 'empleado' : assignedRole;
+            const yaHizoGuia = localStorage.getItem('gp_onboarding_done_' + uid) === '1';
             currentUser = {
                 uid: uid,
                 name: email.split('@')[0],
                 email: email,
                 role: roleFinal,
                 linkedStoreId: remoteStore.storeId,
+                onboardingPending: Boolean(esNuevoIntegrante && !yaHizoGuia),
+                onboardingCompleted: Boolean(!esNuevoIntegrante || yaHizoGuia),
                 createdAt: Date.now()
             };
             deviceSession.role = roleFinal;
@@ -4740,11 +4775,14 @@
             }
 
             const uid = pendingReg.uid || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || ('local_' + Date.now());
+            const yaHizoGuia = localStorage.getItem('gp_onboarding_done_' + uid) === '1';
             currentUser = {
                 uid: uid,
                 name: 'Joelvy José Salazar Vargas',
                 email: pendingReg.email || '',
                 role: 'dueno',
+                onboardingPending: !yaHizoGuia,
+                onboardingCompleted: yaHizoGuia,
                 createdAt: Date.now()
             };
             deviceSession.role = 'dueno';
@@ -4980,6 +5018,7 @@
             const bloqueado = verificarBloqueoNegocioActivo();
             if (!bloqueado) {
                 navegarSeccion('inicio');
+                setTimeout(() => verificarYMostrarGuiaRapida(), 450);
             }
         }
 
@@ -7688,6 +7727,239 @@
             renderSolicitudesQRParaDueno();
             renderSuscripcion();
             aplicarPermisosRolUI();
+        }
+
+        // ==================== GUÍA RÁPIDA PASO A PASO (NUEVOS INTEGRANTES) ====================
+        let guiaPasosActivos = [];
+        let guiaIndiceActual = 0;
+
+        function construirPasosGuiaRapida() {
+            const st = obtenerTiendaActiva();
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const lang = ['es', 'en', 'pt'].includes(currentLang) ? currentLang : 'es';
+
+            const textos = {
+                es: {
+                    stepOf: (a, b) => `Paso ${a} de ${b}`,
+                    skip: 'Saltar ✕',
+                    prev: '← Anterior',
+                    next: 'Siguiente →',
+                    finish: '¡Entendido, empezar! ✓',
+                    s1_t: '¡Bienvenido a GestorPro!',
+                    s1_d: role === 'dueno'
+                        ? 'Aquí ves el estado de tu negocio (ABIERTO/CERRADO), la sincronización en la nube (SYNC) y tu resumen financiero en vivo.'
+                        : 'Aquí puedes ver el estado del negocio (ABIERTO/CERRADO) y la sincronización en tiempo real con el equipo.',
+                    s2_t: 'Inventario y Precios',
+                    s2_d: 'Registra productos rápido con nombre, precios y cantidad, escanea códigos de barras con la cámara y recibe alertas cuando queden ≤15 unidades.',
+                    s3_t: 'Ventas, Fiados y Tickets',
+                    s3_d: 'Agrega productos al carrito con un toque, cobra en moneda local, USD o Pago Móvil, lleva fiados y envía tickets por WhatsApp o impresora.',
+                    s4_t: 'Caja Multimoneda y Gastos',
+                    s4_d: 'Controla por separado el efectivo local, dólares y banco; además registra pagos, gastos operativos o productos dañados.',
+                    s5_t: 'Menú, Ajustes y Ayuda',
+                    s5_d: role === 'dueno'
+                        ? 'En el menú (⋮) puedes fijar tu tasa BCV, configurar el IVA, invitar empleados por QR o volver a abrir esta guía cuando quieras.'
+                        : 'En el menú (⋮) puedes cambiar el idioma o volver a ver esta guía rápida en cualquier momento.'
+                },
+                en: {
+                    stepOf: (a, b) => `Step ${a} of ${b}`,
+                    skip: 'Skip ✕',
+                    prev: '← Back',
+                    next: 'Next →',
+                    finish: 'Got it, start! ✓',
+                    s1_t: 'Welcome to GestorPro!',
+                    s1_d: role === 'dueno'
+                        ? 'Here you see your business status (OPEN/CLOSED), cloud sync (SYNC), and your live financial summary.'
+                        : 'Here you can check the business status (OPEN/CLOSED) and real-time sync with your team.',
+                    s2_t: 'Inventory & Prices',
+                    s2_d: 'Register products quickly, scan barcodes with your camera, and get low-stock alerts when ≤15 units remain.',
+                    s3_t: 'Sales, Credits & Receipts',
+                    s3_d: 'Add products to the cart with one tap, accept local cash, USD, or bank payments, manage credits, and share WhatsApp or printed receipts.',
+                    s4_t: 'Multi-Currency Cash & Expenses',
+                    s4_d: 'Track local cash, USD, and bank balances separately, plus record expenses, payroll, or damaged items.',
+                    s5_t: 'Menu, Settings & Help',
+                    s5_d: role === 'dueno'
+                        ? 'Open the menu (⋮) to set your exchange rate, configure tax, invite team members via QR, or replay this guide anytime.'
+                        : 'Open the menu (⋮) to switch language or replay this quick guide anytime.'
+                },
+                pt: {
+                    stepOf: (a, b) => `Passo ${a} de ${b}`,
+                    skip: 'Pular ✕',
+                    prev: '← Anterior',
+                    next: 'Próximo →',
+                    finish: 'Entendi, começar! ✓',
+                    s1_t: 'Bem-vindo ao GestorPro!',
+                    s1_d: role === 'dueno'
+                        ? 'Aqui você vê o status do negócio (ABERTO/FECHADO), a sincronização na nuvem (SYNC) e seu resumo financeiro ao vivo.'
+                        : 'Aqui você acompanha o status do negócio (ABERTO/FECHADO) e a sincronização em tempo real com a equipe.',
+                    s2_t: 'Estoque e Preços',
+                    s2_d: 'Cadastre produtos rapidamente, leia códigos de barras com a câmera e receba alertas quando restarem ≤15 unidades.',
+                    s3_t: 'Vendas, Fiados e Cupons',
+                    s3_d: 'Adicione produtos ao carrinho com um toque, receba em moeda local, USD ou banco, controle fiados e envie cupons no WhatsApp.',
+                    s4_t: 'Caixa Multimoeda e Despesas',
+                    s4_d: 'Controle separadamente dinheiro local, dólares e banco, além de registrar despesas, pagamentos ou itens danificados.',
+                    s5_t: 'Menu, Ajustes e Ajuda',
+                    s5_d: role === 'dueno'
+                        ? 'No menu (⋮) você define a taxa de câmbio, configura impostos, convida sua equipe por QR ou reabre este guia quando quiser.'
+                        : 'No menu (⋮) você pode mudar o idioma ou rever este guia rápido a qualquer momento.'
+                }
+            }[lang];
+
+            const pasos = [];
+            pasos.push({
+                icon: '👋',
+                titulo: textos.s1_t,
+                desc: textos.s1_d,
+                sec: perms.inicio ? 'inicio' : null,
+                targetSelector: '#app-header'
+            });
+
+            if (role === 'dueno' || perms.inventario) {
+                pasos.push({
+                    icon: '📦',
+                    titulo: textos.s2_t,
+                    desc: textos.s2_d,
+                    sec: 'inventario',
+                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-inventario' : '#mnav-inventario'
+                });
+            }
+
+            if (role === 'dueno' || perms.ventas) {
+                pasos.push({
+                    icon: '🤝',
+                    titulo: textos.s3_t,
+                    desc: textos.s3_d,
+                    sec: 'ventas',
+                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-ventas' : '#mnav-ventas'
+                });
+            }
+
+            if (role === 'dueno' || perms.caja) {
+                pasos.push({
+                    icon: '💰',
+                    titulo: textos.s4_t,
+                    desc: textos.s4_d,
+                    sec: 'caja',
+                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-caja' : '#mnav-caja'
+                });
+            }
+
+            pasos.push({
+                icon: '⚙️',
+                titulo: textos.s5_t,
+                desc: textos.s5_d,
+                sec: 'inicio',
+                targetSelector: 'button[aria-label="Menú"]'
+            });
+
+            return { pasos, textos };
+        }
+
+        function verificarYMostrarGuiaRapida() {
+            if (!currentUser) return;
+            const uid = currentUser.uid || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || '';
+            const yaLocal = uid && localStorage.getItem('gp_onboarding_done_' + uid) === '1';
+            if (yaLocal || currentUser.onboardingCompleted === true || currentUser.onboardingPending !== true) {
+                return;
+            }
+            const modBloq = document.getElementById('modal-bloqueo-negocio');
+            const modCerr = document.getElementById('modal-negocio-cerrado-horario');
+            if ((modBloq && !modBloq.classList.contains('hidden')) || (modCerr && !modCerr.classList.contains('hidden'))) {
+                return;
+            }
+            iniciarGuiaRapida(false);
+        }
+
+        function iniciarGuiaRapida(esManual = false) {
+            const { pasos } = construirPasosGuiaRapida();
+            if (!pasos || pasos.length === 0) return;
+            guiaPasosActivos = pasos;
+            guiaIndiceActual = 0;
+            const modal = document.getElementById('modal-guia-rapida');
+            if (modal) modal.classList.remove('hidden');
+            renderPasoGuiaActual();
+        }
+
+        function renderPasoGuiaActual() {
+            const { textos } = construirPasosGuiaRapida();
+            const total = guiaPasosActivos.length;
+            const paso = guiaPasosActivos[guiaIndiceActual];
+            if (!paso) return;
+
+            if (paso.sec) {
+                navegarSeccion(paso.sec);
+            }
+
+            document.getElementById('guia-paso-badge').innerText = textos.stepOf(guiaIndiceActual + 1, total);
+            document.getElementById('guia-btn-saltar').innerText = textos.skip;
+            document.getElementById('guia-progreso-bar').style.width = `${Math.round(((guiaIndiceActual + 1) / total) * 100)}%`;
+            document.getElementById('guia-icono').innerText = paso.icon;
+            document.getElementById('guia-titulo').innerText = paso.titulo;
+            document.getElementById('guia-descripcion').innerText = paso.desc;
+
+            const btnAnt = document.getElementById('guia-btn-anterior');
+            const btnSig = document.getElementById('guia-btn-siguiente');
+            if (btnAnt) {
+                btnAnt.innerText = textos.prev;
+                btnAnt.classList.toggle('hidden', guiaIndiceActual === 0);
+            }
+            if (btnSig) {
+                btnSig.innerText = guiaIndiceActual === total - 1 ? textos.finish : textos.next;
+            }
+
+            const spotlight = document.getElementById('guia-spotlight');
+            const wrapper = document.getElementById('guia-card-wrapper');
+            const targetEl = paso.targetSelector ? document.querySelector(paso.targetSelector) : null;
+
+            if (spotlight && targetEl && targetEl.offsetParent !== null) {
+                const rect = targetEl.getBoundingClientRect();
+                const pad = 6;
+                spotlight.style.top = Math.max(4, rect.top - pad) + 'px';
+                spotlight.style.left = Math.max(4, rect.left - pad) + 'px';
+                spotlight.style.width = (rect.width + pad * 2) + 'px';
+                spotlight.style.height = (rect.height + pad * 2) + 'px';
+                spotlight.classList.remove('hidden');
+
+                if (wrapper && window.innerWidth < 640) {
+                    const enMitadInferior = rect.top > (window.innerHeight * 0.55);
+                    wrapper.classList.toggle('bottom-4', !enMitadInferior);
+                    wrapper.classList.toggle('top-4', enMitadInferior);
+                }
+            } else if (spotlight) {
+                spotlight.classList.add('hidden');
+            }
+        }
+
+        function cambiarPasoGuia(delta) {
+            const nuevo = guiaIndiceActual + delta;
+            if (nuevo < 0) return;
+            if (nuevo >= guiaPasosActivos.length) {
+                cerrarGuiaRapida(true);
+                return;
+            }
+            guiaIndiceActual = nuevo;
+            renderPasoGuiaActual();
+        }
+
+        function cerrarGuiaRapida(marcarCompletada = true) {
+            const modal = document.getElementById('modal-guia-rapida');
+            const spotlight = document.getElementById('guia-spotlight');
+            if (modal) modal.classList.add('hidden');
+            if (spotlight) spotlight.classList.add('hidden');
+
+            if (marcarCompletada && currentUser) {
+                currentUser.onboardingCompleted = true;
+                currentUser.onboardingPending = false;
+                const uid = currentUser.uid || (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || '';
+                if (uid) {
+                    localStorage.setItem('gp_onboarding_done_' + uid, '1');
+                }
+                localStorage.setItem('gp_user', JSON.stringify(currentUser));
+                if (typeof window.guardarUsuarioNube === 'function') {
+                    window.guardarUsuarioNube(currentUser);
+                }
+            }
+            navegarSeccion('inicio');
         }
 
         if ('serviceWorker' in navigator) {
