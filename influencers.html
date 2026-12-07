@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal de Influencers — GestorPro</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icono-192.png" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Modal Aviso -->
+  <div id="modal-aviso" class="fixed inset-0 bg-slate-950/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-900 font-black flex items-center justify-center">🌟</div>
+        <div>
+          <h3 id="aviso-titulo" class="text-sm font-black text-slate-900">Portal de Influencers</h3>
+          <p class="text-[10px] text-slate-400">GestorPro</p>
+        </div>
+      </div>
+      <p id="aviso-mensaje" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line"></p>
+      <button type="button" onclick="cerrarAviso()" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Encabezado -->
+  <header class="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-900 text-white px-4 py-3.5 shadow-md sticky top-0 z-30">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img src="./icono-192.png" alt="GestorPro" class="w-9 h-9 rounded-xl bg-white p-0.5 object-contain" onerror="this.style.display='none'" />
+        <div>
+          <h1 class="text-sm font-black">GestorPro · Influencers</h1>
+          <p class="text-[10px] text-blue-200">Tu enlace único y comisiones en vivo</p>
+        </div>
+      </div>
+      <button type="button" id="btn-salir" onclick="cerrarSesionInfluencer()" class="hidden bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
+        Salir
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg w-full mx-auto p-4 flex-1 flex flex-col justify-center">
+
+    <!-- ==================== PANTALLA DE REGISTRO / LOGIN ==================== -->
+    <section id="sec-auth" class="bg-white rounded-3xl p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="tab-reg" onclick="cambiarModoAuth('reg')" class="py-2.5 rounded-xl text-xs font-black bg-blue-950 text-white shadow-sm">
+          ✨ Registrarme
+        </button>
+        <button type="button" id="tab-login" onclick="cambiarModoAuth('login')" class="py-2.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700">
+          🔑 Ya tengo cuenta
+        </button>
+      </div>
+
+      <!-- Registro -->
+      <form id="form-reg-inf" class="space-y-3">
+        <p class="text-[11px] text-slate-500">Crea tu cuenta en segundos. Tu código y enlace único se generan automáticamente sin repetirse con otros influencers.</p>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre y Apellido *</label>
+          <input type="text" id="reg-nombre" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="Ej. Carlos Medina" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">WhatsApp *</label>
+            <input type="tel" id="reg-tel" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="Ej. 04121234567" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="reg-email" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="correo@ejemplo.com" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Contraseña (mínimo 6 caracteres) *</label>
+          <input type="password" id="reg-pass" minlength="6" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="••••••••" />
+        </div>
+
+        <!-- Método de pago del influencer (Solo Transferencia Bancaria Venezuela) -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
+          <p class="text-[11px] font-black text-slate-800">🏦 Datos para Transferencia Bancaria (Venezuela) *</p>
+          <input type="hidden" id="reg-metodo-pago" value="transferencia" />
+          <select id="reg-pm-banco" required class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
+              <option value="">Selecciona tu banco...</option>
+              <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+              <option value="0134 - Banesco">0134 - Banesco</option>
+              <option value="0105 - Mercantil">0105 - Mercantil</option>
+              <option value="0108 - BBVA Provincial">0108 - BBVA Provincial</option>
+              <option value="0191 - BNC (Banco Nacional de Crédito)">0191 - BNC (Banco Nacional de Crédito)</option>
+              <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+              <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+              <option value="0115 - Banco Exterior">0115 - Banco Exterior</option>
+              <option value="0138 - Banco Plaza">0138 - Banco Plaza</option>
+              <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+              <option value="0174 - Banplus">0174 - Banplus</option>
+              <option value="0175 - Banco Bicentenario">0175 - Banco Bicentenario</option>
+              <option value="0151 - BFC Banco Fondo Común">0151 - BFC Banco Fondo Común</option>
+              <option value="0104 - Venezolano de Crédito">0104 - Venezolano de Crédito</option>
+              <option value="0156 - 100% Banco">0156 - 100% Banco</option>
+              <option value="0168 - Bancrecer">0168 - Bancrecer</option>
+              <option value="0169 - R4 (Mi Banco)">0169 - R4 (Mi Banco)</option>
+              <option value="0171 - Banco Activo">0171 - Banco Activo</option>
+              <option value="0177 - BANFANB">0177 - BANFANB</option>
+              <option value="0128 - Banco Caroní">0128 - Banco Caroní</option>
+              <option value="0137 - Banco Sofitasa">0137 - Banco Sofitasa</option>
+              <option value="0157 - DelSur">0157 - DelSur</option>
+          </select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="reg-tr-tipo" required class="p-2 text-xs border rounded-xl bg-white font-bold">
+              <option value="Corriente">Cuenta Corriente</option>
+              <option value="Ahorro">Cuenta Ahorro</option>
+            </select>
+            <input type="text" id="reg-pm-ci" required class="p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Cédula / RIF (Ej. V-12345678)" />
+            <input type="text" id="reg-tr-titular" required class="p-2 text-xs border rounded-xl bg-white" placeholder="Titular de la cuenta" />
+          </div>
+          <input type="text" id="reg-tr-cuenta" inputmode="numeric" maxlength="20" required class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Número de Cuenta (20 dígitos, sin guiones)" />
+        </div>
+
+        <button type="submit" id="btn-reg-submit" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-black py-3 rounded-2xl text-xs shadow transition">
+          Crear Mi Enlace Único
+        </button>
+      </form>
+
+      <!-- Login -->
+      <form id="form-login-inf" class="space-y-3 hidden">
+        <p class="text-[11px] text-slate-500">Ingresa con tu correo y contraseña para ver tu enlace y tus comisiones acumuladas.</p>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Correo Electrónico *</label>
+          <input type="email" id="login-email" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="correo@ejemplo.com" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Contraseña *</label>
+          <input type="password" id="login-pass" required class="w-full p-2.5 text-xs border-2 border-slate-200 rounded-xl focus:border-blue-900 outline-none" placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btn-login-submit" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-black py-3 rounded-2xl text-xs shadow transition">
+          Ver Mis Comisiones
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== PANEL DEL INFLUENCER ==================== -->
+    <section id="sec-dashboard" class="hidden space-y-4">
+      <!-- Tarjeta de Link -->
+      <div class="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900 text-white p-5 rounded-3xl shadow-xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] text-blue-200 font-bold">Bienvenido(a),</p>
+            <h2 id="dash-nombre" class="text-base font-black truncate">--</h2>
+          </div>
+          <span id="dash-code-badge" class="text-xs font-mono font-black bg-amber-400 text-slate-950 px-3 py-1 rounded-full">--</span>
+        </div>
+
+        <div class="bg-black/25 p-3 rounded-2xl border border-white/10 space-y-1.5">
+          <p class="text-[10px] font-bold text-blue-200">🔗 Tu enlace único para publicar en redes / lives:</p>
+          <p id="dash-link-txt" class="text-[11px] font-mono text-amber-300 break-all select-all">--</p>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="copiarMiLink()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-2 rounded-xl text-xs transition">
+              📋 Copiar Enlace
+            </button>
+            <button type="button" onclick="compartirMiLinkWA()" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 rounded-xl text-xs transition">
+              📲 Compartir
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-500">Registrados</p>
+          <p id="dash-reg-count" class="text-lg font-black text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-500">Pagos (M1-M3)</p>
+          <p id="dash-pagos-count" class="text-lg font-black text-blue-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm text-center bg-emerald-50/40">
+          <p class="text-[10px] font-bold text-emerald-800">Tu Comisión (<span id="dash-pct-lbl">30</span>%)</p>
+          <p id="dash-comision-usd" class="text-lg font-black text-emerald-700 mt-0.5">$0.00</p>
+        </div>
+      </div>
+
+      <!-- Detalle por Mes -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-slate-900">📊 Desglose de Pagos Aprobados</h3>
+          <button type="button" onclick="refrescarDashboard()" class="text-[11px] font-bold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+            🔄 Actualizar
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+          <div class="bg-slate-50 p-2 rounded-xl border">
+            <p class="text-[10px] text-slate-500 font-bold">Mes 1</p>
+            <p id="dash-m1" class="text-sm font-black text-slate-900">0</p>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl border">
+            <p class="text-[10px] text-slate-500 font-bold">Mes 2</p>
+            <p id="dash-m2" class="text-sm font-black text-slate-900">0</p>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl border">
+            <p class="text-[10px] text-slate-500 font-bold">Mes 3</p>
+            <p id="dash-m3" class="text-sm font-black text-slate-900">0</p>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500 pt-1">Ganas comisión por los primeros 3 meses pagados de cada negocio que se registre con tu enlace.</p>
+      </div>
+
+      <!-- Datos de Cobro -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5 text-xs">
+        <h3 class="font-black text-slate-900">💳 Tus Datos para Recibir Pagos</h3>
+        <p id="dash-pago-resumen" class="text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border">--</p>
+        <div class="space-y-2 pt-1">
+          <input type="hidden" id="edit-metodo-pago" value="pago_movil" />
+          <select id="edit-pm-banco" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
+              <option value="">Selecciona tu banco...</option>
+              <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+              <option value="0134 - Banesco">0134 - Banesco</option>
+              <option value="0105 - Mercantil">0105 - Mercantil</option>
+              <option value="0108 - BBVA Provincial">0108 - BBVA Provincial</option>
+              <option value="0191 - BNC (Banco Nacional de Crédito)">0191 - BNC (Banco Nacional de Crédito)</option>
+              <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+              <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+              <option value="0115 - Banco Exterior">0115 - Banco Exterior</option>
+              <option value="0138 - Banco Plaza">0138 - Banco Plaza</option>
+              <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+              <option value="0174 - Banplus">0174 - Banplus</option>
+              <option value="0175 - Banco Bicentenario">0175 - Banco Bicentenario</option>
+              <option value="0151 - BFC Banco Fondo Común">0151 - BFC Banco Fondo Común</option>
+              <option value="0104 - Venezolano de Crédito">0104 - Venezolano de Crédito</option>
+              <option value="0156 - 100% Banco">0156 - 100% Banco</option>
+              <option value="0168 - Bancrecer">0168 - Bancrecer</option>
+              <option value="0169 - R4 (Mi Banco)">0169 - R4 (Mi Banco)</option>
+              <option value="0171 - Banco Activo">0171 - Banco Activo</option>
+              <option value="0177 - BANFANB">0177 - BANFANB</option>
+              <option value="0128 - Banco Caroní">0128 - Banco Caroní</option>
+              <option value="0137 - Banco Sofitasa">0137 - Banco Sofitasa</option>
+              <option value="0157 - DelSur">0157 - DelSur</option>
+          </select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="edit-tr-tipo" class="p-2 text-xs border rounded-xl bg-white font-bold">
+              <option value="Corriente">Cuenta Corriente</option>
+              <option value="Ahorro">Cuenta Ahorro</option>
+            </select>
+            <input type="text" id="edit-pm-ci" class="p-2 text-xs border rounded-xl font-mono" placeholder="Cédula / RIF" />
+            <input type="text" id="edit-tr-titular" class="p-2 text-xs border rounded-xl" placeholder="Titular de la cuenta" />
+          </div>
+          <input type="text" id="edit-tr-cuenta" inputmode="numeric" maxlength="20" class="w-full p-2 text-xs border rounded-xl font-mono" placeholder="Número de Cuenta (20 dígitos)" />
+          <button type="button" onclick="actualizarDatosPago()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition">
+            Guardar Datos de Transferencia
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-3 text-center text-[10px] text-slate-400">
+    GestorPro · Programa de Influencers
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      getDocs,
+      collection,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtFPX1nB7dLgbQWAHBnqv3N2-hL5eWHgo",
+      authDomain: "gestor-pro-venezuela.firebaseapp.com",
+      projectId: "gestor-pro-venezuela",
+      storageBucket: "gestor-pro-venezuela.firebasestorage.app",
+      messagingSenderId: "767203590243",
+      appId: "1:767203590243:web:dffac7819a1101ae733856"
+    };
+
+    const APP_BASE_URL = "https://j-svg-code.github.io/Gestor-de-Negocios-Venezuela/";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let perfilActual = null;
+
+    function generarBaseCodigo(nombre) {
+      let limpio = String(nombre || "INFLUENCER")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 14);
+      if (!limpio || limpio.startsWith("BIZ")) limpio = "INF" + limpio;
+      return limpio || "INFLUENCER";
+    }
+
+    async function generarCodigoUnicoDisponible(nombre) {
+      const base = generarBaseCodigo(nombre);
+      for (let i = 0; i < 15; i++) {
+        const candidato = i === 0 ? base : (i < 5 ? `${base}${i + 1}` : `${base}${Math.floor(100 + Math.random() * 899)}`);
+        const snap = await getDoc(doc(db, "influencer_codes", candidato));
+        if (!snap.exists()) return candidato;
+      }
+      return `${base}_${Date.now().toString(36).toUpperCase().slice(-4)}`;
+    }
+
+    function obtenerDatosPagoForm(prefix) {
+      const banco = document.getElementById(`${prefix}-pm-banco`).value.trim();
+      const tipoCuenta = (document.getElementById(`${prefix}-tr-tipo`)?.value || "Corriente").trim();
+      const cuenta = (document.getElementById(`${prefix}-tr-cuenta`)?.value || "").replace(/\D/g, "");
+      const ci = document.getElementById(`${prefix}-pm-ci`).value.trim();
+      const titular = (document.getElementById(`${prefix}-tr-titular`)?.value || "").trim();
+      return { metodo: "transferencia", banco, tipoCuenta, cuenta, ci, titular };
+    }
+
+    function formatearPagoResumen(dp) {
+      if (!dp) return "Sin datos de cobro";
+      if (dp.metodo === "transferencia") {
+        return `🏦 ${dp.banco || "--"} (${dp.tipoCuenta || "Corriente"}) • Cta: ${dp.cuenta || "--"} • CI/RIF: ${dp.ci || "--"}${dp.titular ? " • Titular: " + dp.titular : ""}`;
+      }
+      return `Banco: ${dp.banco || "--"} • Cta: ${dp.cuenta || dp.telefono || "--"} • CI/RIF: ${dp.ci || "--"}`;
+    }
+
+    async function cargarDashboardInfluencer(uid) {
+      const snap = await getDoc(doc(db, "influencer_profiles", uid));
+      if (!snap.exists()) {
+        document.getElementById("sec-auth").classList.remove("hidden");
+        document.getElementById("sec-dashboard").classList.add("hidden");
+        document.getElementById("btn-salir").classList.add("hidden");
+        return;
+      }
+
+      perfilActual = snap.data();
+      const code = perfilActual.code;
+      const link = `${APP_BASE_URL}?ref=${encodeURIComponent(code)}`;
+      const pct = Number(perfilActual.commissionPct || 30);
+
+      document.getElementById("sec-auth").classList.add("hidden");
+      document.getElementById("sec-dashboard").classList.remove("hidden");
+      document.getElementById("btn-salir").classList.remove("hidden");
+
+      document.getElementById("dash-nombre").innerText = perfilActual.nombre || "Influencer";
+      document.getElementById("dash-code-badge").innerText = code;
+      document.getElementById("dash-link-txt").innerText = link;
+      document.getElementById("dash-pct-lbl").innerText = pct;
+      document.getElementById("dash-pago-resumen").innerText = formatearPagoResumen(perfilActual.pagoInfo);
+
+      if (perfilActual.pagoInfo) {
+        const pi = perfilActual.pagoInfo;
+        document.getElementById("edit-pm-banco").value = pi.banco || "";
+        if (document.getElementById("edit-tr-tipo")) document.getElementById("edit-tr-tipo").value = pi.tipoCuenta || "Corriente";
+        if (document.getElementById("edit-tr-cuenta")) document.getElementById("edit-tr-cuenta").value = pi.cuenta || "";
+        document.getElementById("edit-pm-ci").value = pi.ci || "";
+        if (document.getElementById("edit-tr-titular")) document.getElementById("edit-tr-titular").value = pi.titular || "";
+      }
+
+      // Contar registrados con su código
+      let regCount = 0;
+      try {
+        const qStores = query(collection(db, "stores"), where("referredBy", "==", code));
+        const sSnap = await getDocs(qStores);
+        regCount = sSnap.size;
+      } catch (_) {}
+      document.getElementById("dash-reg-count").innerText = regCount;
+
+      // Contar comisiones aprobadas
+      let pagosCount = 0;
+      let totalBaseUsd = 0;
+      let m1 = 0, m2 = 0, m3 = 0;
+      try {
+        const qComm = query(collection(db, "influencer_commissions"), where("influencerCode", "==", code));
+        const cSnap = await getDocs(qComm);
+        cSnap.forEach((d) => {
+          const c = d.data();
+          pagosCount++;
+          totalBaseUsd += Number(c.montoPagadoUsd || 0);
+          if (c.mesNumero === 1) m1++;
+          else if (c.mesNumero === 2) m2++;
+          else if (c.mesNumero === 3) m3++;
+        });
+      } catch (_) {}
+
+      const comisionUsd = totalBaseUsd * (pct / 100);
+      document.getElementById("dash-pagos-count").innerText = pagosCount;
+      document.getElementById("dash-comision-usd").innerText = `$${comisionUsd.toFixed(2)}`;
+      document.getElementById("dash-m1").innerText = m1;
+      document.getElementById("dash-m2").innerText = m2;
+      document.getElementById("dash-m3").innerText = m3;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        await cargarDashboardInfluencer(user.uid);
+      } else {
+        perfilActual = null;
+        document.getElementById("sec-auth").classList.remove("hidden");
+        document.getElementById("sec-dashboard").classList.add("hidden");
+        document.getElementById("btn-salir").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("form-reg-inf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("reg-nombre").value.trim();
+      const telefono = document.getElementById("reg-tel").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const pass = document.getElementById("reg-pass").value;
+      const pagoInfo = obtenerDatosPagoForm("reg");
+      const btn = document.getElementById("btn-reg-submit");
+
+      if (!pagoInfo.banco || pagoInfo.cuenta.length !== 20 || !pagoInfo.ci || !pagoInfo.titular) {
+        return window.mostrarAviso("Selecciona el banco, ingresa los 20 dígitos exactos de tu cuenta, tu cédula/RIF y el nombre del titular.", "Datos de Transferencia");
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Creando tu enlace único...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        const uid = cred.user.uid;
+        const code = await generarCodigoUnicoDisponible(nombre);
+
+        await setDoc(doc(db, "influencer_codes", code), {
+          code,
+          uid,
+          nombre,
+          createdAt: serverTimestamp()
+        });
+
+        await setDoc(doc(db, "influencer_profiles", uid), {
+          uid,
+          code,
+          nombre,
+          telefono,
+          email,
+          pagoInfo,
+          commissionPct: 30,
+          createdAt: serverTimestamp()
+        });
+
+        await cargarDashboardInfluencer(uid);
+        window.mostrarAviso(`¡Listo! Tu código único es ${code}. Ya puedes copiar y publicar tu enlace.`, "¡Bienvenido!");
+      } catch (err) {
+        let msg = "No se pudo completar el registro. Verifica tus datos o conexión.";
+        if (err && err.code === "auth/email-already-in-use") {
+          msg = "Ese correo ya está registrado. Toca 'Ya tengo cuenta' para entrar.";
+        }
+        window.mostrarAviso(msg, "Aviso");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Crear Mi Enlace Único";
+      }
+    });
+
+    document.getElementById("form-login-inf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+      const btn = document.getElementById("btn-login-submit");
+      btn.disabled = true;
+      btn.innerText = "Ingresando...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (_) {
+        window.mostrarAviso("Correo o contraseña incorrectos.", "Error de Acceso");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Ver Mis Comisiones";
+      }
+    });
+
+    window.actualizarDatosPago = async function() {
+      if (!auth.currentUser || !perfilActual) return;
+      const pagoInfo = obtenerDatosPagoForm("edit");
+      if (!pagoInfo.banco || pagoInfo.cuenta.length !== 20 || !pagoInfo.ci || !pagoInfo.titular) {
+        return window.mostrarAviso("Selecciona el banco, ingresa los 20 dígitos de la cuenta, cédula/RIF y titular.", "Datos Incompletos");
+      }
+      await setDoc(doc(db, "influencer_profiles", auth.currentUser.uid), { pagoInfo }, { merge: true });
+      perfilActual.pagoInfo = pagoInfo;
+      document.getElementById("dash-pago-resumen").innerText = formatearPagoResumen(pagoInfo);
+      window.mostrarAviso("Tus datos de cobro fueron actualizados.", "Guardado");
+    };
+
+    window.refrescarDashboard = async function() {
+      if (auth.currentUser) await cargarDashboardInfluencer(auth.currentUser.uid);
+    };
+
+    window.cerrarSesionInfluencer = async function() {
+      await signOut(auth);
+    };
+
+    window.copiarMiLink = function() {
+      if (!perfilActual) return;
+      const link = `${APP_BASE_URL}?ref=${encodeURIComponent(perfilActual.code)}`;
+      navigator.clipboard.writeText(link).then(() => {
+        window.mostrarAviso("¡Enlace copiado! Ya puedes pegarlo en tu bio, historia o live.", "Copiado");
+      });
+    };
+
+    window.compartirMiLinkWA = function() {
+      if (!perfilActual) return;
+      const link = `${APP_BASE_URL}?ref=${encodeURIComponent(perfilActual.code)}`;
+      const msg = `Administra tu negocio fácil con GestorPro (15 días gratis de prueba). Regístrate aquí: ${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+  </script>
+
+  <script>
+    function mostrarAviso(msg, titulo = "Portal de Influencers") {
+      document.getElementById("aviso-titulo").innerText = titulo;
+      document.getElementById("aviso-mensaje").innerText = msg;
+      document.getElementById("modal-aviso").classList.remove("hidden");
+    }
+    function cerrarAviso() {
+      document.getElementById("modal-aviso").classList.add("hidden");
+    }
+    function cambiarModoAuth(modo) {
+      const esReg = modo === "reg";
+      document.getElementById("form-reg-inf").classList.toggle("hidden", !esReg);
+      document.getElementById("form-login-inf").classList.toggle("hidden", esReg);
+      document.getElementById("tab-reg").className = esReg
+        ? "py-2.5 rounded-xl text-xs font-black bg-blue-950 text-white shadow-sm"
+        : "py-2.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700";
+      document.getElementById("tab-login").className = !esReg
+        ? "py-2.5 rounded-xl text-xs font-black bg-blue-950 text-white shadow-sm"
+        : "py-2.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700";
+    }
+
+  </script>
+</body>
+</html>
