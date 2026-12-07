@@ -227,6 +227,14 @@
                         <input type="text" id="edit-prod-nombre" required class="w-full p-2 text-xs border rounded-xl">
                     </div>
                 </div>
+                <div>
+                    <label data-i18n="lbl_unit_sale" class="block text-[11px] font-bold text-slate-600 mb-1">Unidad de Venta / Medida</label>
+                    <select id="edit-prod-unidad" class="w-full p-2 text-xs border rounded-xl bg-white font-bold text-slate-800">
+                        <option value="unidad" data-i18n="unit_unidad">📦 Por Unidad / Paquete</option>
+                        <option value="kg" data-i18n="unit_kg">⚖️ Por Peso (Kilo / Gramo)</option>
+                        <option value="lt" data-i18n="unit_lt">🧴 Por Litro / Medida (L / ml)</option>
+                    </select>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Compra (USD) *</label>
@@ -238,7 +246,7 @@
                     </div>
                     <div>
                         <label data-i18n="lbl_stock_req" class="block text-[11px] font-bold text-slate-600 mb-1">Stock *</label>
-                        <input type="number" id="edit-prod-stock" required class="w-full p-2 text-xs border rounded-xl">
+                        <input type="number" step="0.001" min="0" id="edit-prod-stock" required class="w-full p-2 text-xs border rounded-xl">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -673,6 +681,8 @@
     <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
     <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 pb-24 lg:pb-12 hidden">
 
+        <div id="sync-status-banner" class="hidden mb-3 px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 shadow-sm transition-all"></div>
+
         <div id="banner-solicitudes-qr-inicio" class="hidden mb-4 bg-indigo-50 border-2 border-indigo-500 text-indigo-950 p-3.5 rounded-2xl shadow-md space-y-2">
             <div class="flex items-center justify-between gap-2">
                 <span data-i18n="banner_join_req" class="text-xs font-black">🔔 Solicitud de Ingreso (Empleado / Socio)</span>
@@ -837,23 +847,33 @@
                 </div>
 
                 <form id="form-producto" class="space-y-3">
-                    <div>
-                        <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
-                        <input type="text" id="prod-nombre" required data-i18n-placeholder="ph_prod_name" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Arroz Blanco 1kg">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="sm:col-span-2">
+                            <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
+                            <input type="text" id="prod-nombre" required data-i18n-placeholder="ph_prod_name" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Arroz Blanco 1kg">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_unit_sale" class="block text-[11px] font-bold text-slate-600 mb-1">Unidad de Venta</label>
+                            <select id="prod-unidad" onchange="actualizarLabelsUnidadProducto(); calcularPreviewProducto();" class="w-full p-2.5 text-xs border rounded-xl bg-white font-bold text-slate-800">
+                                <option value="unidad" data-i18n="unit_unidad">📦 Por Unidad / Paquete</option>
+                                <option value="kg" data-i18n="unit_kg">⚖️ Por Peso (Kilo / Gramo)</option>
+                                <option value="lt" data-i18n="unit_lt">🧴 Por Litro / Medida (L / ml)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Compra *</label>
+                            <label id="lbl-prod-compra-dyn" data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Compra *</label>
                             <input type="number" step="0.01" id="prod-compra" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
-                            <label data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta *</label>
+                            <label id="lbl-prod-venta-dyn" data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta *</label>
                             <input type="number" step="0.01" id="prod-venta" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
-                            <label data-i18n="lbl_qty_req" class="block text-[11px] font-bold text-slate-600 mb-1">Cantidad *</label>
-                            <input type="number" id="prod-stock" min="1" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0">
+                            <label id="lbl-prod-stock-dyn" data-i18n="lbl_qty_req" class="block text-[11px] font-bold text-slate-600 mb-1">Cantidad *</label>
+                            <input type="number" step="0.001" min="0.001" id="prod-stock" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0">
                         </div>
                     </div>
 
@@ -1002,9 +1022,13 @@
                     <input type="text" id="venta-buscar-prod" oninput="poblarSelectVentas()" data-i18n-placeholder="ph_search_sale" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="🔍 Buscar producto rápido por nombre o código...">
                     <div id="venta-accesos-rapidos" class="flex flex-wrap gap-1.5"></div>
                     <div class="grid grid-cols-3 gap-2">
-                        <select id="venta-producto" onchange="actualizarPrecioLocalVentaPreview()" class="col-span-2 p-2 text-xs border rounded-xl bg-white"></select>
-                        <input type="number" id="venta-cantidad" min="1" value="1" oninput="actualizarPrecioLocalVentaPreview()" data-i18n-placeholder="ph_qty" class="p-2 text-xs border rounded-xl bg-white" placeholder="Cant.">
+                        <select id="venta-producto" onchange="onCambioProductoVenta()" class="col-span-2 p-2 text-xs border rounded-xl bg-white"></select>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="venta-cantidad" step="0.001" min="0.001" value="1" oninput="actualizarPrecioLocalVentaPreview()" data-i18n-placeholder="ph_qty" class="w-full p-2 text-xs border rounded-xl bg-white font-bold" placeholder="Cant.">
+                            <button type="button" id="btn-venta-subunidad" onclick="alternarSubunidadVenta()" class="hidden px-2 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-black shrink-0">kg</button>
+                        </div>
                     </div>
+                    <div id="venta-peso-rapido-box" class="hidden flex flex-wrap items-center gap-1.5"></div>
                     <p id="venta-item-local-preview" class="text-[11px] font-bold text-blue-900 bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200"></p>
                     <button type="button" onclick="agregarProductoAlCarritoVenta()" data-i18n="btn_add_to_cart" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition">
                         ➕ Agregar al Carrito
@@ -1036,10 +1060,15 @@
                         <div id="box-cobro-vuelto" class="pt-2 space-y-2">
                             <div>
                                 <label data-i18n="lbl_paid_amount" class="block text-[11px] font-bold text-slate-700 mb-1">Monto con el que paga el cliente</label>
-                                <div class="flex gap-2">
-                                    <input type="number" step="0.01" id="venta-monto-pagado" oninput="calcularTotalesVentaUI()" class="flex-1 p-2 text-xs border rounded-xl bg-white font-bold" placeholder="0.00">
-                                    <button type="button" onclick="aplicarPagoExactoVenta()" data-i18n="btn_exact_pay" class="px-3 py-2 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-extrabold shrink-0 hover:bg-emerald-200">Pago exacto</button>
+                                <div class="flex gap-1.5">
+                                    <input type="number" step="0.01" id="venta-monto-pagado" oninput="calcularTotalesVentaUI()" class="flex-1 p-2 text-xs border rounded-xl bg-white font-bold min-w-0" placeholder="0.00">
+                                    <button type="button" onclick="aplicarPagoExactoVenta()" data-i18n="btn_exact_pay" class="px-2.5 py-2 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-extrabold shrink-0 hover:bg-emerald-200">Pago exacto</button>
+                                    <button type="button" onclick="agregarPagoMixtoVenta()" data-i18n="btn_add_payment" class="px-2.5 py-2 bg-blue-100 text-blue-900 border border-blue-300 rounded-xl text-[11px] font-extrabold shrink-0 hover:bg-blue-200">➕ Sumar abono</button>
                                 </div>
+                            </div>
+                            <div id="venta-pagos-mixtos-box" class="hidden bg-white p-2 rounded-xl border border-blue-200 space-y-1.5">
+                                <p data-i18n="lbl_mixed_payments" class="text-[10px] font-extrabold text-blue-950">💳 Abonos agregados a esta venta:</p>
+                                <div id="venta-pagos-mixtos-lista" class="space-y-1 text-[11px]"></div>
                             </div>
                             <div id="venta-resultado-pago" class="p-2.5 rounded-xl bg-white border text-xs font-extrabold"></div>
                         </div>
@@ -1133,7 +1162,7 @@
                     <form id="form-producto-danado" class="space-y-2.5">
                         <div class="grid grid-cols-3 gap-2">
                             <select id="danado-producto" required class="col-span-2 p-2.5 text-xs border rounded-xl bg-white"></select>
-                            <input type="number" id="danado-cantidad" min="1" required data-i18n-placeholder="ph_qty" class="p-2.5 text-xs border rounded-xl" placeholder="Cant.">
+                            <input type="number" step="0.001" min="0.001" id="danado-cantidad" required data-i18n-placeholder="ph_qty" class="p-2.5 text-xs border rounded-xl" placeholder="Cant.">
                         </div>
                         <input type="text" id="danado-motivo" data-i18n-placeholder="ph_damaged_reason" class="w-full p-2 text-xs border rounded-xl" placeholder="Motivo (Ej. Empaque roto, vencimiento)">
                         <button type="submit" data-i18n="btn_reg_damaged" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-rose-700 transition">Registrar Producto Dañado como Pérdida</button>
@@ -2057,6 +2086,7 @@
             await window.sincronizarHoraServidorNube();
             const cola = JSON.parse(localStorage.getItem('gp_sync_queue') || '[]');
             if (cola.length === 0) return;
+            const totalPendientesAntes = cola.length;
 
             const consolidadoStores = {};
             let ultimoUser = null;
@@ -2095,6 +2125,9 @@
 
             localStorage.setItem('gp_sync_queue', JSON.stringify(restantes));
             window.actualizarIndicadorConexion();
+            if (restantes.length === 0 && totalPendientesAntes > 0 && typeof window.mostrarAvisoSincronizacionCompletada === 'function') {
+                window.mostrarAvisoSincronizacionCompletada(totalPendientesAntes);
+            }
         };
     </script>
 
@@ -2443,6 +2476,54 @@
                 mnav_cash: "Caja",
                 mnav_more: "Más",
                 btn_void_sale: "↩️ Anular",
+                lbl_unit_sale: "Unidad de Venta",
+                unit_unidad: "📦 Por Unidad / Paquete",
+                unit_kg: "⚖️ Por Peso (Kilo / Gramo)",
+                unit_lt: "🧴 Por Litro / Medida (L / ml)",
+                unit_short_unidad: "ud",
+                unit_short_kg: "kg",
+                unit_short_lt: "L",
+                unit_word_kg: "Kilo",
+                unit_word_g: "Gramos",
+                unit_word_lt: "Litro",
+                unit_word_ml: "ml",
+                chip_half_kg: "500g (½ Kg)",
+                chip_one_kg: "1 Kg",
+                ph_prod_name_kg: "Ej. Queso Blanco / Jamón (por Kg)",
+                ph_prod_name_lt: "Ej. Aceite / Detergente (por Litro)",
+                lbl_buy_per_kg: "Compra / Kg *",
+                lbl_sell_per_kg: "Venta / Kg *",
+                lbl_qty_kg: "Stock (Kg) *",
+                lbl_buy_per_lt: "Compra / L *",
+                lbl_sell_per_lt: "Venta / L *",
+                lbl_qty_lt: "Stock (L) *",
+                dyn_avail: "Disp:",
+                dyn_unit_lbl: "Unitario:",
+                dyn_item_sub: "Subtotal ítem:",
+                dyn_select_prod_prev: "Selecciona un producto para ver su precio en moneda local.",
+                btn_add_payment: "➕ Sumar abono",
+                lbl_mixed_payments: "💳 Abonos agregados a esta venta:",
+                dyn_pay_hint: "Ingresa el monto recibido para calcular vuelto o faltante.",
+                dyn_paid_total: "Abonado:",
+                dyn_pay_complete: "✅ Pago completo",
+                dyn_change_due: "Vuelto a entregar:",
+                dyn_pay_incomplete: "⚠️ Falta por cubrir:",
+                dyn_mixed_label: "Pago Mixto",
+                dyn_ref_needed: "Ingresa el código de comprobante o referencia para Pago Móvil / Transferencia.",
+                dyn_pay_insufficient: "El total de abonos no cubre el monto de la venta.",
+                sync_offline_banner: "📱 Guardado en el teléfono · {n} pendiente(s) por sincronizar",
+                sync_pending_banner: "⏳ {n} cambio(s) guardado(s) en el teléfono por sincronizar",
+                sync_done_banner: "☁️ Conexión restaurada · {n} cambio(s) respaldado(s) en la nube",
+                pill_sync: "SYNC",
+                pill_offline: "SIN SEÑAL",
+                pill_pending: "PENDIENTE",
+                dyn_no_matches: "Sin coincidencias",
+                dyn_change_ticket: "Vuelto:",
+                dyn_mixed_breakdown: "DETALLE DE PAGOS:",
+                dyn_stock_insufficient: "Stock insuficiente de",
+                dyn_available: "Disponible:",
+                dyn_cannot_exceed_stock: "No puedes exceder el stock disponible",
+                dyn_valid_qty: "Ingresa una cantidad mayor a 0.",
             },
             en: {
                 notice_title: "GestorPro Notice",
@@ -2779,6 +2860,54 @@
                 mnav_cash: "Cash",
                 mnav_more: "More",
                 btn_void_sale: "↩️ Void",
+                lbl_unit_sale: "Sale Unit",
+                unit_unidad: "📦 By Unit / Package",
+                unit_kg: "⚖️ By Weight (Kg / Gram)",
+                unit_lt: "🧴 By Liter / Measure (L / ml)",
+                unit_short_unidad: "unit",
+                unit_short_kg: "kg",
+                unit_short_lt: "L",
+                unit_word_kg: "Kg",
+                unit_word_g: "Grams",
+                unit_word_lt: "Liter",
+                unit_word_ml: "ml",
+                chip_half_kg: "500g (½ kg)",
+                chip_one_kg: "1 kg",
+                ph_prod_name_kg: "e.g. White Cheese / Ham (per kg)",
+                ph_prod_name_lt: "e.g. Cooking Oil / Soap (per Liter)",
+                lbl_buy_per_kg: "Buy / kg *",
+                lbl_sell_per_kg: "Sell / kg *",
+                lbl_qty_kg: "Stock (kg) *",
+                lbl_buy_per_lt: "Buy / L *",
+                lbl_sell_per_lt: "Sell / L *",
+                lbl_qty_lt: "Stock (L) *",
+                dyn_avail: "Avail:",
+                dyn_unit_lbl: "Unit:",
+                dyn_item_sub: "Item subtotal:",
+                dyn_select_prod_prev: "Select a product to see its local currency price.",
+                btn_add_payment: "➕ Add payment",
+                lbl_mixed_payments: "💳 Payments added to this sale:",
+                dyn_pay_hint: "Enter the amount received to calculate change or remaining balance.",
+                dyn_paid_total: "Paid:",
+                dyn_pay_complete: "✅ Payment complete",
+                dyn_change_due: "Change due:",
+                dyn_pay_incomplete: "⚠️ Remaining balance:",
+                dyn_mixed_label: "Split Payment",
+                dyn_ref_needed: "Enter the receipt or reference code for Pago Móvil / Bank Transfer.",
+                dyn_pay_insufficient: "Total payments do not cover the sale amount.",
+                sync_offline_banner: "📱 Saved on device · {n} pending to sync",
+                sync_pending_banner: "⏳ {n} change(s) saved on device waiting to sync",
+                sync_done_banner: "☁️ Connection restored · {n} change(s) backed up to cloud",
+                pill_sync: "SYNC",
+                pill_offline: "OFFLINE",
+                pill_pending: "PENDING",
+                dyn_no_matches: "No matches",
+                dyn_change_ticket: "Change:",
+                dyn_mixed_breakdown: "PAYMENT BREAKDOWN:",
+                dyn_stock_insufficient: "Insufficient stock for",
+                dyn_available: "Available:",
+                dyn_cannot_exceed_stock: "Cannot exceed available stock",
+                dyn_valid_qty: "Enter a quantity greater than 0.",
             },
             pt: {
                 notice_title: "Aviso do GestorPro",
@@ -3115,6 +3244,54 @@
                 mnav_cash: "Caixa",
                 mnav_more: "Mais",
                 btn_void_sale: "↩️ Cancelar",
+                lbl_unit_sale: "Unidade de Venda",
+                unit_unidad: "📦 Por Unidade / Pacote",
+                unit_kg: "⚖️ Por Peso (Quilo / Grama)",
+                unit_lt: "🧴 Por Litro / Medida (L / ml)",
+                unit_short_unidad: "un",
+                unit_short_kg: "kg",
+                unit_short_lt: "L",
+                unit_word_kg: "Quilo",
+                unit_word_g: "Gramas",
+                unit_word_lt: "Litro",
+                unit_word_ml: "ml",
+                chip_half_kg: "500g (½ quilo)",
+                chip_one_kg: "1 quilo",
+                ph_prod_name_kg: "Ex. Queijo Branco / Presunto (por Quilo)",
+                ph_prod_name_lt: "Ex. Óleo / Detergente (por Litro)",
+                lbl_buy_per_kg: "Compra / Quilo *",
+                lbl_sell_per_kg: "Venda / Quilo *",
+                lbl_qty_kg: "Estoque (Quilo) *",
+                lbl_buy_per_lt: "Compra / L *",
+                lbl_sell_per_lt: "Venda / L *",
+                lbl_qty_lt: "Estoque (L) *",
+                dyn_avail: "Disp:",
+                dyn_unit_lbl: "Unitário:",
+                dyn_item_sub: "Subtotal do item:",
+                dyn_select_prod_prev: "Selecione um produto para ver o preço em moeda local.",
+                btn_add_payment: "➕ Somar pagamento",
+                lbl_mixed_payments: "💳 Pagamentos adicionados a esta venda:",
+                dyn_pay_hint: "Informe o valor recebido para calcular troco ou saldo restante.",
+                dyn_paid_total: "Pago:",
+                dyn_pay_complete: "✅ Pagamento completo",
+                dyn_change_due: "Troco a entregar:",
+                dyn_pay_incomplete: "⚠️ Falta cobrir:",
+                dyn_mixed_label: "Pagamento Misto",
+                dyn_ref_needed: "Informe o código do comprovante ou referência para Pago Móvil / Transferência.",
+                dyn_pay_insufficient: "O total dos pagamentos não cobre o valor da venda.",
+                sync_offline_banner: "📱 Salvo no aparelho · {n} pendente(s) para sincronizar",
+                sync_pending_banner: "⏳ {n} alteração(ões) salva(s) no aparelho aguardando sincronização",
+                sync_done_banner: "☁️ Conexão restaurada · {n} alteração(ões) salva(s) na nuvem",
+                pill_sync: "SYNC",
+                pill_offline: "SEM SINAL",
+                pill_pending: "PENDENTE",
+                dyn_no_matches: "Sem resultados",
+                dyn_change_ticket: "Troco:",
+                dyn_mixed_breakdown: "DETALHE DOS PAGAMENTOS:",
+                dyn_stock_insufficient: "Estoque insuficiente de",
+                dyn_available: "Disponível:",
+                dyn_cannot_exceed_stock: "Não é possível exceder o estoque disponível",
+                dyn_valid_qty: "Informe uma quantidade maior que 0.",
             }
         };
 
@@ -3149,6 +3326,8 @@
                 if (dict[key]) el.placeholder = dict[key];
             });
 
+            if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
+            if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
             renderizarTodo();
         }
 
@@ -3266,19 +3445,62 @@
             actualizarIndicadorConexion();
         }
 
+        let syncDoneTimer = null;
+        let syncDoneCountMostrar = 0;
+
+        window.mostrarAvisoSincronizacionCompletada = function(cantidad) {
+            syncDoneCountMostrar = cantidad || 1;
+            const banner = document.getElementById('sync-status-banner');
+            const dict = I18N[currentLang] || I18N.es;
+            if (banner) {
+                const tpl = dict.sync_done_banner || '☁️ Conexión restaurada · {n} cambio(s) respaldado(s) en la nube';
+                banner.innerText = tpl.replace('{n}', String(syncDoneCountMostrar));
+                banner.className = 'mb-3 px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm';
+                banner.classList.remove('hidden');
+            }
+            clearTimeout(syncDoneTimer);
+            syncDoneTimer = setTimeout(() => {
+                syncDoneCountMostrar = 0;
+                actualizarIndicadorConexion();
+            }, 4500);
+        };
+
         function actualizarIndicadorConexion() {
             const pill = document.getElementById('offline-status-pill');
-            if (!pill) return;
+            const banner = document.getElementById('sync-status-banner');
+            const dict = I18N[currentLang] || I18N.es;
             const cola = JSON.parse(localStorage.getItem('gp_sync_queue') || '[]');
-            if (!navigator.onLine) {
-                pill.innerText = cola.length > 0 ? `OFFLINE (${cola.length})` : 'OFFLINE';
-                pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black';
-            } else if (cola.length > 0) {
-                pill.innerText = `PENDIENTE (${cola.length})`;
-                pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-orange-500 text-white font-bold';
-            } else {
-                pill.innerText = 'SYNC';
-                pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold';
+            const pendientes = cola.length;
+
+            if (pill) {
+                if (!navigator.onLine) {
+                    const lblOff = dict.pill_offline || 'OFFLINE';
+                    pill.innerText = pendientes > 0 ? `${lblOff} (${pendientes})` : lblOff;
+                    pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black';
+                } else if (pendientes > 0) {
+                    const lblPend = dict.pill_pending || 'PENDIENTE';
+                    pill.innerText = `${lblPend} (${pendientes})`;
+                    pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-orange-500 text-white font-bold';
+                } else {
+                    pill.innerText = dict.pill_sync || 'SYNC';
+                    pill.className = 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold';
+                }
+            }
+
+            if (banner && syncDoneCountMostrar === 0) {
+                if (!navigator.onLine) {
+                    const tpl = dict.sync_offline_banner || '📱 Guardado en el teléfono · {n} pendiente(s) por sincronizar';
+                    banner.innerText = tpl.replace('{n}', String(pendientes));
+                    banner.className = 'mb-3 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm';
+                    banner.classList.remove('hidden');
+                } else if (pendientes > 0) {
+                    const tpl = dict.sync_pending_banner || '⏳ {n} cambio(s) guardado(s) en el teléfono por sincronizar';
+                    banner.innerText = tpl.replace('{n}', String(pendientes));
+                    banner.className = 'mb-3 px-3.5 py-2 rounded-xl border border-orange-300 bg-orange-50 text-orange-950 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm';
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
             }
         }
 
@@ -3376,6 +3598,58 @@
         let stores = JSON.parse(localStorage.getItem('gp_stores')) || [];
         let activeStoreId = localStorage.getItem('gp_active_store_id') || '';
         let carritoVenta = [];
+        let pagosMixtosVenta = [];
+        let ventaSubunidadActiva = false;
+
+        function redondearCantidad(val) {
+            const n = parseFloat(val);
+            if (isNaN(n)) return 0;
+            return Math.round(n * 1000) / 1000;
+        }
+
+        function obtenerUnidadCorta(unidad) {
+            const dict = I18N[currentLang] || I18N.es;
+            if (unidad === 'kg') return dict.unit_short_kg || 'kg';
+            if (unidad === 'lt') return dict.unit_short_lt || 'L';
+            return dict.unit_short_unidad || 'ud';
+        }
+
+        function formatearCantidadUnidad(cant, unidad) {
+            const c = redondearCantidad(cant);
+            const txt = Number(c.toFixed(3)).toString();
+            return `${txt} ${obtenerUnidadCorta(unidad || 'unidad')}`;
+        }
+
+        function actualizarLabelsUnidadProducto() {
+            const sel = document.getElementById('prod-unidad');
+            if (!sel) return;
+            const u = sel.value || 'unidad';
+            const dict = I18N[currentLang] || I18N.es;
+            const nom = document.getElementById('prod-nombre');
+            const lBuy = document.getElementById('lbl-prod-compra-dyn');
+            const lSell = document.getElementById('lbl-prod-venta-dyn');
+            const lQty = document.getElementById('lbl-prod-stock-dyn');
+            const stockInput = document.getElementById('prod-stock');
+            if (u === 'kg') {
+                if (nom) nom.placeholder = dict.ph_prod_name_kg || 'Ej. Queso Blanco / Jamón (por Kg)';
+                if (lBuy) lBuy.innerText = dict.lbl_buy_per_kg || 'Compra / Kg *';
+                if (lSell) lSell.innerText = dict.lbl_sell_per_kg || 'Venta / Kg *';
+                if (lQty) lQty.innerText = dict.lbl_qty_kg || 'Stock (Kg) *';
+                if (stockInput) { stockInput.step = '0.001'; stockInput.min = '0.001'; }
+            } else if (u === 'lt') {
+                if (nom) nom.placeholder = dict.ph_prod_name_lt || 'Ej. Aceite / Detergente (por Litro)';
+                if (lBuy) lBuy.innerText = dict.lbl_buy_per_lt || 'Compra / L *';
+                if (lSell) lSell.innerText = dict.lbl_sell_per_lt || 'Venta / L *';
+                if (lQty) lQty.innerText = dict.lbl_qty_lt || 'Stock (L) *';
+                if (stockInput) { stockInput.step = '0.001'; stockInput.min = '0.001'; }
+            } else {
+                if (nom) nom.placeholder = dict.ph_prod_name || 'Ej. Arroz Blanco 1kg';
+                if (lBuy) lBuy.innerText = dict.lbl_buy_req || 'Precio Compra *';
+                if (lSell) lSell.innerText = dict.lbl_sell_req || 'Precio Venta *';
+                if (lQty) lQty.innerText = dict.lbl_qty_req || 'Cantidad *';
+                if (stockInput) { stockInput.step = '0.001'; stockInput.min = '0.001'; }
+            }
+        }
         let pendingQrInvite = null;
         let pendingWaitingApproval = JSON.parse(localStorage.getItem('gp_pending_qr_approval') || 'null');
         let solicitudesQrPendientes = [];
@@ -4981,6 +5255,7 @@
             deviceSession.sessionToken = '';
             localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
             carritoVenta = [];
+            pagosMixtosVenta = [];
             solicitudesQrPendientes = [];
             localStorage.removeItem('gp_user');
             localStorage.removeItem('gp_stores');
@@ -5224,6 +5499,7 @@
             }
             activeStoreId = id;
             carritoVenta = [];
+            pagosMixtosVenta = [];
             guardarTodo({ syncCloud: false, syncUser: true });
             const st = obtenerTiendaActiva();
             if (st && typeof window.escucharTiendaNube === 'function') {
@@ -5396,7 +5672,7 @@
             const tasa = obtenerTasaActual(st);
             const compraRaw = parseFloat(document.getElementById('prod-compra').value) || 0;
             const ventaRaw = parseFloat(document.getElementById('prod-venta').value) || 0;
-            const stock = parseInt(document.getElementById('prod-stock').value) || 0;
+            const stock = redondearCantidad(document.getElementById('prod-stock').value) || 0;
 
             if (compraRaw <= 0 && ventaRaw <= 0 && stock <= 0) {
                 box.classList.add('hidden');
@@ -5473,7 +5749,8 @@
             const nombre = document.getElementById('prod-nombre').value.trim();
             const compraRaw = parseFloat(document.getElementById('prod-compra').value);
             const ventaRaw = parseFloat(document.getElementById('prod-venta').value);
-            const stock = parseInt(document.getElementById('prod-stock').value);
+            const stock = redondearCantidad(document.getElementById('prod-stock').value);
+            const unidadVenta = (document.getElementById('prod-unidad') && document.getElementById('prod-unidad').value) || 'unidad';
             const caducidad = document.getElementById('prod-caducidad').value;
             const proveedor = document.getElementById('prod-proveedor').value.trim();
             const provTel = document.getElementById('prod-prov-tel').value.trim();
@@ -5558,12 +5835,13 @@
             );
 
             if (existente) {
-                const stockAnterior = parseInt(existente.stock) || 0;
+                const stockAnterior = redondearCantidad(existente.stock) || 0;
                 const invAnterior = (parseFloat(existente.precioCompraUsd) || 0) * stockAnterior;
-                const nuevoStockTotal = stockAnterior + stock;
+                const nuevoStockTotal = redondearCantidad(stockAnterior + stock);
                 existente.stock = nuevoStockTotal;
                 existente.precioCompraUsd = (invAnterior + costoTotalCompraUsd) / nuevoStockTotal;
                 existente.precioVentaUsd = precioVentaUsd;
+                existente.unidadVenta = unidadVenta;
                 if (barcode) existente.barcode = barcode;
                 if (caducidad) existente.caducidad = caducidad;
                 if (proveedor) existente.proveedor = proveedor;
@@ -5575,6 +5853,7 @@
                     id: 'PROD-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
                     barcode,
                     nombre,
+                    unidadVenta,
                     precioCompraUsd: costoUnitarioRealUsd,
                     precioVentaUsd,
                     stock,
@@ -5830,7 +6109,7 @@
                     p.nombre.toLowerCase().includes(q) ||
                     (p.barcode && p.barcode.toLowerCase().includes(q)) ||
                     (p.proveedor && p.proveedor.toLowerCase().includes(q));
-                const matchLow = !filtroStockBajoActivo || (parseInt(p.stock) || 0) <= 15;
+                const matchLow = !filtroStockBajoActivo || (redondearCantidad(p.stock) || 0) <= 15;
                 return matchText && matchLow;
             });
             if (count) count.innerText = items.length;
@@ -5865,8 +6144,12 @@
                 }
                 const cadTxt = p.caducidad ? `<span class="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-semibold">Cad: ${p.caducidad}</span>` : '';
                 const provTxt = p.proveedor ? `<span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">🚚 ${p.proveedor}${p.provTel ? ' • ' + p.provTel : ''}</span>` : '';
+                const unidadP = p.unidadVenta || 'unidad';
+                const uCorta = obtenerUnidadCorta(unidadP);
+                const sufPrecio = (unidadP === 'kg' || unidadP === 'lt') ? ` / ${uCorta}` : '';
+                const badgePeso = (unidadP === 'kg' || unidadP === 'lt') ? `<span class="text-[9px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-black ml-1">⚖️ ${uCorta}</span>` : '';
                 const preciosHtml = verPrecios
-                    ? `<p class="text-[11px] text-slate-600 mt-0.5">${dInv.dyn_sell_lbl || 'Venta:'} <b class="text-emerald-700">${formatearLocal(p.precioVentaUsd, st)}</b> (${formatearUsd(p.precioVentaUsd)}) • ${dInv.dyn_buy_lbl || 'Compra:'} ${formatearUsd(p.precioCompraUsd)}</p>`
+                    ? `<p class="text-[11px] text-slate-600 mt-0.5">${dInv.dyn_sell_lbl || 'Venta:'} <b class="text-emerald-700">${formatearLocal(p.precioVentaUsd, st)}${sufPrecio}</b> (${formatearUsd(p.precioVentaUsd)}) • ${dInv.dyn_buy_lbl || 'Compra:'} ${formatearUsd(p.precioCompraUsd)}</p>`
                     : `<p class="text-[11px] text-slate-500 mt-0.5">${dInv.dyn_avail_sale || 'Disponible para venta'}</p>`;
 
                 return `
@@ -5874,8 +6157,8 @@
                         <div class="flex items-center gap-3 min-w-0">
                             ${thumb}
                             <div class="min-w-0">
-                                <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}</p>
-                                <p class="text-[10px] font-mono text-slate-400">${p.barcode || (dInv.dyn_no_code || 'Sin código')} • Stock: <b class="text-slate-800">${p.stock}</b></p>
+                                <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}${badgePeso}</p>
+                                <p class="text-[10px] font-mono text-slate-400">${p.barcode || (dInv.dyn_no_code || 'Sin código')} • Stock: <b class="text-slate-800">${formatearCantidadUnidad(p.stock, unidadP)}</b></p>
                                 ${preciosHtml}
                                 <div class="flex flex-wrap gap-1 mt-1">${cadTxt}${provTxt}</div>
                             </div>
@@ -5901,7 +6184,8 @@
             document.getElementById('edit-prod-nombre').value = p.nombre;
             document.getElementById('edit-prod-compra').value = p.precioCompraUsd;
             document.getElementById('edit-prod-venta').value = p.precioVentaUsd;
-            document.getElementById('edit-prod-stock').value = p.stock;
+            document.getElementById('edit-prod-stock').value = redondearCantidad(p.stock);
+            if (document.getElementById('edit-prod-unidad')) document.getElementById('edit-prod-unidad').value = p.unidadVenta || 'unidad';
             document.getElementById('edit-prod-caducidad').value = p.caducidad || '';
             document.getElementById('edit-prod-proveedor').value = p.proveedor || '';
             document.getElementById('edit-prod-prov-tel').value = p.provTel || '';
@@ -5927,7 +6211,8 @@
             p.nombre = document.getElementById('edit-prod-nombre').value.trim();
             p.precioCompraUsd = parseFloat(document.getElementById('edit-prod-compra').value) || 0;
             p.precioVentaUsd = parseFloat(document.getElementById('edit-prod-venta').value) || 0;
-            p.stock = parseInt(document.getElementById('edit-prod-stock').value) || 0;
+            p.stock = redondearCantidad(document.getElementById('edit-prod-stock').value) || 0;
+            if (document.getElementById('edit-prod-unidad')) p.unidadVenta = document.getElementById('edit-prod-unidad').value || 'unidad';
             p.caducidad = document.getElementById('edit-prod-caducidad').value;
             p.proveedor = document.getElementById('edit-prod-proveedor').value.trim();
             p.provTel = document.getElementById('edit-prod-prov-tel').value.trim();
@@ -5981,6 +6266,7 @@
             const selDanado = document.getElementById('danado-producto');
             const chipsBox = document.getElementById('venta-accesos-rapidos');
             if (!st) return;
+            const dict = I18N[currentLang] || I18N.es;
             const inv = st.inventario || [];
             const q = (document.getElementById('venta-buscar-prod') ? document.getElementById('venta-buscar-prod').value : '').trim().toLowerCase();
             const filtrados = inv.filter(p =>
@@ -5988,44 +6274,149 @@
                 p.nombre.toLowerCase().includes(q) ||
                 (p.barcode && p.barcode.toLowerCase().includes(q))
             );
-            const optsAll = inv.map(p =>
-                `<option value="${p.id}">${p.nombre} (Stock: ${p.stock}) - ${formatearLocal(p.precioVentaUsd, st)}</option>`
-            ).join('');
-            const optsFiltered = filtrados.map(p =>
-                `<option value="${p.id}">${p.nombre} (Stock: ${p.stock}) - ${formatearLocal(p.precioVentaUsd, st)}</option>`
-            ).join('');
-            if (sel) sel.innerHTML = optsFiltered || `<option value="">Sin coincidencias</option>`;
-            if (selDanado) selDanado.innerHTML = optsAll || `<option value="">Sin productos en inventario</option>`;
+            const fmtOpt = (p) => {
+                const u = p.unidadVenta || 'unidad';
+                const suf = (u === 'kg' || u === 'lt') ? `/${obtenerUnidadCorta(u)}` : '';
+                return `<option value="${p.id}">${p.nombre} (${dict.dyn_avail || 'Disp:'} ${formatearCantidadUnidad(p.stock, u)}) - ${formatearLocal(p.precioVentaUsd, st)}${suf}</option>`;
+            };
+            const optsAll = inv.map(fmtOpt).join('');
+            const optsFiltered = filtrados.map(fmtOpt).join('');
+            if (sel) sel.innerHTML = optsFiltered || `<option value="">${dict.dyn_no_matches || 'Sin coincidencias'}</option>`;
+            if (selDanado) selDanado.innerHTML = optsAll || `<option value="">${dict.dyn_no_products || 'No hay productos registrados.'}</option>`;
 
             if (chipsBox) {
-                const rapidos = (q ? filtrados : inv.filter(p => (parseInt(p.stock) || 0) > 0)).slice(0, 6);
-                chipsBox.innerHTML = rapidos.map(p =>
-                    `<button type="button" onclick="agregarRapidoAlCarrito('${p.id}')" class="bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm active:scale-95 transition">+ ${escaparHtmlSeguro(p.nombre)}</button>`
-                ).join('');
+                const rapidos = (q ? filtrados : inv.filter(p => (redondearCantidad(p.stock) || 0) > 0)).slice(0, 6);
+                chipsBox.innerHTML = rapidos.map(p => {
+                    const u = p.unidadVenta || 'unidad';
+                    const ico = u === 'kg' ? '⚖️ ' : (u === 'lt' ? '🧴 ' : '+ ');
+                    return `<button type="button" onclick="agregarRapidoAlCarrito('${p.id}')" class="bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm active:scale-95 transition">${ico}${escaparHtmlSeguro(p.nombre)}</button>`;
+                }).join('');
+            }
+            onCambioProductoVenta();
+        }
+
+        function onCambioProductoVenta() {
+            ventaSubunidadActiva = false;
+            const st = obtenerTiendaActiva();
+            const sel = document.getElementById('venta-producto');
+            const cantInput = document.getElementById('venta-cantidad');
+            const btnSub = document.getElementById('btn-venta-subunidad');
+            const boxRapido = document.getElementById('venta-peso-rapido-box');
+            const dict = I18N[currentLang] || I18N.es;
+
+            if (!st || !sel) {
+                actualizarPrecioLocalVentaPreview();
+                return;
+            }
+            const p = (st.inventario || []).find(item => item.id === sel.value);
+            const u = (p && p.unidadVenta) || 'unidad';
+
+            if (u === 'kg' || u === 'lt') {
+                if (btnSub) {
+                    btnSub.classList.remove('hidden');
+                    btnSub.innerText = u === 'kg' ? (dict.unit_short_kg || 'kg') : (dict.unit_short_lt || 'L');
+                }
+                if (boxRapido) {
+                    boxRapido.classList.remove('hidden');
+                    if (u === 'kg') {
+                        boxRapido.innerHTML = `
+                            <button type="button" onclick="aplicarPesoRapido(0.1)" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[10px] font-extrabold hover:bg-amber-100">100g</button>
+                            <button type="button" onclick="aplicarPesoRapido(0.25)" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[10px] font-extrabold hover:bg-amber-100">250g</button>
+                            <button type="button" onclick="aplicarPesoRapido(0.5)" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[10px] font-extrabold hover:bg-amber-100">${dict.chip_half_kg || '500g (½ Kg)'}</button>
+                            <button type="button" onclick="aplicarPesoRapido(1)" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-[10px] font-extrabold hover:bg-amber-100">${dict.chip_one_kg || '1 Kg'}</button>
+                        `;
+                    } else {
+                        boxRapido.innerHTML = `
+                            <button type="button" onclick="aplicarPesoRapido(0.25)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-950 text-[10px] font-extrabold hover:bg-sky-100">250ml</button>
+                            <button type="button" onclick="aplicarPesoRapido(0.5)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-950 text-[10px] font-extrabold hover:bg-sky-100">500ml (½ L)</button>
+                            <button type="button" onclick="aplicarPesoRapido(1)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-950 text-[10px] font-extrabold hover:bg-sky-100">1 L</button>
+                        `;
+                    }
+                }
+                if (cantInput && (parseFloat(cantInput.value) === 1 || !cantInput.value)) {
+                    cantInput.value = '0.5';
+                }
+            } else {
+                if (btnSub) btnSub.classList.add('hidden');
+                if (boxRapido) { boxRapido.classList.add('hidden'); boxRapido.innerHTML = ''; }
+                if (cantInput && parseFloat(cantInput.value) < 1) {
+                    cantInput.value = '1';
+                }
             }
             actualizarPrecioLocalVentaPreview();
+        }
+
+        function alternarSubunidadVenta() {
+            const st = obtenerTiendaActiva();
+            const sel = document.getElementById('venta-producto');
+            const cantInput = document.getElementById('venta-cantidad');
+            const btnSub = document.getElementById('btn-venta-subunidad');
+            const dict = I18N[currentLang] || I18N.es;
+            if (!st || !sel || !cantInput || !btnSub) return;
+            const p = (st.inventario || []).find(item => item.id === sel.value);
+            const u = (p && p.unidadVenta) || 'unidad';
+            if (u !== 'kg' && u !== 'lt') return;
+
+            const valActual = parseFloat(cantInput.value) || 0;
+            ventaSubunidadActiva = !ventaSubunidadActiva;
+            if (ventaSubunidadActiva) {
+                btnSub.innerText = u === 'kg' ? 'g' : 'ml';
+                if (valActual > 0) cantInput.value = Math.round(valActual * 1000);
+            } else {
+                btnSub.innerText = u === 'kg' ? (dict.unit_short_kg || 'kg') : (dict.unit_short_lt || 'L');
+                if (valActual > 0) cantInput.value = redondearCantidad(valActual / 1000);
+            }
+            actualizarPrecioLocalVentaPreview();
+        }
+
+        function aplicarPesoRapido(cantBase) {
+            const st = obtenerTiendaActiva();
+            const sel = document.getElementById('venta-producto');
+            const cantInput = document.getElementById('venta-cantidad');
+            const btnSub = document.getElementById('btn-venta-subunidad');
+            const dict = I18N[currentLang] || I18N.es;
+            if (!cantInput) return;
+            const p = st && sel ? (st.inventario || []).find(item => item.id === sel.value) : null;
+            const u = (p && p.unidadVenta) || 'kg';
+            ventaSubunidadActiva = false;
+            if (btnSub) btnSub.innerText = u === 'kg' ? (dict.unit_short_kg || 'kg') : (dict.unit_short_lt || 'L');
+            cantInput.value = cantBase;
+            actualizarPrecioLocalVentaPreview();
+        }
+
+        function obtenerCantidadBaseVentaInput(unidad) {
+            const raw = parseFloat(document.getElementById('venta-cantidad').value) || 0;
+            if ((unidad === 'kg' || unidad === 'lt') && ventaSubunidadActiva) {
+                return redondearCantidad(raw / 1000);
+            }
+            return redondearCantidad(raw);
         }
 
         function agregarRapidoAlCarrito(prodId) {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const tipo = document.getElementById('venta-tipo').value;
+            const dict = I18N[currentLang] || I18N.es;
             const prod = (st.inventario || []).find(p => p.id === prodId);
             if (!prod) return;
-            if (tipo !== 'devolucion' && prod.stock < 1) {
-                return mostrarAviso(`Stock insuficiente de "${prod.nombre}".`, 'Stock Insuficiente');
+            const unidad = prod.unidadVenta || 'unidad';
+            const pasoRapido = (unidad === 'kg' || unidad === 'lt') ? 0.25 : 1;
+            if (tipo !== 'devolucion' && redondearCantidad(prod.stock) + 0.0001 < pasoRapido) {
+                return mostrarAviso(`${dict.dyn_stock_insufficient || 'Stock insuficiente de'} "${prod.nombre}".`, 'Stock');
             }
             const existing = carritoVenta.find(item => item.prodId === prod.id);
             if (existing) {
-                if (tipo !== 'devolucion' && prod.stock < existing.cantidad + 1) {
-                    return mostrarAviso(`No puedes exceder el stock disponible (${prod.stock}).`, 'Stock Insuficiente');
+                const nueva = redondearCantidad(existing.cantidad + pasoRapido);
+                if (tipo !== 'devolucion' && redondearCantidad(prod.stock) + 0.0001 < nueva) {
+                    return mostrarAviso(`${dict.dyn_cannot_exceed_stock || 'No puedes exceder el stock disponible'} (${formatearCantidadUnidad(prod.stock, unidad)}).`, 'Stock');
                 }
-                existing.cantidad += 1;
+                existing.cantidad = nueva;
             } else {
                 carritoVenta.push({
                     prodId: prod.id,
                     nombre: prod.nombre,
-                    cantidad: 1,
+                    unidadVenta: unidad,
+                    cantidad: pasoRapido,
                     precioVentaUsd: prod.precioVentaUsd,
                     precioCompraUsd: prod.precioCompraUsd
                 });
@@ -6037,16 +6428,19 @@
         function actualizarPrecioLocalVentaPreview() {
             const st = obtenerTiendaActiva();
             const prev = document.getElementById('venta-item-local-preview');
+            const dict = I18N[currentLang] || I18N.es;
             if (!st || !prev) return;
             const prodId = document.getElementById('venta-producto').value;
-            const cant = Math.max(1, parseInt(document.getElementById('venta-cantidad').value) || 1);
             const p = (st.inventario || []).find(item => item.id === prodId);
             if (!p) {
-                prev.innerText = 'Selecciona un producto para ver su precio en moneda local.';
+                prev.innerText = dict.dyn_select_prod_prev || 'Selecciona un producto para ver su precio en moneda local.';
                 return;
             }
+            const u = p.unidadVenta || 'unidad';
+            const cant = Math.max(0.001, obtenerCantidadBaseVentaInput(u));
             const subUsd = (parseFloat(p.precioVentaUsd) || 0) * cant;
-            prev.innerText = `Subtotal ítem: ${formatearLocal(subUsd, st)} (${formatearUsd(subUsd)}) • Unitario: ${formatearLocal(p.precioVentaUsd, st)}`;
+            const uTxt = obtenerUnidadCorta(u);
+            prev.innerText = `${dict.dyn_item_sub || 'Subtotal ítem:'} ${formatearLocal(subUsd, st)} (${formatearUsd(subUsd)}) • ${formatearCantidadUnidad(cant, u)} • ${dict.dyn_unit_lbl || 'Unitario:'} ${formatearLocal(p.precioVentaUsd, st)}/${uTxt}`;
         }
 
         function toggleCamposVenta(tipo) {
@@ -6070,36 +6464,39 @@
         function agregarProductoAlCarritoVenta() {
             const st = obtenerTiendaActiva();
             if (!st) return;
+            const dict = I18N[currentLang] || I18N.es;
             const prodId = document.getElementById('venta-producto').value;
-            const cant = parseInt(document.getElementById('venta-cantidad').value) || 0;
             const tipo = document.getElementById('venta-tipo').value;
             const prod = st.inventario.find(p => p.id === prodId);
 
-            if (!prod) return mostrarAviso('Selecciona un producto válido.', 'Carrito');
-            if (cant <= 0) return mostrarAviso('Ingresa una cantidad mayor a 0.', 'Cantidad');
+            if (!prod) return mostrarAviso(dict.dyn_select_prod_prev || 'Selecciona un producto válido.', 'Carrito');
+            const unidad = prod.unidadVenta || 'unidad';
+            const cant = obtenerCantidadBaseVentaInput(unidad);
+            if (cant <= 0) return mostrarAviso(dict.dyn_valid_qty || 'Ingresa una cantidad mayor a 0.', 'Cantidad');
 
-            if (tipo !== 'devolucion' && prod.stock < cant) {
-                return mostrarAviso(`Stock insuficiente de "${prod.nombre}". Disponible: ${prod.stock}.`, 'Stock Insuficiente');
+            if (tipo !== 'devolucion' && redondearCantidad(prod.stock) + 0.0001 < cant) {
+                return mostrarAviso(`${dict.dyn_stock_insufficient || 'Stock insuficiente de'} "${prod.nombre}". ${dict.dyn_available || 'Disponible:'} ${formatearCantidadUnidad(prod.stock, unidad)}.`, 'Stock');
             }
 
             const existing = carritoVenta.find(item => item.prodId === prod.id);
             if (existing) {
-                const nuevaCant = existing.cantidad + cant;
-                if (tipo !== 'devolucion' && prod.stock < nuevaCant) {
-                    return mostrarAviso(`No puedes exceder el stock disponible (${prod.stock}).`, 'Stock Insuficiente');
+                const nuevaCant = redondearCantidad(existing.cantidad + cant);
+                if (tipo !== 'devolucion' && redondearCantidad(prod.stock) + 0.0001 < nuevaCant) {
+                    return mostrarAviso(`${dict.dyn_cannot_exceed_stock || 'No puedes exceder el stock disponible'} (${formatearCantidadUnidad(prod.stock, unidad)}).`, 'Stock');
                 }
                 existing.cantidad = nuevaCant;
             } else {
                 carritoVenta.push({
                     prodId: prod.id,
                     nombre: prod.nombre,
+                    unidadVenta: unidad,
                     cantidad: cant,
                     precioVentaUsd: prod.precioVentaUsd,
                     precioCompraUsd: prod.precioCompraUsd
                 });
             }
 
-            document.getElementById('venta-cantidad').value = 1;
+            document.getElementById('venta-cantidad').value = (unidad === 'kg' || unidad === 'lt') ? (ventaSubunidadActiva ? '500' : '0.5') : '1';
             renderCarritoVenta();
             calcularTotalesVentaUI();
         }
@@ -6110,19 +6507,22 @@
             calcularTotalesVentaUI();
         }
 
-        function cambiarCantidadCarrito(index, delta) {
+        function establecerCantidadCarrito(index, nuevoVal) {
             const item = carritoVenta[index];
             if (!item) return;
             const st = obtenerTiendaActiva();
+            const dict = I18N[currentLang] || I18N.es;
             const tipo = document.getElementById('venta-tipo').value;
-            const nueva = item.cantidad + delta;
+            const nueva = redondearCantidad(nuevoVal);
             if (nueva <= 0) {
                 carritoVenta.splice(index, 1);
             } else {
                 if (st && tipo !== 'devolucion') {
                     const prod = (st.inventario || []).find(p => p.id === item.prodId);
-                    if (prod && prod.stock < nueva) {
-                        return mostrarAviso(`No puedes exceder el stock disponible (${prod.stock}).`, 'Stock Insuficiente');
+                    if (prod && redondearCantidad(prod.stock) + 0.0001 < nueva) {
+                        mostrarAviso(`${dict.dyn_cannot_exceed_stock || 'No puedes exceder el stock disponible'} (${formatearCantidadUnidad(prod.stock, item.unidadVenta)}).`, 'Stock');
+                        renderCarritoVenta();
+                        return;
                     }
                 }
                 item.cantidad = nueva;
@@ -6131,18 +6531,102 @@
             calcularTotalesVentaUI();
         }
 
+        function cambiarCantidadCarrito(index, signo) {
+            const item = carritoVenta[index];
+            if (!item) return;
+            const paso = (item.unidadVenta === 'kg' || item.unidadVenta === 'lt') ? 0.25 : 1;
+            establecerCantidadCarrito(index, redondearCantidad(item.cantidad + (signo * paso)));
+        }
+
+        function obtenerNombreMetodoCorto(metodo) {
+            const dict = I18N[currentLang] || I18N.es;
+            const map = {
+                efectivo_local: dict.pm_local || 'Efectivo Local',
+                efectivo_usd: dict.pm_usd || 'Efectivo USD',
+                pago_movil: dict.pm_mobile || 'Pago Móvil',
+                transferencia: dict.pm_transfer || 'Transferencia'
+            };
+            return map[metodo] || metodo;
+        }
+
         function aplicarPagoExactoVenta() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const metodo = document.getElementById('venta-metodo-pago').value;
             const tasa = obtenerTasaActual(st);
             const { totalUsd } = calcularTotalesVentaUI();
-            const exacto = metodo === 'efectivo_usd' ? totalUsd : (totalUsd * tasa);
+            const yaAbonadoUsd = pagosMixtosVenta.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+            const faltanteUsd = Math.max(0, totalUsd - yaAbonadoUsd);
+            const exacto = metodo === 'efectivo_usd' ? faltanteUsd : (faltanteUsd * tasa);
             const input = document.getElementById('venta-monto-pagado');
             if (input) {
                 input.value = exacto > 0 ? exacto.toFixed(2) : '';
                 calcularTotalesVentaUI();
             }
+        }
+
+        function agregarPagoMixtoVenta() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const dict = I18N[currentLang] || I18N.es;
+            const metodo = document.getElementById('venta-metodo-pago').value;
+            const comprobante = (document.getElementById('venta-comprobante').value || '').trim();
+            const montoIngresado = parseFloat(document.getElementById('venta-monto-pagado').value);
+            const tasa = obtenerTasaActual(st);
+
+            if (isNaN(montoIngresado) || montoIngresado <= 0) {
+                return mostrarAviso(dict.dyn_pay_hint || 'Ingresa el monto recibido.', 'Pago Mixto');
+            }
+            if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                return mostrarAviso(dict.dyn_ref_needed || 'Ingresa la referencia bancaria.', 'Referencia');
+            }
+
+            const montoUsd = metodo === 'efectivo_usd' ? montoIngresado : (montoIngresado / tasa);
+            pagosMixtosVenta.push({
+                metodo,
+                montoIngresado,
+                montoUsd,
+                comprobante
+            });
+
+            document.getElementById('venta-monto-pagado').value = '';
+            document.getElementById('venta-comprobante').value = '';
+            renderPagosMixtosVenta();
+            calcularTotalesVentaUI();
+        }
+
+        function quitarPagoMixtoVenta(idx) {
+            pagosMixtosVenta.splice(idx, 1);
+            renderPagosMixtosVenta();
+            calcularTotalesVentaUI();
+        }
+
+        function renderPagosMixtosVenta() {
+            const st = obtenerTiendaActiva();
+            const box = document.getElementById('venta-pagos-mixtos-box');
+            const lista = document.getElementById('venta-pagos-mixtos-lista');
+            if (!box || !lista || !st) return;
+            if (pagosMixtosVenta.length === 0) {
+                box.classList.add('hidden');
+                lista.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            lista.innerHTML = pagosMixtosVenta.map((p, idx) => {
+                const montoTxt = p.metodo === 'efectivo_usd'
+                    ? `${formatearUsd(p.montoIngresado)} (${formatearLocal(p.montoUsd, st)})`
+                    : `Bs. ${p.montoIngresado.toFixed(2)} (${formatearUsd(p.montoUsd)})`;
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        <div class="min-w-0">
+                            <span class="font-bold text-slate-800">${obtenerNombreMetodoCorto(p.metodo)}:</span>
+                            <span class="font-black text-blue-900">${montoTxt}</span>
+                            ${p.comprobante ? `<span class="text-[10px] font-mono text-slate-500 ml-1">Ref: ${escaparHtmlSeguro(p.comprobante)}</span>` : ''}
+                        </div>
+                        <button type="button" onclick="quitarPagoMixtoVenta(${idx})" class="text-red-600 font-bold px-1.5">✕</button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderCarritoVenta() {
@@ -6156,14 +6640,17 @@
             }
             cont.innerHTML = carritoVenta.map((item, idx) => {
                 const subUsd = item.precioVentaUsd * item.cantidad;
+                const u = item.unidadVenta || 'unidad';
+                const uTxt = obtenerUnidadCorta(u);
                 return `
                     <div class="flex justify-between items-center bg-white p-2 rounded-xl border border-slate-200 gap-2">
                         <div class="min-w-0">
-                            <p class="font-bold text-slate-800 truncate">${item.nombre} <span class="text-blue-700">x${item.cantidad}</span></p>
+                            <p class="font-bold text-slate-800 truncate">${item.nombre} <span class="text-blue-700">(${formatearCantidadUnidad(item.cantidad, u)})</span></p>
                             <p class="text-[10px] text-slate-500">${formatearLocal(subUsd, st)} (${formatearUsd(subUsd)})</p>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="cambiarCantidadCarrito(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-800 font-black text-xs">−</button>
+                            <input type="number" step="0.001" min="0.001" value="${redondearCantidad(item.cantidad)}" onchange="establecerCantidadCarrito(${idx}, this.value)" class="w-14 p-1 text-center text-[11px] font-black border rounded-lg bg-slate-50" title="${uTxt}">
                             <button type="button" onclick="cambiarCantidadCarrito(${idx}, 1)" class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-black text-xs">+</button>
                             <button type="button" onclick="quitarItemCarrito(${idx})" class="text-red-600 font-bold px-1.5">✕</button>
                         </div>
@@ -6176,6 +6663,7 @@
             const st = obtenerTiendaActiva();
             if (!st) return { subtotalUsd: 0, ivaUsd: 0, totalUsd: 0 };
 
+            const dict = I18N[currentLang] || I18N.es;
             const metodo = document.getElementById('venta-metodo-pago').value;
             const tasa = obtenerTasaActual(st);
             const subtotalUsd = carritoVenta.reduce((acc, item) => acc + (item.precioVentaUsd * item.cantidad), 0);
@@ -6190,28 +6678,38 @@
 
             const pagadoInput = parseFloat(document.getElementById('venta-monto-pagado').value);
             const resBox = document.getElementById('venta-resultado-pago');
+            renderPagosMixtosVenta();
             if (!resBox) return { subtotalUsd, ivaUsd, totalUsd };
 
-            if (isNaN(pagadoInput) || pagadoInput <= 0) {
+            const tasaSegura = (tasa && tasa > 0) ? tasa : 1;
+            const abonadoMixtoUsd = pagosMixtosVenta.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+            const inputUsd = (!isNaN(pagadoInput) && pagadoInput > 0)
+                ? (metodo === 'efectivo_usd' ? pagadoInput : (pagadoInput / tasaSegura))
+                : 0;
+            const totalEntregadoUsd = abonadoMixtoUsd + inputUsd;
+
+            if (totalEntregadoUsd <= 0) {
                 resBox.className = 'p-2.5 rounded-xl bg-white border text-xs font-bold text-slate-500';
-                resBox.innerText = 'Ingresa el monto recibido para calcular vuelto o faltante.';
+                resBox.innerText = dict.dyn_pay_hint || 'Ingresa el monto recibido para calcular vuelto o faltante.';
                 return { subtotalUsd, ivaUsd, totalUsd };
             }
 
-            const tasaSegura = (tasa && tasa > 0) ? tasa : 1;
-            const totalEnMonedaPago = metodo === 'efectivo_usd' ? totalUsd : (totalUsd * tasaSegura);
-            const dif = pagadoInput - totalEnMonedaPago;
+            const difUsd = totalEntregadoUsd - totalUsd;
+            const abonadoInfo = pagosMixtosVenta.length > 0
+                ? `<div class="text-[11px] font-bold text-slate-700 mb-0.5">${dict.dyn_paid_total || 'Abonado:'} ${formatearLocal(totalEntregadoUsd, st)} (${formatearUsd(totalEntregadoUsd)})</div>`
+                : '';
 
-            if (dif >= -0.009) {
-                const vuelto = Math.max(0, dif);
-                const simbolo = metodo === 'efectivo_usd' ? '$' : 'Bs. ';
+            if (difUsd >= -0.005) {
+                const vueltoUsd = Math.max(0, difUsd);
+                const vueltoStr = (pagosMixtosVenta.length === 0 && metodo === 'efectivo_usd')
+                    ? `${formatearUsd(vueltoUsd)} (${formatearLocal(vueltoUsd, st)})`
+                    : `${formatearLocal(vueltoUsd, st)} (${formatearUsd(vueltoUsd)})`;
                 resBox.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-extrabold text-emerald-800';
-                resBox.innerText = `✅ Pago completo • Vuelto a entregar: ${simbolo}${vuelto.toFixed(2)}`;
+                resBox.innerHTML = `${abonadoInfo}<div>${dict.dyn_pay_complete || '✅ Pago completo'} • ${dict.dyn_change_due || 'Vuelto a entregar:'} ${vueltoStr}</div>`;
             } else {
-                const faltante = Math.abs(dif);
-                const simbolo = metodo === 'efectivo_usd' ? '$' : 'Bs. ';
+                const faltanteUsd = Math.abs(difUsd);
                 resBox.className = 'p-2.5 rounded-xl bg-red-50 border border-red-300 text-xs font-extrabold text-red-700';
-                resBox.innerText = `⚠️ Pago incompleto • Falta por cobrar: ${simbolo}${faltante.toFixed(2)}`;
+                resBox.innerHTML = `${abonadoInfo}<div>${dict.dyn_pay_incomplete || '⚠️ Falta por cubrir:'} ${formatearLocal(faltanteUsd, st)} (${formatearUsd(faltanteUsd)})</div>`;
             }
 
             return { subtotalUsd, ivaUsd, totalUsd };
@@ -6239,18 +6737,31 @@
             }
             lineas.push('------------------------------------');
             lineas.push('DETALLE DE PRODUCTOS:');
+            const dictTk = I18N[currentLang] || I18N.es;
             (v.items || []).forEach(it => {
-                const subUsd = (parseFloat(it.precioVentaUsd) || 0) * (parseInt(it.cantidad) || 0);
+                const cantIt = redondearCantidad(it.cantidad) || 0;
+                const subUsd = (parseFloat(it.precioVentaUsd) || 0) * cantIt;
                 const subBs = subUsd * tasa;
                 lineas.push(`• ${it.nombre}`);
-                lineas.push(`  ${it.cantidad} x $${(parseFloat(it.precioVentaUsd) || 0).toFixed(2)} = Bs. ${subBs.toFixed(2)} ($${subUsd.toFixed(2)})`);
+                lineas.push(`  ${formatearCantidadUnidad(cantIt, it.unidadVenta || 'unidad')} x $${(parseFloat(it.precioVentaUsd) || 0).toFixed(2)} = Bs. ${subBs.toFixed(2)} ($${subUsd.toFixed(2)})`);
             });
             lineas.push('------------------------------------');
             lineas.push(`Subtotal: Bs. ${((v.subtotalUsd || 0) * tasa).toFixed(2)}`);
             lineas.push(`IVA:      Bs. ${((v.ivaUsd || 0) * tasa).toFixed(2)}`);
             lineas.push(`TOTAL:    Bs. ${((v.totalUsd || 0) * tasa).toFixed(2)} ($${(v.totalUsd || 0).toFixed(2)})`);
-            lineas.push(`Pago:     ${v.metodoPago || 'efectivo_local'}`);
-            if (v.comprobante) lineas.push(`Ref/Comp: ${v.comprobante}`);
+            if (Array.isArray(v.pagos) && v.pagos.length > 0) {
+                lineas.push(dictTk.dyn_mixed_breakdown || 'DETALLE DE PAGOS:');
+                v.pagos.forEach(pg => {
+                    const mStr = pg.metodo === 'efectivo_usd' ? `$${(pg.montoUsd || 0).toFixed(2)}` : `Bs. ${((pg.montoUsd || 0) * tasa).toFixed(2)}`;
+                    lineas.push(`  - ${obtenerNombreMetodoCorto(pg.metodo)}: ${mStr}${pg.comprobante ? ' (Ref: ' + pg.comprobante + ')' : ''}`);
+                });
+            } else {
+                lineas.push(`Pago:     ${obtenerNombreMetodoCorto(v.metodoPago || 'efectivo_local')}`);
+                if (v.comprobante) lineas.push(`Ref/Comp: ${v.comprobante}`);
+            }
+            if ((v.vueltoUsd || 0) > 0.005) {
+                lineas.push(`${dictTk.dyn_change_ticket || 'Vuelto:'}   Bs. ${((v.vueltoUsd || 0) * tasa).toFixed(2)} ($${(v.vueltoUsd || 0).toFixed(2)})`);
+            }
             lineas.push('====================================');
             lineas.push('   ¡Gracias por su preferencia!');
             lineas.push('====================================');
@@ -6322,13 +6833,14 @@
             if (verificarBloqueoNegocioActivo()) return;
             if (verificarBloqueoPorHorarioOCierre()) return;
 
+            const dict = I18N[currentLang] || I18N.es;
             const perms = obtenerPermisosEfectivosUsuario(st);
             if (deviceSession.role !== 'dueno' && !perms.ventas) {
                 return mostrarAviso('No tienes permiso para registrar ventas o fiados.', 'Acceso Restringido');
             }
 
             if (carritoVenta.length === 0) {
-                return mostrarAviso('Debes agregar al menos un producto al carrito antes de procesar la operación.', 'Carrito Vacío');
+                return mostrarAviso(dict.dyn_cart_empty || 'Debes agregar al menos un producto al carrito antes de procesar la operación.', 'Carrito Vacío');
             }
 
             const tipo = document.getElementById('venta-tipo').value;
@@ -6337,14 +6849,47 @@
             const tasa = obtenerTasaActual(st);
             const { subtotalUsd, ivaUsd, totalUsd } = calcularTotalesVentaUI();
 
-            if (tipo !== 'fiado' && tipo !== 'devolucion' && (metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
-                return mostrarAviso('Ingresa el código de comprobante o referencia para Pago Móvil / Transferencia.', 'Referencia Requerida');
+            // Preparar lista de pagos si es venta de contado
+            let pagosAplicados = [];
+            let vueltoUsd = 0;
+
+            if (tipo === 'contado') {
+                const montoInputRaw = parseFloat(document.getElementById('venta-monto-pagado').value);
+                if (pagosMixtosVenta.length > 0) {
+                    pagosAplicados = pagosMixtosVenta.map(p => ({ ...p }));
+                    if (!isNaN(montoInputRaw) && montoInputRaw > 0) {
+                        if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                            return mostrarAviso(dict.dyn_ref_needed || 'Ingresa el código de comprobante o referencia.', 'Referencia Requerida');
+                        }
+                        const extraUsd = metodo === 'efectivo_usd' ? montoInputRaw : (montoInputRaw / tasa);
+                        pagosAplicados.push({ metodo, montoIngresado: montoInputRaw, montoUsd: extraUsd, comprobante });
+                    }
+                    const totalAbonadoUsd = pagosAplicados.reduce((acc, p) => acc + (parseFloat(p.montoUsd) || 0), 0);
+                    if (totalAbonadoUsd + 0.005 < totalUsd) {
+                        return mostrarAviso(dict.dyn_pay_insufficient || 'El total de abonos no cubre el monto de la venta.', 'Pago Incompleto');
+                    }
+                    vueltoUsd = Math.max(0, totalAbonadoUsd - totalUsd);
+                } else {
+                    if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                        return mostrarAviso(dict.dyn_ref_needed || 'Ingresa el código de comprobante o referencia para Pago Móvil / Transferencia.', 'Referencia Requerida');
+                    }
+                    if (!isNaN(montoInputRaw) && montoInputRaw > 0) {
+                        const pagadoUsd = metodo === 'efectivo_usd' ? montoInputRaw : (montoInputRaw / tasa);
+                        if (pagadoUsd + 0.005 < totalUsd) {
+                            return mostrarAviso(dict.dyn_pay_insufficient || 'El monto ingresado no cubre el total de la venta.', 'Pago Incompleto');
+                        }
+                        vueltoUsd = Math.max(0, pagadoUsd - totalUsd);
+                        pagosAplicados = [{ metodo, montoIngresado: montoInputRaw, montoUsd: pagadoUsd, comprobante }];
+                    } else {
+                        pagosAplicados = [{ metodo, montoIngresado: metodo === 'efectivo_usd' ? totalUsd : totalUsd * tasa, montoUsd: totalUsd, comprobante }];
+                    }
+                }
             }
 
             if (tipo === 'devolucion') {
                 carritoVenta.forEach(item => {
                     const prod = st.inventario.find(p => p.id === item.prodId);
-                    if (prod) prod.stock += item.cantidad;
+                    if (prod) prod.stock = redondearCantidad((parseFloat(prod.stock) || 0) + redondearCantidad(item.cantidad));
                 });
 
                 const devolverDinero = totalUsd;
@@ -6372,12 +6917,14 @@
                     tipo: 'devolucion',
                     cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                     montoUsd: devolverDinero,
-                    descripcion: `Devolución (${carritoVenta.map(i => i.nombre + ' x' + i.cantidad).join(', ')})`,
+                    descripcion: `Devolución (${carritoVenta.map(i => i.nombre + ' ' + formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad')).join(', ')})`,
                     fecha: Date.now()
                 });
 
                 carritoVenta = [];
+                pagosMixtosVenta = [];
                 renderCarritoVenta();
+                renderPagosMixtosVenta();
                 document.getElementById('venta-comprobante').value = '';
                 document.getElementById('venta-monto-pagado').value = '';
                 guardarTodo({ syncCloud: true, syncUser: false });
@@ -6386,16 +6933,17 @@
 
             for (const item of carritoVenta) {
                 const prod = st.inventario.find(p => p.id === item.prodId);
-                if (!prod || prod.stock < item.cantidad) {
-                    return mostrarAviso(`Stock insuficiente de "${item.nombre}".`, 'Stock Insuficiente');
+                if (!prod || redondearCantidad(prod.stock) + 0.0001 < redondearCantidad(item.cantidad)) {
+                    return mostrarAviso(`${dict.dyn_stock_insufficient || 'Stock insuficiente de'} "${item.nombre}".`, 'Stock Insuficiente');
                 }
             }
 
             let gananciaOperacionUsd = 0;
             carritoVenta.forEach(item => {
                 const prod = st.inventario.find(p => p.id === item.prodId);
-                prod.stock -= item.cantidad;
-                gananciaOperacionUsd += ((item.precioVentaUsd - item.precioCompraUsd) * item.cantidad);
+                const cantItem = redondearCantidad(item.cantidad);
+                prod.stock = Math.max(0, redondearCantidad((parseFloat(prod.stock) || 0) - cantItem));
+                gananciaOperacionUsd += ((item.precioVentaUsd - item.precioCompraUsd) * cantItem);
             });
 
             const comprador = obtenerDatosCompradorVenta();
@@ -6410,7 +6958,7 @@
                 if (!cliente) {
                     carritoVenta.forEach(item => {
                         const prod = st.inventario.find(p => p.id === item.prodId);
-                        if (prod) prod.stock += item.cantidad;
+                        if (prod) prod.stock = redondearCantidad((parseFloat(prod.stock) || 0) + redondearCantidad(item.cantidad));
                     });
                     return mostrarAviso('Ingresa el nombre del cliente deudor para el fiado.', 'Cliente Requerido');
                 }
@@ -6501,13 +7049,33 @@
                 if (document.getElementById('fiado-sumando-badge')) document.getElementById('fiado-sumando-badge').classList.add('hidden');
                 if (document.getElementById('fiado-buscar-existente')) document.getElementById('fiado-buscar-existente').value = '';
             } else {
-                if (metodo === 'efectivo_usd') {
-                    st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + totalUsd;
-                } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
-                    st.saldos.banco = (parseFloat(st.saldos.banco) || 0) + (totalUsd * tasa);
-                } else {
-                    st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (totalUsd * tasa);
+                // Descontar vuelto de la cuenta correspondiente para reflejar ingreso neto en caja
+                let restanteVueltoUsd = vueltoUsd;
+                const pagosNetos = pagosAplicados.map(pg => ({ ...pg }));
+                for (let i = pagosNetos.length - 1; i >= 0 && restanteVueltoUsd > 0.0001; i--) {
+                    const desc = Math.min(pagosNetos[i].montoUsd, restanteVueltoUsd);
+                    pagosNetos[i].montoUsd = Math.max(0, pagosNetos[i].montoUsd - desc);
+                    restanteVueltoUsd -= desc;
                 }
+
+                const esMixto = pagosNetos.length > 1;
+                const descItems = carritoVenta.map(i => `${i.nombre} ${formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad')}`).join(', ');
+
+                pagosNetos.forEach((pg, idxP) => {
+                    if ((pg.montoUsd || 0) <= 0.0001) return;
+                    const cuentaDest = pg.metodo === 'efectivo_usd'
+                        ? 'efectivo_usd'
+                        : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                    ajustarSaldoCuentaUsd(st, cuentaDest, pg.montoUsd);
+                    st.finanzas.unshift({
+                        id: 'FIN-' + Date.now() + '-' + idxP,
+                        tipo: 'venta',
+                        cuenta: cuentaDest,
+                        montoUsd: pg.montoUsd,
+                        descripcion: `Venta${esMixto ? ' (Mixto)' : ''} (${descItems})${pg.comprobante ? ' • Ref: ' + pg.comprobante : ''}`,
+                        fecha: Date.now()
+                    });
+                });
 
                 st.ventas.unshift({
                     id: ventaId,
@@ -6517,24 +7085,19 @@
                     subtotalUsd,
                     ivaUsd,
                     totalUsd,
+                    vueltoUsd,
+                    pagos: pagosNetos,
                     gananciaUsd: gananciaOperacionUsd,
-                    metodoPago: metodo,
-                    comprobante,
-                    fecha: Date.now()
-                });
-
-                st.finanzas.unshift({
-                    id: 'FIN-' + Date.now(),
-                    tipo: 'venta',
-                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
-                    montoUsd: totalUsd,
-                    descripcion: `Venta (${carritoVenta.map(i => i.nombre + ' x' + i.cantidad).join(', ')})`,
+                    metodoPago: esMixto ? 'mixto' : (pagosNetos[0] ? pagosNetos[0].metodo : metodo),
+                    comprobante: esMixto ? pagosNetos.map(p => p.comprobante).filter(Boolean).join(', ') : comprobante,
                     fecha: Date.now()
                 });
             }
 
             carritoVenta = [];
+            pagosMixtosVenta = [];
             renderCarritoVenta();
+            renderPagosMixtosVenta();
             document.getElementById('venta-comprobante').value = '';
             document.getElementById('venta-monto-pagado').value = '';
             guardarTodo({ syncCloud: true, syncUser: false });
@@ -6649,20 +7212,36 @@
             const tasa = obtenerTasaActual(st);
             (v.items || []).forEach(item => {
                 const prod = (st.inventario || []).find(p => p.id === item.prodId);
-                if (prod) prod.stock = (parseInt(prod.stock) || 0) + (parseInt(item.cantidad) || 0);
+                if (prod) prod.stock = redondearCantidad((parseFloat(prod.stock) || 0) + (redondearCantidad(item.cantidad) || 0));
             });
 
             if (v.tipo === 'contado') {
-                const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
-                ajustarSaldoCuentaUsd(st, cuenta, -(parseFloat(v.totalUsd) || 0));
-                st.finanzas.unshift({
-                    id: 'FIN-' + Date.now(),
-                    tipo: 'devolucion',
-                    cuenta,
-                    montoUsd: parseFloat(v.totalUsd) || 0,
-                    descripcion: `Anulación venta ${v.id}`,
-                    fecha: Date.now()
-                });
+                if (Array.isArray(v.pagos) && v.pagos.length > 0) {
+                    v.pagos.forEach((pg, idxP) => {
+                        if ((pg.montoUsd || 0) <= 0.0001) return;
+                        const cuentaP = pg.metodo === 'efectivo_usd' ? 'efectivo_usd' : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                        ajustarSaldoCuentaUsd(st, cuentaP, -(parseFloat(pg.montoUsd) || 0));
+                        st.finanzas.unshift({
+                            id: 'FIN-' + Date.now() + '-' + idxP,
+                            tipo: 'devolucion',
+                            cuenta: cuentaP,
+                            montoUsd: parseFloat(pg.montoUsd) || 0,
+                            descripcion: `Anulación venta ${v.id}`,
+                            fecha: Date.now()
+                        });
+                    });
+                } else {
+                    const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                    ajustarSaldoCuentaUsd(st, cuenta, -(parseFloat(v.totalUsd) || 0));
+                    st.finanzas.unshift({
+                        id: 'FIN-' + Date.now(),
+                        tipo: 'devolucion',
+                        cuenta,
+                        montoUsd: parseFloat(v.totalUsd) || 0,
+                        descripcion: `Anulación venta ${v.id}`,
+                        fecha: Date.now()
+                    });
+                }
             } else if (v.tipo === 'fiado') {
                 const dIdx = (st.deudas || []).findIndex(d => d.cliente === v.cliente && Math.abs((d.montoTotalUsd || 0) - (v.totalUsd || 0)) < 0.05);
                 if (dIdx >= 0) {
@@ -6753,7 +7332,7 @@
                                 <div class="flex justify-between items-start gap-2">
                                     <div class="min-w-0">
                                         <p class="text-xs font-extrabold text-slate-900 truncate">👤 ${escaparHtmlSeguro(d.cliente)}${d.docId ? ' (' + escaparHtmlSeguro(d.docId) + ')' : ''}</p>
-                                        <p class="text-[10px] text-slate-500 line-clamp-2">${(d.items || []).map(i => escaparHtmlSeguro(i.nombre) + ' x' + i.cantidad).join(', ')}</p>
+                                        <p class="text-[10px] text-slate-500 line-clamp-2">${(d.items || []).map(i => escaparHtmlSeguro(i.nombre) + ' (' + formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad') + ')').join(', ')}</p>
                                         ${badgeFecha}
                                     </div>
                                     <div class="text-right shrink-0">
@@ -6796,8 +7375,8 @@
                                         <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${badgeColor}">${v.tipo.toUpperCase()}</span>
                                         <span class="text-[10px] text-slate-400">${new Date(v.fecha).toLocaleDateString()}</span>
                                     </div>
-                                    <p class="text-xs font-bold text-slate-800 truncate mt-1">${(v.items || []).map(i => i.nombre + ' x' + i.cantidad).join(', ')}${cliLabel}</p>
-                                    <p class="text-[10px] text-slate-500">Pago: ${v.metodoPago}${v.comprobante ? ' • Ref: ' + v.comprobante : ''}</p>
+                                    <p class="text-xs font-bold text-slate-800 truncate mt-1">${(v.items || []).map(i => i.nombre + ' (' + formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad') + ')').join(', ')}${cliLabel}</p>
+                                    <p class="text-[10px] text-slate-500">Pago: ${v.metodoPago === 'mixto' && Array.isArray(v.pagos) ? ((I18N[currentLang] && I18N[currentLang].dyn_mixed_label) || 'Pago Mixto') + ' (' + v.pagos.filter(p => p.montoUsd > 0.001).map(p => obtenerNombreMetodoCorto(p.metodo)).join(' + ') + ')' : obtenerNombreMetodoCorto(v.metodoPago)}${v.comprobante ? ' • Ref: ' + v.comprobante : ''}</p>
                                 </div>
                                 <div class="flex flex-col items-end gap-1 shrink-0">
                                     <div class="text-right">
@@ -6831,14 +7410,14 @@
             }
 
             const prodId = document.getElementById('danado-producto').value;
-            const cant = parseInt(document.getElementById('danado-cantidad').value) || 0;
+            const cant = redondearCantidad(document.getElementById('danado-cantidad').value) || 0;
             const motivo = document.getElementById('danado-motivo').value.trim() || 'Producto dañado';
             const prod = st.inventario.find(p => p.id === prodId);
 
             if (!prod || cant <= 0) return mostrarAviso('Selecciona un producto y cantidad válida.', 'Datos Incompletos');
-            if (prod.stock < cant) return mostrarAviso(`Solo hay ${prod.stock} unidades disponibles de "${prod.nombre}".`, 'Stock Insuficiente');
+            if (redondearCantidad(prod.stock) + 0.0001 < cant) return mostrarAviso(`Solo hay ${formatearCantidadUnidad(prod.stock, prod.unidadVenta || 'unidad')} disponibles de "${prod.nombre}".`, 'Stock Insuficiente');
 
-            prod.stock -= cant;
+            prod.stock = Math.max(0, redondearCantidad((parseFloat(prod.stock) || 0) - cant));
             const perdidaCostoUsd = (parseFloat(prod.precioCompraUsd) || 0) * cant;
 
             st.finanzas.unshift({
@@ -7394,11 +7973,11 @@
             const capitalInicialUsd = parseFloat(st.capitalInicial) || 0;
 
             const invertidoStockUsd = (st.inventario || []).reduce((acc, p) => {
-                return acc + ((parseFloat(p.precioCompraUsd) || 0) * (parseInt(p.stock) || 0));
+                return acc + ((parseFloat(p.precioCompraUsd) || 0) * (redondearCantidad(p.stock) || 0));
             }, 0);
 
             const faltaVenderUsd = (st.inventario || []).reduce((acc, p) => {
-                return acc + ((parseFloat(p.precioVentaUsd) || 0) * (parseInt(p.stock) || 0));
+                return acc + ((parseFloat(p.precioVentaUsd) || 0) * (redondearCantidad(p.stock) || 0));
             }, 0);
 
             const ventasFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo !== 'devolucion');
@@ -7429,7 +8008,7 @@
                         const devolucionesFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo === 'devolucion');
             const gananciaRevertidaDevUsd = devolucionesFiltradas.reduce((acc, v) => {
                 const ganDev = (v.items || []).reduce((s, it) => {
-                    return s + (((parseFloat(it.precioVentaUsd) || 0) - (parseFloat(it.precioCompraUsd) || 0)) * (parseInt(it.cantidad) || 0));
+                    return s + (((parseFloat(it.precioVentaUsd) || 0) - (parseFloat(it.precioCompraUsd) || 0)) * (redondearCantidad(it.cantidad) || 0));
                 }, 0);
                 return acc + ganDev;
             }, 0);
@@ -7539,11 +8118,11 @@
             (st.ventas || []).filter(v => (v.fecha || 0) >= desdeTop && v.tipo !== 'devolucion').forEach(v => {
                 (v.items || []).forEach(it => {
                     if (!mapaProd[it.nombre]) {
-                        mapaProd[it.nombre] = { nombre: it.nombre, unidades: 0, gananciaUsd: 0 };
+                        mapaProd[it.nombre] = { nombre: it.nombre, unidadVenta: it.unidadVenta || 'unidad', unidades: 0, gananciaUsd: 0 };
                     }
-                    const cant = parseInt(it.cantidad) || 0;
+                    const cant = redondearCantidad(it.cantidad) || 0;
                     const ganUnit = (parseFloat(it.precioVentaUsd) || 0) - (parseFloat(it.precioCompraUsd) || 0);
-                    mapaProd[it.nombre].unidades += cant;
+                    mapaProd[it.nombre].unidades = redondearCantidad(mapaProd[it.nombre].unidades + cant);
                     mapaProd[it.nombre].gananciaUsd += (ganUnit * cant);
                 });
             });
@@ -7553,7 +8132,7 @@
             const topGanancia = [...arrTop].sort((a, b) => b.gananciaUsd - a.gananciaUsd).slice(0, 5);
 
             document.getElementById('lista-top-vendidos').innerHTML = topVendidos.length
-                ? topVendidos.map((p, i) => `<div class="flex justify-between"><span><b>#${i + 1}</b> ${p.nombre}</span><span class="font-bold text-blue-800">${p.unidades} ud(s)</span></div>`).join('')
+                ? topVendidos.map((p, i) => `<div class="flex justify-between"><span><b>#${i + 1}</b> ${p.nombre}</span><span class="font-bold text-blue-800">${formatearCantidadUnidad(p.unidades, p.unidadVenta)}</span></div>`).join('')
                 : `<p class="text-slate-400 text-[11px]">Sin ventas en este periodo.</p>`;
 
             document.getElementById('lista-top-ganancia').innerHTML = topGanancia.length
@@ -7587,7 +8166,7 @@
                         });
                     }
                 }
-                const stockVal = parseInt(p.stock) || 0;
+                const stockVal = redondearCantidad(p.stock) || 0;
                 const keyStock = `stock15_${p.id}`;
                 if (stockVal <= 15 && !confirmadas.has(keyStock)) {
                     alertas.push({
