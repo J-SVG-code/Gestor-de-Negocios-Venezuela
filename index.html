@@ -7849,16 +7849,21 @@
         async function enviarConfirmacionSuscripcion(canal) {
             const st = obtenerTiendaActiva();
             if (!st) return;
+            const dict = I18N[currentLang] || I18N.es;
             const ref = document.getElementById('sub-ref-input').value.trim();
+            const bancoOrigen = (document.getElementById('sub-banco-origen') && document.getElementById('sub-banco-origen').value) || '';
+            const telOrigen = ((document.getElementById('sub-tel-origen') && document.getElementById('sub-tel-origen').value) || '').trim();
             const planId = document.getElementById('sub-plan-select').value;
             const plan = PLANES_GESTOR_PRO[planId] || PLANES_GESTOR_PRO.plan1;
             const extraEmp = Math.max(0, parseInt(document.getElementById('sub-extra-emp-input').value || 0, 10) || 0);
-            const totalMensualUsd = plan.precioBase + (extraEmp * 2);
+            const baseMensualUsd = plan.precioBase + (extraEmp * 2);
+            const usedDiscount50 = (parseInt(st.discount50Credits || 0, 10) > 0);
+            const totalMensualUsd = usedDiscount50 ? (baseMensualUsd * 0.5) : baseMensualUsd;
             const tasa = obtenerTasaActual(st);
             const totalBs = totalMensualUsd * tasa;
 
-            if (!ref || ref.length < 4) {
-                return mostrarAviso('Ingresa el número de referencia del Pago Móvil antes de enviar la confirmación.', 'Referencia Requerida');
+            if (!bancoOrigen || !telOrigen || telOrigen.length < 7 || !ref || ref.length < 6) {
+                return mostrarAviso(dict.dyn_bank_phone_req || 'Selecciona el banco de origen, escribe el teléfono pagador y el número de referencia completo (mínimo 6 dígitos).', 'Datos Incompletos');
             }
 
             if (typeof window.registrarSolicitudSuscripcionNube === 'function') {
@@ -7873,6 +7878,12 @@
                     montoBs: totalBs,
                     tasaUsdLocal: tasa,
                     referencia: ref,
+                    bancoOrigen,
+                    telefonoOrigen: telOrigen,
+                    referredBy: st.referredBy || '',
+                    referralType: st.referralType || '',
+                    paidMonthsCount: parseInt(st.paidMonthsCount || 0, 10) || 0,
+                    usedDiscount50,
                     canal
                 });
             }
@@ -7881,9 +7892,11 @@
                 `Hola, envío confirmación de Pago Móvil para GestorPro:\n` +
                 `• Negocio: ${st.nombre}\n` +
                 `• ID Negocio: ${st.storeId}\n` +
-                `• Plan: ${plan.nombre} ($${plan.precioBase}/mes) + ${extraEmp} empleado(s) extra ($${extraEmp * 2}/mes)\n` +
+                `• Plan: ${plan.nombre} ($${plan.precioBase}/mes) + ${extraEmp} empleado(s) extra ($${extraEmp * 2}/mes)${usedDiscount50 ? ' [50% DTO. APLICADO]' : ''}\n` +
                 `• Total mensual: $${totalMensualUsd.toFixed(2)} USD (a precio BCV)\n` +
-                `• Referencia Pago Móvil: ${ref}\n` +
+                `• Banco origen: ${bancoOrigen}\n` +
+                `• Teléfono origen: ${telOrigen}\n` +
+                `• Referencia completa: ${ref}\n` +
                 `• Datos destino: Banco ${PAGO_MOVIL.banco}, Tel ${PAGO_MOVIL.telefono}, CI/RIF ${PAGO_MOVIL.ci}`;
 
             if (canal === 'whatsapp') {
