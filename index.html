@@ -3852,7 +3852,7 @@
                 memberUids: [ownerUid],
                 nombre,
                 docIdentidad: docIdentidad || '',
-                ownerName: (ownerProfile && ownerProfile.name) || 'Joelvy José Salazar Vargas',
+                ownerName: (ownerProfile && ownerProfile.name) || nombre || 'Dueño',
                 ownerEmail: (ownerProfile && ownerProfile.email) || '',
                 createdAt: ahora,
                 trialEndsAt: trialEndsAt,
@@ -5074,7 +5074,7 @@
             const yaHizoGuia = localStorage.getItem('gp_onboarding_done_' + uid) === '1';
             currentUser = {
                 uid: uid,
-                name: 'Joelvy José Salazar Vargas',
+                name: bizName || (pendingReg.email ? pendingReg.email.split('@')[0] : 'Dueño'),
                 email: pendingReg.email || '',
                 role: 'dueno',
                 onboardingPending: !yaHizoGuia,
