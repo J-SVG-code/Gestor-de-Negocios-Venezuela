@@ -122,6 +122,7 @@
             <input type="text" id="reg-tr-titular" required class="p-2 text-xs border rounded-xl bg-white" placeholder="Titular de la cuenta" />
           </div>
           <input type="text" id="reg-tr-cuenta" inputmode="numeric" maxlength="20" required class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Número de Cuenta (20 dígitos, sin guiones)" />
+          <input type="tel" id="reg-pm-tel" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Teléfono afiliado al banco (si es distinto al WhatsApp)" />
         </div>
 
         <button type="submit" id="btn-reg-submit" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-black py-3 rounded-2xl text-xs shadow transition">
@@ -229,6 +230,7 @@
             <input type="text" id="comp-tr-titular" required class="p-2 text-xs border rounded-xl bg-white" placeholder="Titular de la cuenta" />
           </div>
           <input type="text" id="comp-tr-cuenta" inputmode="numeric" maxlength="20" required class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Número de Cuenta (20 dígitos)" />
+          <input type="tel" id="comp-pm-tel" class="w-full p-2 text-xs border rounded-xl bg-white font-mono" placeholder="Teléfono afiliado al banco (opcional)" />
         </div>
         <button type="submit" id="btn-comp-submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl text-xs shadow transition">
           Generar Mi Enlace Único
@@ -300,10 +302,31 @@
         <p class="text-[10px] text-slate-500 pt-1">Ganas comisión por los primeros 3 meses pagados de cada negocio que se registre con tu enlace.</p>
       </div>
 
+      <!-- Pagos Recibidos del Administrador -->
+      <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-black text-slate-900">💸 Pagos Recibidos</h3>
+          <span id="dash-pendiente-badge" class="text-[11px] font-black text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">Por cobrar: $0.00</span>
+        </div>
+        <div id="dash-pagos-recibidos" class="space-y-1.5">
+          <p class="text-[11px] text-slate-400">Aún no hay pagos liquidados.</p>
+        </div>
+      </div>
+
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5 text-xs">
         <h3 class="font-black text-slate-900">💳 Tus Datos para Recibir Pagos</h3>
         <p id="dash-pago-resumen" class="text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border">--</p>
         <div class="space-y-2 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">WhatsApp (donde recibes avisos)</label>
+              <input type="tel" id="edit-tel-wa" class="w-full p-2 text-xs border rounded-xl font-mono" placeholder="Ej. 04121234567" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tel. afiliado al banco (opcional)</label>
+              <input type="tel" id="edit-pm-tel" class="w-full p-2 text-xs border rounded-xl font-mono" placeholder="Tel. del banco" />
+            </div>
+          </div>
           <select id="edit-pm-banco" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
             <option value="">Selecciona tu banco...</option>
             <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
@@ -427,12 +450,13 @@
       const cuenta = (document.getElementById(`${prefix}-tr-cuenta`)?.value || "").replace(/\D/g, "");
       const ci = document.getElementById(`${prefix}-pm-ci`).value.trim();
       const titular = (document.getElementById(`${prefix}-tr-titular`)?.value || "").trim();
-      return { metodo: "transferencia", banco, tipoCuenta, cuenta, ci, titular };
+      const telBanco = (document.getElementById(`${prefix}-pm-tel`)?.value || "").trim();
+      return { metodo: "transferencia", banco, tipoCuenta, cuenta, ci, titular, telBanco };
     }
 
     function formatearPagoResumen(dp) {
       if (!dp) return "Sin datos de cobro";
-      return `🏦 ${dp.banco || "--"} (${dp.tipoCuenta || "Corriente"}) • Cta: ${dp.cuenta || dp.telefono || "--"} • CI/RIF: ${dp.ci || "--"}${dp.titular ? " • Titular: " + dp.titular : ""}`;
+      return `🏦 ${dp.banco || "--"} (${dp.tipoCuenta || "Corriente"}) • Cta: ${dp.cuenta || dp.telefono || "--"} • CI/RIF: ${dp.ci || "--"}${dp.titular ? " • Titular: " + dp.titular : ""}${dp.telBanco ? " • Tel. banco: " + dp.telBanco : ""}`;
     }
 
     async function guardarPerfilInfluencerNuevo(uid, email, nombre, telefono, pagoInfo) {
@@ -491,6 +515,9 @@
       document.getElementById("dash-pct-lbl").innerText = pct;
       document.getElementById("dash-pago-resumen").innerText = formatearPagoResumen(perfilActual.pagoInfo);
 
+      if (document.getElementById("edit-tel-wa")) {
+        document.getElementById("edit-tel-wa").value = perfilActual.telefono || "";
+      }
       if (perfilActual.pagoInfo) {
         const pi = perfilActual.pagoInfo;
         document.getElementById("edit-pm-banco").value = pi.banco || "";
@@ -498,6 +525,7 @@
         if (document.getElementById("edit-tr-cuenta")) document.getElementById("edit-tr-cuenta").value = pi.cuenta || "";
         document.getElementById("edit-pm-ci").value = pi.ci || "";
         if (document.getElementById("edit-tr-titular")) document.getElementById("edit-tr-titular").value = pi.titular || "";
+        if (document.getElementById("edit-pm-tel")) document.getElementById("edit-pm-tel").value = pi.telBanco || "";
       }
 
       let regCount = 0;
@@ -530,6 +558,47 @@
       document.getElementById("dash-m1").innerText = m1;
       document.getElementById("dash-m2").innerText = m2;
       document.getElementById("dash-m3").innerText = m3;
+
+      // Cargar pagos liquidados por el admin (influencer_payouts)
+      let totalPagadoUsd = 0;
+      const listaPayouts = [];
+      try {
+        const qPay = query(collection(db, "influencer_payouts"), where("influencerCode", "==", code));
+        const pSnap = await getDocs(qPay);
+        pSnap.forEach((d) => {
+          const p = d.data();
+          totalPagadoUsd += Number(p.montoUsd || 0);
+          listaPayouts.push(p);
+        });
+        listaPayouts.sort((a, b) => (b.fechaMs || 0) - (a.fechaMs || 0));
+      } catch (_) {}
+
+      const pendienteUsd = Math.max(0, comisionUsd - totalPagadoUsd);
+      const pendBadge = document.getElementById("dash-pendiente-badge");
+      if (pendBadge) pendBadge.innerText = `Por cobrar: $${pendienteUsd.toFixed(2)}`;
+
+      const contPagos = document.getElementById("dash-pagos-recibidos");
+      if (contPagos) {
+        if (listaPayouts.length === 0) {
+          contPagos.innerHTML = `<p class="text-[11px] text-slate-400">Aún no hay pagos liquidados.</p>`;
+        } else {
+          contPagos.innerHTML = listaPayouts.map((p) => {
+            const fStr = p.fechaMs ? new Date(p.fechaMs).toLocaleDateString() : "--";
+            return `
+              <div class="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-xl flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-emerald-950">✅ Pago recibido (${fStr})</p>
+                  <p class="text-[10px] text-slate-600">${p.referencia ? "Ref: " + p.referencia : "Transferencia confirmada"}${p.nota ? " • " + p.nota : ""}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-black text-emerald-800">$${Number(p.montoUsd || 0).toFixed(2)}</p>
+                  ${p.montoBs ? `<p class="text-[10px] text-slate-500">Bs. ${Number(p.montoBs).toFixed(2)}</p>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -670,10 +739,14 @@
       if (!pagoInfo.banco || pagoInfo.cuenta.length !== 20 || !pagoInfo.ci || !pagoInfo.titular) {
         return window.mostrarAviso("Selecciona el banco, ingresa los 20 dígitos de la cuenta, cédula/RIF y titular.", "Datos Incompletos");
       }
-      await setDoc(doc(db, "influencer_profiles", auth.currentUser.uid), { pagoInfo }, { merge: true });
+      const telWa = (document.getElementById("edit-tel-wa")?.value || "").trim();
+      const patch = { pagoInfo };
+      if (telWa) patch.telefono = telWa;
+      await setDoc(doc(db, "influencer_profiles", auth.currentUser.uid), patch, { merge: true });
       perfilActual.pagoInfo = pagoInfo;
+      if (telWa) perfilActual.telefono = telWa;
       document.getElementById("dash-pago-resumen").innerText = formatearPagoResumen(pagoInfo);
-      window.mostrarAviso("Tus datos de transferencia fueron actualizados.", "Guardado");
+      window.mostrarAviso("Tu WhatsApp y datos de transferencia fueron actualizados.", "Guardado");
     };
 
     window.refrescarDashboard = async function() {
