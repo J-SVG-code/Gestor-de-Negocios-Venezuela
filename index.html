@@ -413,6 +413,14 @@
                         <label data-i18n="lbl_pass" class="block text-xs font-bold text-slate-700 mb-1">Contraseña Segura *</label>
                         <input type="password" id="reg-pass" data-i18n-placeholder="ph_pass_min" class="w-full p-3 text-sm border-2 border-slate-300 rounded-xl focus:border-slate-900 outline-none" placeholder="Mínimo 6 caracteres">
                     </div>
+                    <div>
+                        <button type="button" onclick="document.getElementById('reg-ref-box').classList.toggle('hidden')" data-i18n="btn_toggle_ref_code" class="text-[11px] font-bold text-blue-700 hover:underline">
+                            🎁 ¿Tienes código de influencer o invitación? (Opcional)
+                        </button>
+                        <div id="reg-ref-box" class="hidden mt-1.5">
+                            <input type="text" id="reg-ref-code" data-i18n-placeholder="ph_ref_code_opt" class="w-full p-2.5 text-xs border-2 border-blue-200 rounded-xl font-mono uppercase bg-blue-50/40 outline-none focus:border-blue-600" placeholder="Ej. MARCOS_LIVE o BIZ-XXXX">
+                        </div>
+                    </div>
                     <label class="flex items-start gap-2.5 pt-1 cursor-pointer">
                         <input type="checkbox" id="reg-terms" class="mt-1 w-4 h-4 rounded border-slate-400">
                         <span class="text-xs text-slate-600">
@@ -1318,14 +1326,54 @@
                         <input type="number" id="sub-extra-emp-input" min="0" max="50" value="0" oninput="this.dataset.userTouched='1'; actualizarResumenPlanSuscripcion()" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
                     </div>
 
+                    <div id="sub-discount50-banner" class="hidden bg-emerald-100 border-2 border-emerald-400 rounded-xl p-3 text-xs text-emerald-950 space-y-0.5">
+                        <p data-i18n="sub_disc50_title" class="font-black">🎉 ¡Tienes 1 mes al 50% de descuento por invitación!</p>
+                        <p id="sub-disc50-desc" data-i18n="sub_disc50_desc" class="text-[11px]">Se aplica automáticamente en este pago. El próximo mes vuelve a tu tarifa normal.</p>
+                    </div>
+
                     <div id="sub-plan-resumen-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1 text-emerald-950">
                         <p id="sub-plan-detalle-alcance" class="font-bold">Incluye: Solo Dueño (1 dispositivo) • Nube activa</p>
                         <p id="sub-plan-total-usd" class="text-sm font-black text-emerald-800">Total mensual: $6.00 USD (a tasa BCV)</p>
                     </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label data-i18n="lbl_origin_bank" class="block text-[11px] font-bold text-slate-700 mb-1">Banco desde donde pagó *</label>
+                            <select id="sub-banco-origen" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
+                                <option value="" data-i18n="opt_select_bank">Selecciona el banco...</option>
+                                <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+                                <option value="0134 - Banesco">0134 - Banesco</option>
+                                <option value="0105 - Mercantil">0105 - Mercantil</option>
+                                <option value="0108 - Provincial">0108 - Provincial</option>
+                                <option value="0191 - BNC">0191 - BNC</option>
+                                <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+                                <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+                                <option value="0115 - Exterior">0115 - Exterior</option>
+                                <option value="0138 - Banco Plaza">0138 - Banco Plaza</option>
+                                <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+                                <option value="0174 - Banplus">0174 - Banplus</option>
+                                <option value="0175 - Bicentenario">0175 - Bicentenario</option>
+                                <option value="Otro" data-i18n="opt_other_bank">Otro banco</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_origin_phone" class="block text-[11px] font-bold text-slate-700 mb-1">Teléfono desde donde pagó *</label>
+                            <input type="tel" id="sub-tel-origen" data-i18n-placeholder="ph_origin_phone" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 04121234567">
+                        </div>
+                    </div>
+
                     <div>
-                        <label data-i18n="lbl_ref_number" class="block text-[11px] font-bold text-slate-700 mb-1">Número de Referencia del Pago Móvil *</label>
-                        <input type="text" id="sub-ref-input" oninput="validarBotonEnvioSuscripcion()" data-i18n-placeholder="ph_ref_long" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ej. 0012345678">
+                        <label data-i18n="lbl_ref_number_full" class="block text-[11px] font-bold text-slate-700 mb-1">Número de Referencia COMPLETO del Pago Móvil *</label>
+                        <input type="text" id="sub-ref-input" oninput="validarBotonEnvioSuscripcion()" data-i18n-placeholder="ph_ref_full" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-mono" placeholder="Ingresa todos los dígitos (Ej. 001234567890)">
+                        <p data-i18n="hint_ref_full" class="text-[10px] text-slate-500 mt-1">Coloca el número completo del comprobante (no solo los últimos 4 dígitos).</p>
+                    </div>
+
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p data-i18n="invite_earn_title" class="font-extrabold text-blue-950">🎁 Invita a otro negocio y gana 50% dto.</p>
+                            <p id="sub-invite-code-lbl" class="text-[10px] font-mono text-blue-800 truncate">--</p>
+                        </div>
+                        <button type="button" onclick="copiarLinkInvitacion()" data-i18n="btn_copy_invite" class="px-3 py-2 bg-blue-900 text-white rounded-xl text-[11px] font-bold shrink-0 hover:bg-blue-800">📋 Copiar Link</button>
                     </div>
 
                     <div id="sub-envio-acciones" class="space-y-2 pt-2">
@@ -1694,6 +1742,9 @@
             delete copia.planId;
             delete copia.extraEmployees;
             delete copia.activa;
+            delete copia.paidMonthsCount;
+            delete copia.discount50Credits;
+            delete copia.rewardGranted;
             return copia;
         }
 
@@ -2046,6 +2097,12 @@
                         if (lData.planId) data.planId = lData.planId;
                         if (lData.extraEmployees !== undefined && lData.extraEmployees !== null) {
                             data.extraEmployees = Math.max(0, parseInt(lData.extraEmployees, 10) || 0);
+                        }
+                        if (lData.paidMonthsCount !== undefined && lData.paidMonthsCount !== null) {
+                            data.paidMonthsCount = Math.max(0, parseInt(lData.paidMonthsCount, 10) || 0);
+                        }
+                        if (lData.discount50Credits !== undefined && lData.discount50Credits !== null) {
+                            data.discount50Credits = Math.max(0, parseInt(lData.discount50Credits, 10) || 0);
                         }
                     }
                 } catch (_) {}
@@ -2524,6 +2581,23 @@
                 dyn_available: "Disponible:",
                 dyn_cannot_exceed_stock: "No puedes exceder el stock disponible",
                 dyn_valid_qty: "Ingresa una cantidad mayor a 0.",
+                btn_toggle_ref_code: "🎁 ¿Tienes código de influencer o invitación? (Opcional)",
+                ph_ref_code_opt: "Ej. MARCOS_LIVE o BIZ-XXXX",
+                sub_disc50_title: "🎉 ¡Tienes 1 mes al 50% de descuento por invitación!",
+                sub_disc50_desc: "Se aplica automáticamente en este pago. El próximo mes vuelve a tu tarifa normal.",
+                lbl_origin_bank: "Banco desde donde pagó *",
+                opt_select_bank: "Selecciona el banco...",
+                opt_other_bank: "Otro banco",
+                lbl_origin_phone: "Teléfono desde donde pagó *",
+                ph_origin_phone: "Ej. 04121234567",
+                lbl_ref_number_full: "Número de Referencia COMPLETO del Pago Móvil *",
+                ph_ref_full: "Ingresa todos los dígitos (Ej. 001234567890)",
+                hint_ref_full: "Coloca el número completo del comprobante (no solo los últimos 4 dígitos).",
+                invite_earn_title: "🎁 Invita a otro negocio y gana 50% dto.",
+                btn_copy_invite: "📋 Copiar Link",
+                dyn_invite_copied: "Enlace de invitación copiado. Cuando ese negocio pague su primer mes, recibirás 50% de descuento en tu siguiente mes.",
+                dyn_bank_phone_req: "Selecciona el banco de origen, escribe el teléfono pagador y el número de referencia completo (mínimo 6 dígitos).",
+                dyn_disc_applied: "50% dto. aplicado",
             },
             en: {
                 notice_title: "GestorPro Notice",
@@ -2908,6 +2982,23 @@
                 dyn_available: "Available:",
                 dyn_cannot_exceed_stock: "Cannot exceed available stock",
                 dyn_valid_qty: "Enter a quantity greater than 0.",
+                btn_toggle_ref_code: "🎁 Have an influencer or invite code? (Optional)",
+                ph_ref_code_opt: "e.g. MARCOS_LIVE or BIZ-XXXX",
+                sub_disc50_title: "🎉 You have 1 month at 50% off from a referral!",
+                sub_disc50_desc: "Applied automatically to this payment. Next month returns to your regular rate.",
+                lbl_origin_bank: "Bank paid from *",
+                opt_select_bank: "Select bank...",
+                opt_other_bank: "Other bank",
+                lbl_origin_phone: "Phone number paid from *",
+                ph_origin_phone: "e.g. 04121234567",
+                lbl_ref_number_full: "FULL Pago Móvil Reference Number *",
+                ph_ref_full: "Enter all digits (e.g. 001234567890)",
+                hint_ref_full: "Enter the full receipt number (not just the last 4 digits).",
+                invite_earn_title: "🎁 Invite a business & earn 50% off",
+                btn_copy_invite: "📋 Copy Link",
+                dyn_invite_copied: "Invite link copied! When that business pays its first month, you'll get 50% off your next month.",
+                dyn_bank_phone_req: "Select the origin bank, enter the payer phone number, and the full reference number (at least 6 digits).",
+                dyn_disc_applied: "50% off applied",
             },
             pt: {
                 notice_title: "Aviso do GestorPro",
@@ -3292,6 +3383,23 @@
                 dyn_available: "Disponível:",
                 dyn_cannot_exceed_stock: "Não é possível exceder o estoque disponível",
                 dyn_valid_qty: "Informe uma quantidade maior que 0.",
+                btn_toggle_ref_code: "🎁 Tem código de influenciador ou convite? (Opcional)",
+                ph_ref_code_opt: "Ex. MARCOS_LIVE ou BIZ-XXXX",
+                sub_disc50_title: "🎉 Você tem 1 mês com 50% de desconto por indicação!",
+                sub_disc50_desc: "Aplicado automaticamente neste pagamento. No próximo mês volta à tarifa normal.",
+                lbl_origin_bank: "Banco de origem do pagamento *",
+                opt_select_bank: "Selecione o banco...",
+                opt_other_bank: "Outro banco",
+                lbl_origin_phone: "Telefone de origem do pagamento *",
+                ph_origin_phone: "Ex. 04121234567",
+                lbl_ref_number_full: "Número de Referência COMPLETO do Pago Móvil *",
+                ph_ref_full: "Digite todos os dígitos (Ex. 001234567890)",
+                hint_ref_full: "Informe o número completo do comprovante (não apenas os últimos 4 dígitos).",
+                invite_earn_title: "🎁 Indique outro negócio e ganhe 50% off",
+                btn_copy_invite: "📋 Copiar Link",
+                dyn_invite_copied: "Link de convite copiado! Quando esse negócio pagar o primeiro mês, você ganha 50% de desconto no mês seguinte.",
+                dyn_bank_phone_req: "Selecione o banco de origem, informe o telefone pagador e o número de referência completo (mínimo 6 dígitos).",
+                dyn_disc_applied: "50% off aplicado",
             }
         };
 
@@ -4363,6 +4471,12 @@
             if (lockData.extraEmployees !== undefined && lockData.extraEmployees !== null) {
                 stores[idx].extraEmployees = Math.max(0, parseInt(lockData.extraEmployees, 10) || 0);
             }
+            if (lockData.paidMonthsCount !== undefined && lockData.paidMonthsCount !== null) {
+                stores[idx].paidMonthsCount = Math.max(0, parseInt(lockData.paidMonthsCount, 10) || 0);
+            }
+            if (lockData.discount50Credits !== undefined && lockData.discount50Credits !== null) {
+                stores[idx].discount50Credits = Math.max(0, parseInt(lockData.discount50Credits, 10) || 0);
+            }
             localStorage.setItem('gp_stores', JSON.stringify(stores));
 
             const estado = evaluarEstadoSuscripcionNegocio(stores[idx]);
@@ -4730,7 +4844,8 @@
             try {
                 const userAuth = await window.registrarCuentaCorreoReal(email, pass);
                 guardarCredencialOffline(email, pass);
-                pendingReg = { email, pass, uid: userAuth.uid };
+                const rawRefCode = ((document.getElementById('reg-ref-code') && document.getElementById('reg-ref-code').value) || localStorage.getItem('gp_pending_ref') || '').trim().toUpperCase();
+                pendingReg = { email, pass, uid: userAuth.uid, referredBy: rawRefCode };
                 if (typeof window.guardarUsuarioNube === 'function') {
                     await window.guardarUsuarioNube({
                         uid: userAuth.uid,
@@ -5083,6 +5198,15 @@
             };
             deviceSession.role = 'dueno';
             const primeraTienda = crearEstructuraTienda(bizName, bizRif, currentUser);
+            const refCode = (pendingReg.referredBy || (document.getElementById('reg-ref-code') && document.getElementById('reg-ref-code').value) || localStorage.getItem('gp_pending_ref') || '').trim().toUpperCase();
+            if (refCode && refCode !== primeraTienda.storeId) {
+                primeraTienda.referredBy = refCode;
+                primeraTienda.referralType = refCode.startsWith('BIZ-') ? 'user' : 'influencer';
+                primeraTienda.paidMonthsCount = 0;
+                primeraTienda.discount50Credits = 0;
+                primeraTienda.rewardGranted = false;
+                localStorage.removeItem('gp_pending_ref');
+            }
             stores = [primeraTienda];
             activeStoreId = primeraTienda.storeId;
 
@@ -7765,16 +7889,35 @@
             guardarTodo({ syncCloud: false, syncUser: false });
         }
 
+        function copiarLinkInvitacion() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const dict = I18N[currentLang] || I18N.es;
+            const baseUrl = window.location.origin + window.location.pathname;
+            const link = `${baseUrl}?ref=${encodeURIComponent(st.storeId)}`;
+            navigator.clipboard.writeText(link).then(() => {
+                mostrarAviso(dict.dyn_invite_copied || 'Enlace de invitación copiado.', 'Invitación');
+            }).catch(() => {
+                mostrarAviso(`${link}`, 'Link');
+            });
+        }
+
         function actualizarResumenPlanSuscripcion() {
             const st = obtenerTiendaActiva();
             const planSelect = document.getElementById('sub-plan-select');
             const extraInput = document.getElementById('sub-extra-emp-input');
             if (!planSelect || !extraInput) return;
 
+            const dict = I18N[currentLang] || I18N.es;
             const planId = PLANES_GESTOR_PRO[planSelect.value] ? planSelect.value : 'plan1';
             const plan = PLANES_GESTOR_PRO[planId];
             const extraEmp = Math.max(0, parseInt(extraInput.value || 0, 10) || 0);
-                        const totalUsd = plan.precioBase + (extraEmp * 2);
+            const baseTotalUsd = plan.precioBase + (extraEmp * 2);
+            const tieneDesc50 = Boolean(st && (parseInt(st.discount50Credits || 0, 10) > 0));
+            const totalUsd = tieneDesc50 ? (baseTotalUsd * 0.5) : baseTotalUsd;
+
+            const banner50 = document.getElementById('sub-discount50-banner');
+            if (banner50) banner50.classList.toggle('hidden', !tieneDesc50);
 
             const alcanceEl = document.getElementById('sub-plan-detalle-alcance');
             const usdEl = document.getElementById('sub-plan-total-usd');
@@ -7783,9 +7926,10 @@
                 alcanceEl.innerText = `${plan.descripcion}${extraEmp > 0 ? ` + ${extraEmp} empleado(s) extra` : ''}`;
             }
             if (usdEl) {
-                usdEl.innerText = `Total mensual: $${totalUsd.toFixed(2)} USD (Base $${plan.precioBase} + $${(extraEmp * 2).toFixed(2)} extras • a precio BCV)`;
+                usdEl.innerText = tieneDesc50
+                    ? `Total mensual: $${totalUsd.toFixed(2)} USD (${dict.dyn_disc_applied || '50% dto. aplicado'} de $${baseTotalUsd.toFixed(2)} • BCV)`
+                    : `Total mensual: $${totalUsd.toFixed(2)} USD (Base $${plan.precioBase} + $${(extraEmp * 2).toFixed(2)} extras • a precio BCV)`;
             }
-
         }
 
         function validarBotonEnvioSuscripcion() {
@@ -7843,6 +7987,8 @@
                     qrImg.src = QR_GITHUB_URL;
                 }
             }
+            const invCodeLbl = document.getElementById('sub-invite-code-lbl');
+            if (invCodeLbl) invCodeLbl.innerText = `ID: ${st.storeId}`;
             validarBotonEnvioSuscripcion();
         }
 
@@ -8795,6 +8941,19 @@
         }
 
         (async function initApp() {
+            try {
+                const paramsRef = new URLSearchParams(window.location.search).get('ref');
+                if (paramsRef && paramsRef.trim()) {
+                    localStorage.setItem('gp_pending_ref', paramsRef.trim().toUpperCase());
+                }
+                const savedRef = localStorage.getItem('gp_pending_ref');
+                const regRefInput = document.getElementById('reg-ref-code');
+                if (savedRef && regRefInput) {
+                    regRefInput.value = savedRef;
+                    const boxRef = document.getElementById('reg-ref-box');
+                    if (boxRef) boxRef.classList.remove('hidden');
+                }
+            } catch (_) {}
             actualizarIndicadorConexion();
             cambiarIdioma(currentLang);
 
