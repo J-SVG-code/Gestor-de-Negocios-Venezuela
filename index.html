@@ -289,6 +289,42 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL VENTA RÁPIDA (SIN INVENTARIO) ==================== -->
+    <div id="modal-venta-rapida" class="fixed inset-0 bg-slate-900/65 z-[65] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="text-sm font-black text-slate-900">⚡ Venta Rápida (Sin Inventario)</h3>
+                <button type="button" onclick="cerrarModalVentaRapida()" class="text-slate-400 font-bold text-lg">✕</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Agrega un cobro eventual al carrito sin descontar stock.</p>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Descripción *</label>
+                <input type="text" id="vr-desc" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl" placeholder="Ej. Domicilio / Bolsa / Servicio">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Precio Unitario *</label>
+                    <input type="number" step="0.01" id="vr-precio" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-bold" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Moneda</label>
+                    <select id="vr-moneda" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
+                        <option value="local">Bs.</option>
+                        <option value="usd">USD</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Cantidad</label>
+                <input type="number" step="1" min="1" id="vr-cant" value="1" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-bold">
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="cerrarModalVentaRapida()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                <button type="button" onclick="agregarVentaRapidaCarrito()" class="flex-1 bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs">Agregar al Carrito</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL ETIQUETAS DE PRODUCTOS ==================== -->
     <div id="modal-etiquetas" class="fixed inset-0 bg-slate-900/75 z-[78] flex items-center justify-center p-4 hidden overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 my-auto">
@@ -329,6 +365,7 @@
                     <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                     <option value="pago_movil" data-i18n="pm_mobile">📲 Pago Móvil (Banco)</option>
                     <option value="transferencia" data-i18n="pm_transfer">🏦 Transferencia Bancaria (Banco)</option>
+                    <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
                 </select>
             </div>
             <div id="abono-ref-box" class="hidden">
@@ -952,6 +989,17 @@
                         <option value="banco" data-i18n="opt_buy_bank">🏦 Dinero en Cuenta de Banco (Descuenta de Banco)</option>
                         <option value="fiado_proveedor" data-i18n="opt_buy_credit_prov">⏳ Fiado / Crédito con Proveedor (No descuenta caja aún)</option>
                     </select>
+                    <div id="box-prod-comision-banco" class="hidden pt-1 space-y-1.5">
+                        <label class="block text-[11px] font-bold text-slate-700">🏦 Comisión bancaria de la operación</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="prod-comision-canal" onchange="recalcularComisionBancoCompra()" class="p-2 text-xs border border-emerald-300 rounded-xl bg-white font-bold">
+                                <option value="manual">Manual / 0%</option>
+                                <option value="pago_movil">📲 Pago Móvil</option>
+                                <option value="transferencia">🏦 Transferencia</option>
+                            </select>
+                            <input type="number" step="0.01" min="0" id="prod-comision-banco" value="0" class="p-2 text-xs border border-emerald-300 rounded-xl bg-white font-bold" placeholder="Bs. 0.00">
+                        </div>
+                    </div>
                     <div id="box-prod-fiado-info" class="hidden space-y-2 pt-1 border-t border-emerald-200">
                         <p data-i18n="msg_buy_credit_prov" class="text-[11px] text-amber-900 font-bold bg-amber-100/80 px-2.5 py-1.5 rounded-lg">
                             ⚠️ Compra fiada: indica el nombre del proveedor abajo para registrar la deuda por pagar.
@@ -1035,6 +1083,10 @@
                             <label class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
                             <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
                         </div>
+                        <label class="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
+                            <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded">
+                            <span>⭐ Fijar en Accesos Rápidos del POS</span>
+                        </label>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
                             <input type="text" id="prod-categoria" list="gp-categorias-list" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
@@ -1151,9 +1203,14 @@
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="sales_section_title" class="text-sm font-extrabold text-slate-800">🤝 Ventas Múltiples, Fiados y Devoluciones</h2>
-                    <button type="button" onclick="abrirEscanerQR('barcode-sale')" data-i18n="btn_scan_barcode" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
-                        📷 Escanear Barra
-                    </button>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="abrirModalVentaRapida()" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                            ⚡ Rápida
+                        </button>
+                        <button type="button" onclick="abrirEscanerQR('barcode-sale')" data-i18n="btn_scan_barcode" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
+                            📷 Escanear Barra
+                        </button>
+                    </div>
                 </div>
 
                 <div>
@@ -1221,6 +1278,8 @@
                             <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                             <option value="pago_movil" data-i18n="pm_mobile">📲 Pago Móvil (Banco)</option>
                             <option value="transferencia" data-i18n="pm_transfer">🏦 Transferencia Bancaria (Banco)</option>
+                            <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
+                    <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
                         </select>
                         <div id="box-ref-pago" class="hidden">
                             <label data-i18n="lbl_ref_req" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Comprobante / Referencia *</label>
@@ -1400,11 +1459,22 @@
                             </div>
                             <div>
                                 <label data-i18n="lbl_account_curr" class="block text-[11px] font-bold text-slate-600 mb-1">Cuenta / Moneda *</label>
-                                <select id="cap-cuenta" class="w-full p-2.5 text-xs border rounded-xl bg-white">
+                                <select id="cap-cuenta" onchange="toggleClasificacionGastoCaja()" class="w-full p-2.5 text-xs border rounded-xl bg-white">
                                     <option value="efectivo_local" data-i18n="pm_local">💵 Efectivo Local</option>
                                     <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo Dólares</option>
                                     <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                                 </select>
+                            </div>
+                        </div>
+                        <div id="cap-comision-box" class="hidden space-y-1.5">
+                            <label class="block text-[11px] font-bold text-slate-600">🏦 Comisión bancaria (Bs.)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="cap-comision-canal" onchange="recalcularComisionBancoCaja()" class="p-2 text-xs border rounded-xl bg-white font-bold">
+                                    <option value="manual">Manual / 0%</option>
+                                    <option value="pago_movil">📲 Pago Móvil</option>
+                                    <option value="transferencia">🏦 Transferencia</option>
+                                </select>
+                                <input type="number" step="0.01" min="0" id="cap-comision-banco" value="0" class="p-2 text-xs border rounded-xl bg-white font-bold" placeholder="Bs. 0.00">
                             </div>
                         </div>
                         <div id="box-cap-clasificacion" class="hidden">
@@ -1417,7 +1487,7 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label data-i18n="lbl_amount_req" class="block text-[11px] font-bold text-slate-600 mb-1">Monto *</label>
-                                <input type="number" step="0.01" id="cap-monto" required class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
+                                <input type="number" step="0.01" id="cap-monto" oninput="recalcularComisionBancoCaja()" required class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                             </div>
                             <div>
                                 <label data-i18n="lbl_desc_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre / Destino *</label>
@@ -1650,6 +1720,7 @@
                     <p data-i18n="fx_section_desc" class="text-[11px] text-slate-500">Define el precio de 1 USD en moneda local para calcular precios en Inventario, Ventas y suscripciones.</p>
                     <div class="flex gap-2">
                         <input type="number" step="0.01" id="input-tasa-usd" data-i18n-placeholder="ph_rate_ex" class="flex-1 p-2.5 text-xs border rounded-xl font-bold" placeholder="Ej. 45.00">
+                        <button type="button" onclick="consultarTasaBcvAutomatica()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">🔄 BCV</button>
                         <button type="button" onclick="guardarTasaUsd()" data-i18n="btn_save" class="bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Guardar</button>
                     </div>
                 </div>
@@ -1682,7 +1753,28 @@
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-efectivo_usd" onchange="guardarConfigIva()"> <span data-i18n="pm_usd">Efectivo Dólares (USD)</span></label>
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-pago_movil" onchange="guardarConfigIva()"> <span data-i18n="pm_mobile">Pago Móvil</span></label>
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-transferencia" onchange="guardarConfigIva()"> <span data-i18n="pm_transfer">Transferencia Bancaria</span></label>
+                        <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-tarjeta" onchange="guardarConfigIva()"> <span>💳 Tarjeta / Punto de Venta</span></label>
                     </div>
+                </div>
+
+                <div id="owner-comision-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+                    <h2 class="text-xs font-extrabold text-slate-800">🏦 Comisiones Bancarias (%)</h2>
+                    <p class="text-[11px] text-slate-500">Configura una sola vez lo que cobra tu banco por Punto de Venta (al cobrar) y por Pago Móvil o Transferencia (al enviar).</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">💳 POS (%)</label>
+                            <input type="number" step="0.01" min="0" max="20" id="input-comision-pos-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">📲 P. Móvil (%)</label>
+                            <input type="number" step="0.01" min="0" max="20" id="input-comision-pm-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">🏦 Transf. (%)</label>
+                            <input type="number" step="0.01" min="0" max="20" id="input-comision-transf-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button type="button" onclick="guardarComisionPosPct()" class="w-full bg-blue-700 text-white py-2 rounded-xl text-xs font-bold">Guardar Comisiones</button>
                 </div>
             </div>
 
@@ -1708,6 +1800,13 @@
 
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="data_privacy_title" class="text-xs font-extrabold text-slate-800">🗂️ Datos del Negocio, Soporte y Privacidad</h2>
+                    <div class="grid grid-cols-2 gap-2 pb-2">
+                        <button type="button" onclick="exportarRespaldoJSON()" class="bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold">💾 Exportar Respaldo</button>
+                        <label class="bg-slate-100 text-slate-800 border border-slate-300 py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer">
+                            📂 Importar Respaldo
+                            <input type="file" accept=".json" onchange="importarRespaldoJSON(event)" class="hidden">
+                        </label>
+                    </div>
                     <button id="btn-eliminar-datos-negocio" type="button" onclick="eliminarDatosNegocioActual()" data-i18n="btn_delete_biz_data" class="w-full py-2.5 text-xs font-extrabold text-red-700 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition">
                         🗑️ Eliminar Datos de este Negocio (Solo Dueño)
                     </button>
@@ -6006,7 +6105,8 @@
                     efectivo_local: document.getElementById('iva-met-efectivo_local').checked,
                     efectivo_usd: document.getElementById('iva-met-efectivo_usd').checked,
                     pago_movil: document.getElementById('iva-met-pago_movil').checked,
-                    transferencia: document.getElementById('iva-met-transferencia').checked
+                    transferencia: document.getElementById('iva-met-transferencia').checked,
+                    tarjeta: document.getElementById('iva-met-tarjeta') ? document.getElementById('iva-met-tarjeta').checked : false
                 }
             };
             guardarTodo({ syncCloud: true, syncUser: false });
@@ -6038,6 +6138,8 @@
         function toggleOrigenPagoProducto(origen) {
             const boxFiado = document.getElementById('box-prod-fiado-info');
             const boxAbonoCuenta = document.getElementById('box-prod-abono-cuenta');
+            const boxComision = document.getElementById('box-prod-comision-banco');
+            if (boxComision) boxComision.classList.toggle('hidden', origen !== 'banco');
             const lblProv = document.getElementById('lbl-prod-proveedor');
             if (origen === 'fiado_proveedor') {
                 boxFiado.classList.remove('hidden');
@@ -6142,6 +6244,7 @@
             document.getElementById('prev-inv').innerText = `${formatearLocal(invTotalUsd, st)} (${formatearUsd(invTotalUsd)})`;
             document.getElementById('prev-vent').innerText = `${formatearLocal(ventaEstUsd, st)} (${formatearUsd(ventaEstUsd)})`;
             document.getElementById('prev-gan').innerText = `${formatearLocal(ganEstUsd, st)} (${formatearUsd(ganEstUsd)})`;
+            recalcularComisionBancoCompra();
 
             const origen = document.getElementById('prod-origen-pago').value;
             const resumenOrigenEl = document.getElementById('prev-origen-resumen');
@@ -6288,6 +6391,22 @@
                     descripcion: `Compra stock (${stock}x ${nombre})${proveedor ? ' - ' + proveedor : ''}`,
                     fecha: Date.now()
                 });
+                const comisionLocal = (origenPago === 'banco' && document.getElementById('prod-comision-banco'))
+                    ? Math.max(0, parseFloat(document.getElementById('prod-comision-banco').value) || 0)
+                    : 0;
+                if (comisionLocal > 0) {
+                    const comisionUsd = comisionLocal / tasa;
+                    ajustarSaldoCuentaUsd(st, 'banco', -comisionUsd);
+                    st.finanzas.unshift({
+                        id: 'FIN-' + Date.now() + '-COM',
+                        tipo: 'comision_bancaria',
+                        cuenta: 'banco',
+                        montoUsd: comisionUsd,
+                        clasificacion: 'variable',
+                        descripcion: `Comisión bancaria compra: ${nombre}`,
+                        fecha: Date.now()
+                    });
+                }
             }
 
             const existente = st.inventario.find(p =>
@@ -6325,6 +6444,7 @@
                     minimoMayor: precioMayorUsd > 0 ? (minimoMayor || 6) : 0,
                     unidadesPorBulto: modoBulto ? udsBulto : 1,
                     categoria,
+                    favoritoPos: Boolean(document.getElementById('prod-favorito-pos') && document.getElementById('prod-favorito-pos').checked),
                     stock,
                     caducidad,
                     proveedor,
@@ -6357,6 +6477,8 @@
             document.getElementById('prod-stock').value = '';
             document.getElementById('prod-caducidad').value = '';
             document.getElementById('prod-abono-proveedor').value = '0';
+            if (document.getElementById('prod-comision-banco')) document.getElementById('prod-comision-banco').value = '0';
+            if (document.getElementById('prod-favorito-pos')) document.getElementById('prod-favorito-pos').checked = false;
             if (document.getElementById('prod-precio-mayor')) document.getElementById('prod-precio-mayor').value = '';
             if (document.getElementById('prod-prov-fecha-pago')) document.getElementById('prod-prov-fecha-pago').value = '';
             if (!seguirProveedor) {
@@ -6777,11 +6899,14 @@
             if (selDanado) selDanado.innerHTML = optsAll || `<option value="">${dict.dyn_no_products || 'No hay productos registrados.'}</option>`;
 
             if (chipsBox) {
-                const rapidos = (q ? filtrados : inv.filter(p => (redondearCantidad(p.stock) || 0) > 0)).slice(0, 6);
+                const baseDisp = q ? filtrados : inv.filter(p => (redondearCantidad(p.stock) || 0) > 0);
+                const ordenados = [...baseDisp].sort((a, b) => (b.favoritoPos ? 1 : 0) - (a.favoritoPos ? 1 : 0));
+                const rapidos = ordenados.slice(0, 8);
                 chipsBox.innerHTML = rapidos.map(p => {
                     const u = p.unidadVenta || 'unidad';
-                    const ico = u === 'kg' ? '⚖️ ' : (u === 'lt' ? '🧴 ' : '+ ');
-                    return `<button type="button" onclick="agregarRapidoAlCarrito('${p.id}')" class="bg-white hover:bg-blue-50 border border-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm active:scale-95 transition">${ico}${escaparHtmlSeguro(p.nombre)}</button>`;
+                    const ico = p.favoritoPos ? '⭐ ' : (u === 'kg' ? '⚖️ ' : (u === 'lt' ? '🧴 ' : '+ '));
+                    const cls = p.favoritoPos ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950' : 'bg-white hover:bg-blue-50 border-slate-300 text-slate-800';
+                    return `<button type="button" onclick="agregarRapidoAlCarrito('${p.id}')" class="${cls} border px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm active:scale-95 transition">${ico}${escaparHtmlSeguro(p.nombre)}</button>`;
                 }).join('');
             }
             onCambioProductoVenta();
@@ -6954,7 +7079,7 @@
         function toggleRefPago(metodo) {
             const box = document.getElementById('box-ref-pago');
             if (box) {
-                box.classList.toggle('hidden', !(metodo === 'pago_movil' || metodo === 'transferencia'));
+                box.classList.toggle('hidden', !(metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta'));
             }
         }
 
@@ -7046,7 +7171,8 @@
                 efectivo_local: dict.pm_local || 'Efectivo Local',
                 efectivo_usd: dict.pm_usd || 'Efectivo USD',
                 pago_movil: dict.pm_mobile || 'Pago Móvil',
-                transferencia: dict.pm_transfer || 'Transferencia'
+                transferencia: dict.pm_transfer || 'Transferencia',
+                tarjeta: 'Tarjeta (Punto)'
             };
             return map[metodo] || metodo;
         }
@@ -7079,7 +7205,7 @@
             if (isNaN(montoIngresado) || montoIngresado <= 0) {
                 return mostrarAviso(dict.dyn_pay_hint || 'Ingresa el monto recibido.', 'Pago Mixto');
             }
-            if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+            if ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') && !comprobante) {
                 return mostrarAviso(dict.dyn_ref_needed || 'Ingresa la referencia bancaria.', 'Referencia');
             }
 
@@ -7383,7 +7509,7 @@
                 if (pagosMixtosVenta.length > 0) {
                     pagosAplicados = pagosMixtosVenta.map(p => ({ ...p }));
                     if (!isNaN(montoInputRaw) && montoInputRaw > 0) {
-                        if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                        if ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') && !comprobante) {
                             return mostrarAviso(dict.dyn_ref_needed || 'Ingresa el código de comprobante o referencia.', 'Referencia Requerida');
                         }
                         const extraUsd = metodo === 'efectivo_usd' ? montoInputRaw : (montoInputRaw / tasa);
@@ -7395,7 +7521,7 @@
                     }
                     vueltoUsd = Math.max(0, totalAbonadoUsd - totalUsd);
                 } else {
-                    if ((metodo === 'pago_movil' || metodo === 'transferencia') && !comprobante) {
+                    if ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') && !comprobante) {
                         return mostrarAviso(dict.dyn_ref_needed || 'Ingresa el código de comprobante o referencia para Pago Móvil / Transferencia.', 'Referencia Requerida');
                     }
                     if (!isNaN(montoInputRaw) && montoInputRaw > 0) {
@@ -7420,7 +7546,7 @@
                 const devolverDinero = totalUsd;
                 if (metodo === 'efectivo_usd') {
                     st.saldos.efectivo_usd = Math.max(0, (parseFloat(st.saldos.efectivo_usd) || 0) - devolverDinero);
-                } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
+                } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') {
                     st.saldos.banco = Math.max(0, (parseFloat(st.saldos.banco) || 0) - (devolverDinero * tasa));
                 } else {
                     st.saldos.efectivo_local = Math.max(0, (parseFloat(st.saldos.efectivo_local) || 0) - (devolverDinero * tasa));
@@ -7440,7 +7566,7 @@
                 st.finanzas.unshift({
                     id: 'FIN-' + Date.now(),
                     tipo: 'devolucion',
-                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
+                    cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                     montoUsd: devolverDinero,
                     descripcion: `Devolución (${carritoVenta.map(i => i.nombre + ' ' + formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad')).join(', ')})`,
                     fecha: Date.now()
@@ -7458,6 +7584,7 @@
             }
 
             for (const item of carritoVenta) {
+                if (item.libre) continue;
                 const prod = st.inventario.find(p => p.id === item.prodId);
                 if (!prod || redondearCantidad(prod.stock) + 0.0001 < redondearCantidad(item.cantidad)) {
                     return mostrarAviso(`${dict.dyn_stock_insufficient || 'Stock insuficiente de'} "${item.nombre}".`, 'Stock Insuficiente');
@@ -7466,10 +7593,12 @@
 
             let gananciaOperacionUsd = 0;
             carritoVenta.forEach(item => {
-                const prod = st.inventario.find(p => p.id === item.prodId);
                 const cantItem = redondearCantidad(item.cantidad);
-                prod.stock = Math.max(0, redondearCantidad((parseFloat(prod.stock) || 0) - cantItem));
-                gananciaOperacionUsd += ((item.precioVentaUsd - item.precioCompraUsd) * cantItem);
+                if (!item.libre) {
+                    const prod = st.inventario.find(p => p.id === item.prodId);
+                    if (prod) prod.stock = Math.max(0, redondearCantidad((parseFloat(prod.stock) || 0) - cantItem));
+                }
+                gananciaOperacionUsd += ((item.precioVentaUsd - (item.precioCompraUsd || 0)) * cantItem);
             });
 
             const comprador = obtenerDatosCompradorVenta();
@@ -7496,7 +7625,7 @@
                 if (abonoAplicadoUsd > 0) {
                     if (metodo === 'efectivo_usd') {
                         st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + abonoAplicadoUsd;
-                    } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') {
+                    } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') {
                         st.saldos.banco = (parseFloat(st.saldos.banco) || 0) + (abonoAplicadoUsd * tasa);
                     } else {
                         st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (abonoAplicadoUsd * tasa);
@@ -7504,7 +7633,7 @@
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now(),
                         tipo: 'abono_fiado',
-                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
+                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                         montoUsd: abonoAplicadoUsd,
                         descripcion: `Abono inicial fiado: ${cliente}`,
                         fecha: Date.now()
@@ -7591,7 +7720,7 @@
                     if ((pg.montoUsd || 0) <= 0.0001) return;
                     const cuentaDest = pg.metodo === 'efectivo_usd'
                         ? 'efectivo_usd'
-                        : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                        : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'tarjeta' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
                     ajustarSaldoCuentaUsd(st, cuentaDest, pg.montoUsd);
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now() + '-' + idxP,
@@ -7601,6 +7730,9 @@
                         descripcion: `Venta${esMixto ? ' (Mixto)' : ''} (${descItems})${pg.comprobante ? ' • Ref: ' + pg.comprobante : ''}`,
                         fecha: Date.now()
                     });
+                    if (pg.metodo === 'tarjeta') {
+                        aplicarComisionPosTarjeta(st, pg.montoUsd, `Venta ${ventaId}`);
+                    }
                 });
 
                 st.ventas.unshift({
@@ -7651,7 +7783,7 @@
 
         function toggleRefAbono(metodo) {
             const box = document.getElementById('abono-ref-box');
-            if (box) box.classList.toggle('hidden', !(metodo === 'pago_movil' || metodo === 'transferencia'));
+            if (box) box.classList.toggle('hidden', !(metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta'));
         }
 
         function confirmarAbonoFiado() {
@@ -7669,7 +7801,7 @@
             if (!d || isNaN(montoIngresado) || montoIngresado <= 0) {
                 return mostrarAviso('Ingresa un monto de abono válido.', 'Abono Inválido');
             }
-            if ((metodo === 'pago_movil' || metodo === 'transferencia') && !ref) {
+            if ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') && !ref) {
                 return mostrarAviso('Ingresa el número de referencia bancaria.', 'Referencia Requerida');
             }
 
@@ -7684,7 +7816,7 @@
 
             if (metodo === 'efectivo_usd') {
                 st.saldos.efectivo_usd = (parseFloat(st.saldos.efectivo_usd) || 0) + abonoUsd;
-            } else if (metodo === 'pago_movil' || metodo === 'transferencia') {
+            } else if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') {
                 st.saldos.banco = (parseFloat(st.saldos.banco) || 0) + (abonoUsd * tasa);
             } else {
                 st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (abonoUsd * tasa);
@@ -7693,11 +7825,14 @@
             st.finanzas.unshift({
                 id: 'FIN-' + Date.now(),
                 tipo: 'abono_fiado',
-                cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia') ? 'banco' : 'efectivo_local'),
+                cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta') ? 'banco' : 'efectivo_local'),
                 montoUsd: abonoUsd,
                 descripcion: `Abono fiado de ${d.cliente}${ref ? ' (Ref: ' + ref + ')' : ''}`,
                 fecha: Date.now()
             });
+            if (metodo === 'tarjeta') {
+                aplicarComisionPosTarjeta(st, abonoUsd, `Abono fiado ${d.cliente}`);
+            }
 
             cerrarModalAbono();
             guardarTodo({ syncCloud: true, syncUser: false });
@@ -7746,7 +7881,7 @@
                 if (Array.isArray(v.pagos) && v.pagos.length > 0) {
                     v.pagos.forEach((pg, idxP) => {
                         if ((pg.montoUsd || 0) <= 0.0001) return;
-                        const cuentaP = pg.metodo === 'efectivo_usd' ? 'efectivo_usd' : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                        const cuentaP = pg.metodo === 'efectivo_usd' ? 'efectivo_usd' : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'tarjeta' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
                         ajustarSaldoCuentaUsd(st, cuentaP, -(parseFloat(pg.montoUsd) || 0));
                         st.finanzas.unshift({
                             id: 'FIN-' + Date.now() + '-' + idxP,
@@ -7758,7 +7893,7 @@
                         });
                     });
                 } else {
-                    const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                    const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'tarjeta' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
                     ajustarSaldoCuentaUsd(st, cuenta, -(parseFloat(v.totalUsd) || 0));
                     st.finanzas.unshift({
                         id: 'FIN-' + Date.now(),
@@ -7775,7 +7910,7 @@
                     const deuda = st.deudas[dIdx];
                     const pagado = Math.max(0, (deuda.montoTotalUsd || 0) - (deuda.pendienteUsd || 0));
                     if (pagado > 0) {
-                        const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                        const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'tarjeta' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
                         ajustarSaldoCuentaUsd(st, cuenta, -pagado);
                     }
                     st.deudas.splice(dIdx, 1);
@@ -8007,6 +8142,23 @@
                 descripcion: desc,
                 fecha: Date.now()
             });
+            const capComLocal = (cuenta === 'banco' && (tipo === 'gasto' || tipo === 'empleado' || tipo === 'jefe'))
+                ? Math.max(0, parseFloat(document.getElementById('cap-comision-banco')?.value) || 0)
+                : 0;
+            if (capComLocal > 0) {
+                const capComUsd = capComLocal / obtenerTasaActual(st);
+                ajustarSaldoCuentaUsd(st, 'banco', -capComUsd);
+                st.finanzas.unshift({
+                    id: 'FIN-' + Date.now() + '-COM',
+                    tipo: 'comision_bancaria',
+                    cuenta: 'banco',
+                    montoUsd: capComUsd,
+                    clasificacion: 'variable',
+                    descripcion: `Comisión bancaria: ${desc}`,
+                    fecha: Date.now()
+                });
+            }
+            if (document.getElementById('cap-comision-banco')) document.getElementById('cap-comision-banco').value = '0';
 
             document.getElementById('cap-monto').value = '';
             document.getElementById('cap-desc').value = '';
@@ -9095,6 +9247,12 @@
             if (syncName) syncName.innerText = st.nombre;
             if (syncId) syncId.innerText = st.storeId;
 
+            const comPosEl = document.getElementById('input-comision-pos-pct');
+            const comPmEl = document.getElementById('input-comision-pm-pct');
+            const comTrEl = document.getElementById('input-comision-transf-pct');
+            if (comPosEl && document.activeElement !== comPosEl) comPosEl.value = st.comisionPosPct || 0;
+            if (comPmEl && document.activeElement !== comPmEl) comPmEl.value = st.comisionPmPct || 0;
+            if (comTrEl && document.activeElement !== comTrEl) comTrEl.value = st.comisionTransfPct || 0;
             const inputTasa = document.getElementById('input-tasa-usd');
             if (inputTasa && document.activeElement !== inputTasa) {
                 inputTasa.value = st.tasaUsdLocal || 1;
@@ -9118,7 +9276,7 @@
                 const ivaPct = document.getElementById('iva-porcentaje-input');
                 if (ivaChk) ivaChk.checked = Boolean(st.ivaConfig.activo);
                 if (ivaPct && document.activeElement !== ivaPct) ivaPct.value = st.ivaConfig.porcentaje || 16;
-                ['efectivo_local', 'efectivo_usd', 'pago_movil', 'transferencia'].forEach(m => {
+                ['efectivo_local', 'efectivo_usd', 'pago_movil', 'transferencia', 'tarjeta'].forEach(m => {
                     const cb = document.getElementById('iva-met-' + m);
                     if (cb) cb.checked = Boolean(st.ivaConfig.metodos && st.ivaConfig.metodos[m]);
                 });
@@ -9591,8 +9749,13 @@
         }
 
         function toggleClasificacionGastoCaja(tipo) {
+            const tipoAct = tipo || document.getElementById('cap-tipo')?.value || '';
+            const cuenta = document.getElementById('cap-cuenta')?.value || '';
             const box = document.getElementById('box-cap-clasificacion');
-            if (box) box.classList.toggle('hidden', tipo === 'ingreso');
+            const comBox = document.getElementById('cap-comision-box');
+            const esSalida = (tipoAct !== 'ingreso');
+            if (box) box.classList.toggle('hidden', !esSalida);
+            if (comBox) comBox.classList.toggle('hidden', !(esSalida && cuenta === 'banco'));
         }
 
         function abrirTurnoCaja() {
@@ -9704,6 +9867,193 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 abrirBox.classList.remove('hidden');
                 actBox.classList.add('hidden');
             }
+        }
+
+        function aplicarComisionPosTarjeta(st, montoUsd, referenciaDesc) {
+            const pct = Math.max(0, parseFloat(st.comisionPosPct) || 0);
+            if (pct <= 0 || montoUsd <= 0) return;
+            const comUsd = montoUsd * (pct / 100);
+            ajustarSaldoCuentaUsd(st, 'banco', -comUsd);
+            st.finanzas.unshift({
+                id: 'FIN-' + Date.now() + '-POS',
+                tipo: 'comision_bancaria',
+                cuenta: 'banco',
+                montoUsd: comUsd,
+                clasificacion: 'variable',
+                descripcion: `Comisión POS (${pct}%): ${referenciaDesc}`,
+                fecha: Date.now()
+            });
+        }
+
+        function guardarComisionPosPct() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const clampPct = (id) => Math.max(0, Math.min(20, parseFloat(document.getElementById(id)?.value) || 0));
+            st.comisionPosPct = clampPct('input-comision-pos-pct');
+            st.comisionPmPct = clampPct('input-comision-pm-pct');
+            st.comisionTransfPct = clampPct('input-comision-transf-pct');
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(
+                `Comisiones guardadas: POS ${st.comisionPosPct}% • Pago Móvil ${st.comisionPmPct}% • Transferencia ${st.comisionTransfPct}%.`,
+                'Comisiones Guardadas'
+            );
+        }
+
+        function recalcularComisionBancoCompra() {
+            const st = obtenerTiendaActiva();
+            const origen = document.getElementById('prod-origen-pago')?.value || '';
+            const canal = document.getElementById('prod-comision-canal')?.value || 'manual';
+            const inputCom = document.getElementById('prod-comision-banco');
+            if (!st || !inputCom || origen !== 'banco') return;
+            if (canal === 'manual') return;
+
+            const pct = canal === 'pago_movil'
+                ? (parseFloat(st.comisionPmPct) || 0)
+                : (parseFloat(st.comisionTransfPct) || 0);
+            const tasa = obtenerTasaActual(st);
+            const moneda = document.getElementById('prod-moneda')?.value || 'local';
+            const compraRaw = parseFloat(document.getElementById('prod-compra')?.value) || 0;
+            const stock = parseFloat(document.getElementById('prod-stock')?.value) || 0;
+            const modoBulto = document.getElementById('prod-modo-bulto')?.checked;
+            const udsBulto = modoBulto ? Math.max(1, parseInt(document.getElementById('prod-unidades-bulto')?.value || 1, 10) || 1) : 1;
+            const stockReal = stock * udsBulto;
+            const compraUnitRaw = modoBulto ? (compraRaw / udsBulto) : compraRaw;
+            const compraUsd = moneda === 'usd' ? compraUnitRaw : (compraUnitRaw / tasa);
+            const extras = obtenerGastosExtrasIngresados(st);
+            const totalBs = ((compraUsd * stockReal) + extras.totalUsd) * tasa;
+            const comBs = totalBs * (pct / 100);
+            inputCom.value = comBs > 0 ? comBs.toFixed(2) : '0';
+        }
+
+        function recalcularComisionBancoCaja() {
+            const st = obtenerTiendaActiva();
+            const cuenta = document.getElementById('cap-cuenta')?.value || '';
+            const canal = document.getElementById('cap-comision-canal')?.value || 'manual';
+            const inputCom = document.getElementById('cap-comision-banco');
+            if (!st || !inputCom || cuenta !== 'banco') return;
+            if (canal === 'manual') return;
+
+            const pct = canal === 'pago_movil'
+                ? (parseFloat(st.comisionPmPct) || 0)
+                : (parseFloat(st.comisionTransfPct) || 0);
+            const montoRaw = parseFloat(document.getElementById('cap-monto')?.value) || 0;
+            const comBs = montoRaw * (pct / 100);
+            inputCom.value = comBs > 0 ? comBs.toFixed(2) : '0';
+        }
+
+        async function consultarTasaBcvAutomatica() {
+            if (!navigator.onLine) {
+                return mostrarAviso('Conéctate a internet para consultar la tasa oficial BCV.', 'Sin Conexión');
+            }
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 7000);
+                const resp = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                const tasa = parseFloat(data && (data.promedio || data.venta || data.compra));
+                if (!tasa || tasa <= 0) throw new Error('Tasa inválida');
+                const input = document.getElementById('input-tasa-usd');
+                if (input) input.value = tasa.toFixed(2);
+                guardarTasaUsd();
+                mostrarAviso(`Tasa oficial BCV actualizada a Bs. ${tasa.toFixed(2)}.`, 'Tasa BCV');
+            } catch (_) {
+                mostrarAviso('No se pudo obtener la tasa BCV automáticamente en este momento. Puedes ingresarla manualmente.', 'Aviso BCV');
+            }
+        }
+
+        function abrirModalVentaRapida() {
+            document.getElementById('vr-desc').value = '';
+            document.getElementById('vr-precio').value = '';
+            document.getElementById('vr-cant').value = '1';
+            document.getElementById('modal-venta-rapida').classList.remove('hidden');
+        }
+
+        function cerrarModalVentaRapida() {
+            document.getElementById('modal-venta-rapida').classList.add('hidden');
+        }
+
+        function agregarVentaRapidaCarrito() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const desc = (document.getElementById('vr-desc').value || '').trim();
+            const precioRaw = parseFloat(document.getElementById('vr-precio').value);
+            const moneda = document.getElementById('vr-moneda').value;
+            const cant = Math.max(1, parseInt(document.getElementById('vr-cant').value || 1, 10) || 1);
+            if (!desc || isNaN(precioRaw) || precioRaw <= 0) {
+                return mostrarAviso('Ingresa una descripción y un precio válido.', 'Venta Rápida');
+            }
+            const tasa = obtenerTasaActual(st);
+            const precioUsd = moneda === 'usd' ? precioRaw : (precioRaw / tasa);
+            carritoVenta.push({
+                prodId: 'LIBRE-' + Date.now(),
+                nombre: desc,
+                cantidad: cant,
+                precioVentaUsd: precioUsd,
+                precioDetalUsd: precioUsd,
+                precioMayorUsd: 0,
+                minimoMayor: 0,
+                modoMayor: false,
+                unidadesPorBulto: 1,
+                precioCompraUsd: 0,
+                unidadVenta: 'unidad',
+                libre: true
+            });
+            cerrarModalVentaRapida();
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
+        }
+
+        function exportarRespaldoJSON() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const payload = {
+                app: 'GestorPro',
+                exportadoEn: new Date().toISOString(),
+                tienda: st
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `respaldo_gestorpro_${(st.nombre || 'tienda').replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importarRespaldoJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const tiendaBackup = data && data.tienda ? data.tienda : data;
+                    if (!tiendaBackup || !Array.isArray(tiendaBackup.inventario)) {
+                        return mostrarAviso('El archivo seleccionado no es un respaldo válido de GestorPro.', 'Respaldo Inválido');
+                    }
+                    const st = obtenerTiendaActiva();
+                    if (!st) return;
+                    st.inventario = tiendaBackup.inventario || [];
+                    st.ventas = tiendaBackup.ventas || [];
+                    st.deudas = tiendaBackup.deudas || [];
+                    st.deudasProveedores = tiendaBackup.deudasProveedores || [];
+                    st.presupuestos = tiendaBackup.presupuestos || [];
+                    st.turnosCaja = tiendaBackup.turnosCaja || [];
+                    st.finanzas = tiendaBackup.finanzas || [];
+                    if (tiendaBackup.saldos) st.saldos = tiendaBackup.saldos;
+                    if (tiendaBackup.tasaUsdLocal) st.tasaUsdLocal = tiendaBackup.tasaUsdLocal;
+                    guardarTodo({ syncCloud: true, syncUser: false });
+                    mostrarAviso('Respaldo restaurado correctamente en tu negocio actual.', 'Respaldo Restaurado');
+                } catch (_) {
+                    mostrarAviso('No se pudo leer el archivo JSON de respaldo.', 'Error de Lectura');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         }
 
         function exportarVentasCSV() {
