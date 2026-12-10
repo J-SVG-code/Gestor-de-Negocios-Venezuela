@@ -37,6 +37,35 @@
             }
         }
     </style>
+    <style id="gp-dark-mode-css">
+        body.gp-dark { background-color: #0f172a !important; color: #f1f5f9 !important; }
+        body.gp-dark .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+        body.gp-dark .bg-slate-50,
+        body.gp-dark .bg-slate-100 { background-color: #0f172a !important; color: #e2e8f0 !important; }
+        body.gp-dark .border-slate-100,
+        body.gp-dark .border-slate-200,
+        body.gp-dark .border-slate-300 { border-color: #334155 !important; }
+        body.gp-dark .text-slate-900,
+        body.gp-dark .text-slate-800,
+        body.gp-dark .text-slate-700 { color: #f1f5f9 !important; }
+        body.gp-dark .text-slate-600,
+        body.gp-dark .text-slate-500 { color: #94a3b8 !important; }
+        body.gp-dark input,
+        body.gp-dark select,
+        body.gp-dark textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+        body.gp-dark #bottom-nav,
+        body.gp-dark #side-drawer { background-color: #1e293b !important; border-color: #334155 !important; }
+        body.gp-dark .bg-blue-50,
+        body.gp-dark .bg-blue-50\/70 { background-color: #172554 !important; border-color: #1e40af !important; }
+        body.gp-dark .text-blue-950,
+        body.gp-dark .text-blue-900 { color: #bfdbfe !important; }
+        body.gp-dark .bg-amber-50,
+        body.gp-dark .bg-amber-50\/80 { background-color: #451a03 !important; border-color: #92400e !important; }
+        body.gp-dark .text-amber-950,
+        body.gp-dark .text-amber-900 { color: #fde68a !important; }
+        body.gp-dark .bg-emerald-50\/70 { background-color: #064e3b !important; border-color: #065f46 !important; }
+        body.gp-dark .text-emerald-950 { color: #a7f3d0 !important; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
 
@@ -786,7 +815,10 @@
                     <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" data-i18n="top_cash" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
                     <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" data-i18n="top_settings" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
                 </nav>
-                <button type="button" onclick="toggleMenuLateral(true)" aria-label="Menú" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex flex-col items-center justify-center gap-1 w-10 h-10 shrink-0">
+                <button type="button" id="btn-toggle-tema-header" onclick="alternarModoOscuro()" aria-label="Tema" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex items-center justify-center w-10 h-10 shrink-0 text-base">
+                    🌙
+                </button>
+                <button type="button" onclick="toggleMenuLateral(true)" aria-label="Menú" class="hidden lg:flex p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex-col items-center justify-center gap-1 w-10 h-10 shrink-0">
                     <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
                     <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
                     <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
@@ -1074,7 +1106,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                         <div>
                             <label data-i18n="inv_lbl_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
                             <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_optional" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
@@ -1083,11 +1115,7 @@
                             <label data-i18n="inv_lbl_min_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
                             <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_min_mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
                         </div>
-                        <label class="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
-                            <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded">
-                            <span data-i18n="inv_fav_pos">⭐ Fijar en Accesos Rápidos del POS</span>
-                        </label>
-                        <div>
+                        <div class="col-span-2">
                             <label data-i18n="inv_lbl_cat" class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
                             <input type="text" id="prod-categoria" list="gp-categorias-list" data-i18n-placeholder="ph_cat_ex" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
                             <datalist id="gp-categorias-list">
@@ -1100,6 +1128,10 @@
                                 <option value="Varios"></option>
                             </datalist>
                         </div>
+                        <label class="col-span-2 flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
+                            <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded shrink-0">
+                            <span data-i18n="inv_fav_pos">⭐ Fijar en Accesos Rápidos del POS</span>
+                        </label>
                     </div>
 
                     <button type="button" id="btn-toggle-inv-avanzado" onclick="toggleInvAvanzado()" data-i18n="btn_inv_more_opts" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-between transition">
@@ -1714,13 +1746,23 @@
                     </select>
                 </div>
 
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <h2 data-i18n="theme_title" class="text-xs font-extrabold text-slate-800">🌓 Apariencia (Claro / Oscuro)</h2>
+                        <p data-i18n="theme_desc" class="text-[11px] text-slate-500">Cambia entre modo claro y modo oscuro para trabajar de día o de noche.</p>
+                    </div>
+                    <button type="button" id="btn-toggle-tema-ajustes" onclick="alternarModoOscuro()" class="bg-slate-900 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">
+                        🌙 Oscuro
+                    </button>
+                </div>
+
                 <div id="owner-fx-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="fx_section_title" class="text-xs font-extrabold text-slate-800">💱 Tasa de Cambio (1 USD en Moneda Local / BCV)</h2>
                     <p data-i18n="fx_section_desc" class="text-[11px] text-slate-500">Define el precio de 1 USD en moneda local para calcular precios en Inventario, Ventas y suscripciones.</p>
-                    <div class="flex gap-2">
-                        <input type="number" step="0.01" id="input-tasa-usd" data-i18n-placeholder="ph_rate_ex" class="flex-1 p-2.5 text-xs border rounded-xl font-bold" placeholder="Ej. 45.00">
-                        <button type="button" onclick="consultarTasaBcvAutomatica()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">🔄 BCV</button>
-                        <button type="button" onclick="guardarTasaUsd()" data-i18n="btn_save" class="bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Guardar</button>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" step="0.01" id="input-tasa-usd" data-i18n-placeholder="ph_rate_ex" class="flex-1 min-w-0 p-2.5 text-xs border rounded-xl font-bold" placeholder="Ej. 45.00">
+                        <button type="button" onclick="consultarTasaBcvAutomatica()" class="bg-emerald-600 text-white px-2.5 py-2.5 rounded-xl text-xs font-bold shrink-0">🔄 BCV</button>
+                        <button type="button" onclick="guardarTasaUsd()" data-i18n="btn_save" class="bg-blue-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold shrink-0">Guardar</button>
                     </div>
                 </div>
 
@@ -2904,6 +2946,10 @@
                 pill_sync: "SYNC",
                 pill_offline: "SIN SEÑAL",
                 pill_pending: "PENDIENTE",
+                theme_title: "🌓 Apariencia (Claro / Oscuro)",
+                theme_desc: "Cambia entre modo claro y modo oscuro para trabajar de día o de noche.",
+                theme_to_dark: "🌙 Oscuro",
+                theme_to_light: "☀️ Claro",
                 pm_card: "💳 Tarjeta / Punto de Venta (Banco)",
                 pm_card_short: "💳 Tarjeta / Punto de Venta",
                 vr_title: "⚡ Venta Rápida (Sin Inventario)",
@@ -3349,6 +3395,10 @@
                 pill_sync: "SYNC",
                 pill_offline: "OFFLINE",
                 pill_pending: "PENDING",
+                theme_title: "🌓 Appearance (Light / Dark)",
+                theme_desc: "Switch between light and dark mode for day or night use.",
+                theme_to_dark: "🌙 Dark",
+                theme_to_light: "☀️ Light",
                 pm_card: "💳 Card / POS Terminal (Bank)",
                 pm_card_short: "💳 Card / POS Terminal",
                 vr_title: "⚡ Quick Sale (No Inventory)",
@@ -3794,6 +3844,10 @@
                 pill_sync: "SYNC",
                 pill_offline: "SEM SINAL",
                 pill_pending: "PENDENTE",
+                theme_title: "🌓 Aparência (Claro / Escuro)",
+                theme_desc: "Alterne entre o modo claro e escuro para trabalhar de dia ou de noite.",
+                theme_to_dark: "🌙 Escuro",
+                theme_to_light: "☀️ Claro",
                 pm_card: "💳 Cartão / Maquininha (Banco)",
                 pm_card_short: "💳 Cartão / Maquininha",
                 vr_title: "⚡ Venda Rápida (Sem Estoque)",
@@ -3868,6 +3922,21 @@
         let currentLang = localStorage.getItem('gp_lang') || (navigator.language || 'es').slice(0, 2);
         if (!['es', 'en', 'pt'].includes(currentLang)) currentLang = 'es';
 
+        function aplicarModoOscuro(oscuro) {
+            document.body.classList.toggle('gp-dark', Boolean(oscuro));
+            const dict = (typeof I18N !== 'undefined' && (I18N[currentLang] || I18N.es)) || {};
+            const btnH = document.getElementById('btn-toggle-tema-header');
+            const btnA = document.getElementById('btn-toggle-tema-ajustes');
+            if (btnH) btnH.innerText = oscuro ? '☀️' : '🌙';
+            if (btnA) btnA.innerText = oscuro ? (dict.theme_to_light || '☀️ Claro') : (dict.theme_to_dark || '🌙 Oscuro');
+        }
+
+        function alternarModoOscuro() {
+            const nuevo = !document.body.classList.contains('gp-dark');
+            localStorage.setItem('gp_theme', nuevo ? 'dark' : 'light');
+            aplicarModoOscuro(nuevo);
+        }
+
         function cambiarIdioma(lang) {
             currentLang = ['es', 'en', 'pt'].includes(lang) ? lang : 'es';
             localStorage.setItem('gp_lang', currentLang);
@@ -3898,6 +3967,7 @@
 
             if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
             if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
+            if (typeof aplicarModoOscuro === 'function') aplicarModoOscuro(localStorage.getItem('gp_theme') === 'dark');
             renderizarTodo();
         }
 
