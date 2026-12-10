@@ -249,6 +249,24 @@
                         <input type="number" step="0.001" min="0" id="edit-prod-stock" required class="w-full p-2 text-xs border rounded-xl">
                     </div>
                 </div>
+                <div class="grid grid-cols-2 gap-2 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200">
+                    <div>
+                        <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Precio al Mayor (USD)</label>
+                        <input type="number" step="0.01" min="0" id="edit-prod-mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="0.00 (Opcional)">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Mínimo uds p/ Mayor</label>
+                        <input type="number" step="1" min="0" id="edit-prod-min-mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Uds por Bulto/Caja</label>
+                        <input type="number" step="1" min="1" id="edit-prod-bulto" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="1">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Categoría</label>
+                        <input type="text" id="edit-prod-categoria" list="gp-categorias-list" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
+                    </div>
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label data-i18n="lbl_expiry" class="block text-[11px] font-bold text-slate-600 mb-1">Caducidad</label>
@@ -268,6 +286,30 @@
                     <button type="submit" data-i18n="btn_save_changes" class="flex-1 bg-blue-800 text-white font-bold py-2.5 rounded-xl text-xs">Guardar Cambios</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ETIQUETAS DE PRODUCTOS ==================== -->
+    <div id="modal-etiquetas" class="fixed inset-0 bg-slate-900/75 z-[78] flex items-center justify-center p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 my-auto">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-sm font-extrabold text-slate-900">🏷️ Imprimir Etiquetas de Productos</h3>
+                <button type="button" onclick="cerrarModalEtiquetas()" class="text-slate-500 font-bold px-2">✕</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+                <select id="etiq-moneda" class="p-2 border rounded-xl bg-slate-50 font-bold text-xs flex-1">
+                    <option value="ambas">Bs. + USD</option>
+                    <option value="local">Solo Moneda Local (Bs.)</option>
+                    <option value="usd">Solo Dólares (USD)</option>
+                </select>
+                <button type="button" onclick="toggleTodasEtiquetas(true)" class="px-2.5 py-2 bg-blue-50 text-blue-900 rounded-xl font-bold text-[11px]">Todas</button>
+                <button type="button" onclick="toggleTodasEtiquetas(false)" class="px-2.5 py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-[11px]">Ninguna</button>
+            </div>
+            <div id="etiq-lista-productos" class="max-h-60 overflow-y-auto space-y-1.5 border rounded-xl p-2 bg-slate-50 text-xs"></div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="cerrarModalEtiquetas()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                <button type="button" onclick="imprimirEtiquetasSeleccionadas()" class="flex-1 bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs">🖨️ Imprimir Etiquetas</button>
+            </div>
         </div>
     </div>
 
@@ -559,6 +601,36 @@
             <button type="button" onclick="iniciarSesionCorreo()" data-i18n="btn_login" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl text-sm mt-6 shadow-md">Iniciar Sesión</button>
         </div>
 
+        <div id="auth-step-device-code" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
+            <div class="space-y-4">
+                <button type="button" onclick="cancelarCodigoCambioDispositivo()" class="text-slate-700 font-bold text-lg">←</button>
+                <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-2">
+                    <div class="text-2xl">🔐</div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Verificación de Nuevo Dispositivo</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Esta cuenta ya está abierta en otro dispositivo. Enviamos un código de confirmación de 6 dígitos a
+                        <b id="device-code-email" class="text-slate-900"></b> para confirmar que eres tú y desvincular el dispositivo anterior.
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Código de Confirmación (6 dígitos)</label>
+                    <input type="text" id="device-code-input" inputmode="numeric" maxlength="6" placeholder="000000"
+                        class="w-full p-3.5 text-center text-xl font-black tracking-[0.35em] border-2 border-slate-300 rounded-xl bg-white">
+                </div>
+                <button type="button" onclick="reenviarCodigoCambioDispositivo()" class="text-xs font-bold text-blue-700 underline">
+                    🔄 Reenviar código al correo
+                </button>
+            </div>
+            <div class="space-y-2 mt-6">
+                <button type="button" onclick="verificarCodigoCambioDispositivo()" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">
+                    ✅ Verificar y Abrir Cuenta Aquí
+                </button>
+                <button type="button" onclick="cancelarCodigoCambioDispositivo()" class="w-full bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl text-xs">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+
         <div id="auth-step-recover" class="max-w-lg w-full mx-auto px-6 pb-8 hidden flex-1 flex flex-col justify-between">
             <div class="space-y-4">
                 <button type="button" onclick="irPasoAuth('login')" class="text-slate-700 font-bold text-lg">←</button>
@@ -747,6 +819,41 @@
                             </div>
                         </div>
 
+                        <div id="inicio-bloque-equilibrio" class="bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-bold text-emerald-200">⚖️ Punto de Equilibrio e Indicadores</span>
+                                <span id="res-margen-pct" class="text-[10px] font-black bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full">Margen: 0%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-200">Ticket promedio:</span>
+                                <span id="res-ticket-promedio" class="font-bold">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-200">Gastos fijos (periodo):</span>
+                                <span id="res-gastos-fijos" class="font-bold text-amber-200">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-blue-200">Meta equilibrio:</span>
+                                <span id="res-punto-equilibrio" class="font-black text-amber-300">$0.00</span>
+                            </div>
+                            <div class="w-full bg-black/30 h-2 rounded-full overflow-hidden mt-1">
+                                <div id="res-equilibrio-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width:0%"></div>
+                            </div>
+                            <p id="res-equilibrio-estado" class="text-[10px] text-blue-100">Registra gastos fijos en Caja para calcular tu meta.</p>
+                        </div>
+
+                        <div id="inicio-bloque-equilibrio-lock" class="hidden bg-white/10 p-3 rounded-xl text-xs border border-amber-300/40">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <p class="font-bold text-amber-200">🔒 Punto de Equilibrio e Indicadores</p>
+                                    <p class="text-[10px] text-white/80">Disponible desde el Plan 2 - Negocio ($10/mes).</p>
+                                </div>
+                                <button type="button" onclick="navegarSeccion('suscripcion')" class="bg-amber-400 text-slate-900 px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">
+                                    Mejorar
+                                </button>
+                            </div>
+                        </div>
+
                         <div id="inicio-bloque-ubicacion-dinero" class="bg-black/20 p-3 rounded-xl space-y-1.5 text-xs">
                             <p data-i18n="lbl_money_location" class="text-[11px] font-bold text-amber-300">💼 Ubicación Exacta del Dinero Disponible:</p>
                             <div class="flex justify-between"><span data-i18n="lbl_cash_local">💵 Efectivo Moneda Local:</span> <span id="res-caja-local" class="font-bold">0.00</span></div>
@@ -804,6 +911,16 @@
                         <button type="button" onclick="generarReportePDF()" data-i18n="btn_download_pdf" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-red-700 transition shadow">
                             📥 Descargar Reporte PDF Completo
                         </button>
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <p class="text-[11px] font-bold text-slate-700">📊 Exportar Detalle de Ventas (Excel / CSV)</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="date" id="rep-fecha-desde" class="p-1.5 text-xs border rounded-xl bg-slate-50">
+                                <input type="date" id="rep-fecha-hasta" class="p-1.5 text-xs border rounded-xl bg-slate-50">
+                            </div>
+                            <button type="button" onclick="exportarVentasCSV()" class="w-full bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs hover:bg-emerald-800 transition">
+                                📥 Exportar Ventas a CSV / Excel
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -850,6 +967,14 @@
                                 <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                                 <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                             </select>
+                            <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 Fecha Límite de Pago al Proveedor (Opcional)</label>
+                            <input type="date" id="prod-prov-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
+                        </div>
+                    </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 Fecha Límite de Pago al Proveedor (Opcional)</label>
+                            <input type="date" id="prod-prov-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
                         </div>
                     </div>
                 </div>
@@ -870,6 +995,22 @@
                         </div>
                     </div>
 
+                    <div class="bg-indigo-50/70 border border-indigo-200 p-2.5 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 cursor-pointer">
+                                <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); calcularPreviewProducto();" class="w-4 h-4 rounded">
+                                <span>📦 Comprado por Bulto / Caja</span>
+                            </label>
+                            <div id="box-prod-unidades-bulto" class="hidden flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold text-indigo-900">Uds/bulto:</span>
+                                <input type="number" id="prod-unidades-bulto" min="1" step="1" value="12" oninput="calcularPreviewProducto()" class="w-16 p-1 text-xs border rounded-lg bg-white font-black text-center">
+                            </div>
+                        </div>
+                        <p id="hint-modo-bulto" class="hidden text-[10px] text-indigo-800 font-semibold">
+                            Ingresa abajo el <b>costo del bulto</b>, el <b>precio venta al detal (por unidad)</b> y la <b>cantidad de bultos</b>. El sistema calculará el stock y costo unitario automáticamente.
+                        </p>
+                    </div>
+
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label id="lbl-prod-compra-dyn" data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Compra *</label>
@@ -882,6 +1023,30 @@
                         <div>
                             <label id="lbl-prod-stock-dyn" data-i18n="lbl_qty_req" class="block text-[11px] font-bold text-slate-600 mb-1">Cantidad *</label>
                             <input type="number" step="0.001" min="0.001" id="prod-stock" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
+                            <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
+                            <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
+                            <input type="text" id="prod-categoria" list="gp-categorias-list" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
+                            <datalist id="gp-categorias-list">
+                                <option value="Víveres"></option>
+                                <option value="Bebidas"></option>
+                                <option value="Limpieza"></option>
+                                <option value="Charcutería"></option>
+                                <option value="Ferretería"></option>
+                                <option value="Farmacia"></option>
+                                <option value="Varios"></option>
+                            </datalist>
                         </div>
                     </div>
 
@@ -967,9 +1132,13 @@
                 <div class="space-y-2">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h2 class="text-xs font-extrabold text-slate-800"><span data-i18n="inv_list_title">📋 Inventario Actual</span> (<span id="inv-count">0</span>)</h2>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="abrirModalEtiquetas()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-900">🏷️ Etiquetas</button>
                             <button type="button" id="btn-filtro-stock-bajo" onclick="toggleFiltroStockBajo()" data-i18n="btn_low_stock" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-amber-300 bg-amber-50 text-amber-900">⚠️ Stock ≤15</button>
-                            <input type="text" id="inv-search" oninput="limiteInvMostrados=15; renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-36 md:w-48" placeholder="🔍">
+                            <select id="inv-cat-filter" onchange="limiteInvMostrados=15; renderInventario()" class="p-1.5 text-[11px] border rounded-lg bg-white font-bold text-slate-700">
+                                <option value="">Todas las categorías</option>
+                            </select>
+                            <input type="text" id="inv-search" oninput="limiteInvMostrados=15; renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-32 md:w-44" placeholder="🔍">
                         </div>
                     </div>
                     <div id="lista-inventario" class="space-y-2"></div>
@@ -1059,7 +1228,12 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-200 space-y-1 text-xs">
+                            <div class="flex items-center justify-between gap-2 pb-1">
+                                <label class="font-bold text-slate-700">🏷️ Descuento (%):</label>
+                                <input type="number" step="0.5" min="0" max="100" id="venta-descuento-pct" value="0" oninput="calcularTotalesVentaUI()" class="w-20 p-1 text-xs border rounded-lg bg-white font-bold text-right" placeholder="0">
+                            </div>
                             <div class="flex justify-between"><span data-i18n="lbl_subtotal">Subtotal (Moneda Local):</span> <span id="venta-subtotal-txt" class="font-bold">Bs. 0.00</span></div>
+                            <div id="venta-desc-row" class="hidden flex justify-between text-rose-700"><span>Descuento aplicado:</span> <span id="venta-desc-txt" class="font-bold">-Bs. 0.00</span></div>
                             <div class="flex justify-between"><span data-i18n="lbl_iva_applied">IVA aplicado:</span> <span id="venta-iva-txt" class="font-bold text-blue-700">Bs. 0.00</span></div>
                             <div class="flex justify-between text-sm font-black text-slate-900 border-t border-slate-200 pt-1"><span data-i18n="lbl_total_to_pay">Total a Pagar:</span> <span id="venta-total-txt">Bs. 0.00</span></div>
                             <div class="flex justify-between text-[11px] text-emerald-700 font-bold"><span data-i18n="lbl_equiv_usd">Equivalente aprox. en USD:</span> <span id="venta-equiv-usd">$0.00</span></div>
@@ -1126,6 +1300,9 @@
                     </div>
 
                     <button type="submit" data-i18n="btn_process_sale" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs hover:bg-emerald-700 transition shadow">Procesar Operación</button>
+                    <button type="button" onclick="guardarComoPresupuesto()" class="w-full bg-indigo-50 text-indigo-950 border border-indigo-200 font-bold py-2.5 rounded-xl text-xs hover:bg-indigo-100 transition">
+                        📋 Guardar como Presupuesto / Cotización (No descuenta stock)
+                    </button>
                 </form>
             </div>
 
@@ -1139,6 +1316,11 @@
                     <div id="lista-deudas" class="space-y-2"></div>
                 </div>
 
+                <div id="box-presupuestos-ventas" class="space-y-2 hidden">
+                    <h2 class="text-xs font-extrabold text-indigo-950">📋 Presupuestos / Cotizaciones Guardados</h2>
+                    <div id="lista-presupuestos" class="space-y-2"></div>
+                </div>
+
                 <div class="space-y-2">
                     <h2 data-i18n="recent_ops_title" class="text-xs font-extrabold text-slate-800">🧾 Últimas Operaciones y Tickets</h2>
                     <div id="lista-ventas" class="space-y-2"></div>
@@ -1149,6 +1331,32 @@
         <!-- ==================== SECCIÓN 4: CAJA MULTIMONEDA, NÓMINA Y DAÑADOS ==================== -->
         <section id="sec-caja" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
             <div class="space-y-4">
+                <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2.5">
+                    <div class="flex justify-between items-center gap-2">
+                        <h2 class="text-xs font-extrabold text-blue-950">🏪 Control de Caja / Turno Activo</h2>
+                        <span id="turno-estado-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">SIN TURNO</span>
+                    </div>
+                    <div id="turno-abrir-box" class="space-y-2 text-xs">
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" id="turno-nombre-caja" class="col-span-1 p-2 text-xs border rounded-xl" placeholder="Caja 1 / Cajero">
+                            <input type="number" step="0.01" id="turno-base-local" class="p-2 text-xs border rounded-xl" placeholder="Base Bs.">
+                            <input type="number" step="0.01" id="turno-base-usd" class="p-2 text-xs border rounded-xl" placeholder="Base USD">
+                        </div>
+                        <button type="button" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2 rounded-xl text-xs hover:bg-blue-800 transition">
+                            🔓 Abrir Turno de Caja
+                        </button>
+                    </div>
+                    <div id="turno-activo-box" class="hidden space-y-2 text-xs">
+                        <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold"></p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" step="0.01" id="turno-conteo-local" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado Bs.">
+                            <input type="number" step="0.01" id="turno-conteo-usd" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado USD">
+                        </div>
+                        <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2 rounded-xl text-xs hover:bg-amber-700 transition">
+                            🔒 Cerrar Turno y Guardar Arqueo
+                        </button>
+                    </div>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-center">
                         <p data-i18n="lbl_local" class="text-[10px] font-bold text-slate-500">💵 Local</p>
@@ -1183,7 +1391,7 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label data-i18n="lbl_move_type" class="block text-[11px] font-bold text-slate-600 mb-1">Tipo de Movimiento *</label>
-                                <select id="cap-tipo" class="w-full p-2.5 text-xs border rounded-xl bg-white">
+                                <select id="cap-tipo" onchange="toggleClasificacionGastoCaja(this.value)" class="w-full p-2.5 text-xs border rounded-xl bg-white">
                                     <option value="ingreso" data-i18n="move_inject">➕ Inyectar Dinero Extra</option>
                                     <option value="empleado" data-i18n="move_employee">👤 Pago a Empleado</option>
                                     <option value="jefe" data-i18n="move_boss">👑 Pago del Jefe</option>
@@ -1198,6 +1406,13 @@
                                     <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                                 </select>
                             </div>
+                        </div>
+                        <div id="box-cap-clasificacion" class="hidden">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tipo de Gasto (para Punto de Equilibrio)</label>
+                            <select id="cap-clasificacion" class="w-full p-2 text-xs border rounded-xl bg-slate-50 font-bold">
+                                <option value="variable">🔄 Gasto Variable (eventual / operativo)</option>
+                                <option value="fijo">📌 Gasto Fijo (alquiler, luz, internet, nómina fija)</option>
+                            </select>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -1704,6 +1919,23 @@
             if (unsubscribeJoinRequests) { try { unsubscribeJoinRequests(); } catch (_) {} unsubscribeJoinRequests = null; }
             if (unsubscribeMyJoinRequest) { try { unsubscribeMyJoinRequest(); } catch (_) {} unsubscribeMyJoinRequest = null; }
             if (unsubscribeUserSession) { try { unsubscribeUserSession(); } catch (_) {} unsubscribeUserSession = null; }
+        };
+
+        window.enviarCodigoCambioDispositivoNube = async function(email, code, newDeviceId) {
+            if (!navigator.onLine || !email || !code) return false;
+            try {
+                await addDoc(collection(db, "mail"), {
+                    to: [email],
+                    message: {
+                        subject: `GestorPro: Código de verificación (${code}) para nuevo dispositivo`,
+                        text: `Hola,\n\nDetectamos un intento de iniciar sesión en GestorPro desde un nuevo dispositivo (${newDeviceId || 'nuevo equipo'}).\n\nTu código de confirmación es: ${code}\n\nEste código vence en 10 minutos. Al ingresarlo, se cerrará automáticamente la sesión en el dispositivo anterior.\n\nSi no fuiste tú, cambia tu contraseña de inmediato.`
+                    },
+                    createdAt: serverTimestamp()
+                });
+                return true;
+            } catch (_) {
+                return false;
+            }
         };
 
         window.reclamarSesionUnicaNube = async function(uid, sessionToken, deviceId) {
@@ -3770,7 +4002,7 @@
                 precioBase: 6,
                 maxEmpleadosBase: 0,
                 maxSocios: 0,
-                descripcion: '1 usuario (Dueño) • Nube y todas las funciones activas'
+                descripcion: '1 usuario (Dueño) • Inventario al mayor/bulto, POS, Fiados y Cuentas por Pagar'
             },
             plan2: {
                 id: 'plan2',
@@ -3778,7 +4010,7 @@
                 precioBase: 10,
                 maxEmpleadosBase: 2,
                 maxSocios: 0,
-                descripcion: 'Dueño + hasta 2 Empleados (permisos configurables) • Nube activa'
+                descripcion: 'Dueño + 2 Empleados • + Multicajas/Turnos, Punto de Equilibrio, Presupuestos, Etiquetas y CSV'
             },
             plan3: {
                 id: 'plan3',
@@ -3786,9 +4018,22 @@
                 precioBase: 23,
                 maxEmpleadosBase: 6,
                 maxSocios: 2,
-                descripcion: 'Dueño + hasta 2 Socios + hasta 6 Empleados • Nube activa'
+                descripcion: 'Dueño + hasta 2 Socios + hasta 6 Empleados • Todas las funciones empresariales'
             }
         };
+
+        function tieneAccesoPlan2Plus(st) {
+            const cfg = obtenerConfigPlanNegocio(st);
+            return cfg.planId === 'plan2' || cfg.planId === 'plan3';
+        }
+
+        function mostrarAvisoPlan2(nombreFuncion) {
+            mostrarAviso(
+                `"${nombreFuncion}" está disponible desde el Plan 2 - Negocio ($10/mes) y Plan 3 - Empresa ($23/mes). Mejora tu plan en la sección Suscripción para desbloquearlo.`,
+                'Función Plan 2+'
+            );
+            return false;
+        }
 
         function obtenerPermisosPorDefectoRol(role) {
             if (role === 'empleado') {
@@ -3997,6 +4242,9 @@
                 ventas: [],
                 deudas: [],
                 deudasProveedores: [],
+                presupuestos: [],
+                turnosCaja: [],
+                turnoActivo: null,
                 finanzas: [],
                 alertasConfirmadas: [],
                 equipo: []
@@ -4029,6 +4277,8 @@
                     if (m.role === 'encargado') m.role = 'empleado';
                 });
                 if (!st.deudasProveedores) st.deudasProveedores = [];
+                if (!st.presupuestos) st.presupuestos = [];
+                if (!st.turnosCaja) st.turnosCaja = [];
                 if (!st.memberUids) st.memberUids = st.ownerUid ? [st.ownerUid] : [];
                 if (!st.alertasConfirmadas) st.alertasConfirmadas = [];
                 if (!st.tasaUsdLocal || Number(st.tasaUsdLocal) <= 0) st.tasaUsdLocal = 1;
@@ -4693,7 +4943,7 @@
         let pendingReg = {};
 
         function irPasoAuth(step) {
-            ['welcome', 'register-1', 'verify-email', 'register-2', 'login', 'recover', 'qr-waiting'].forEach(s => {
+            ['welcome', 'register-1', 'verify-email', 'register-2', 'login', 'device-code', 'recover', 'qr-waiting'].forEach(s => {
                 const el = document.getElementById('auth-step-' + s);
                 if (el) el.classList.add('hidden');
             });
@@ -5336,12 +5586,84 @@
                     return;
                 }
 
+                const otroDispositivoActivo = Boolean(
+                    remoteProfile &&
+                    remoteProfile.activeDeviceId &&
+                    remoteProfile.activeSessionToken &&
+                    remoteProfile.activeDeviceId !== deviceSession.deviceId
+                );
+
+                if (otroDispositivoActivo) {
+                    const codigo6 = String(Math.floor(100000 + Math.random() * 900000));
+                    window.pendingDeviceSwitch = {
+                        uid,
+                        email,
+                        code: codigo6,
+                        expiresAt: Date.now() + (10 * 60 * 1000)
+                    };
+                    if (typeof window.enviarCodigoCambioDispositivoNube === 'function') {
+                        await window.enviarCodigoCambioDispositivoNube(email, codigo6, deviceSession.deviceId);
+                    }
+                    const emailEl = document.getElementById('device-code-email');
+                    const inputEl = document.getElementById('device-code-input');
+                    if (emailEl) emailEl.innerText = email;
+                    if (inputEl) inputEl.value = '';
+                    irPasoAuth('device-code');
+                    return;
+                }
+
                 await reclamarSesionUnicaLocalYNube(uid);
                 guardarTodo({ syncCloud: true, syncUser: true });
                 await entrarAppPrincipal();
             } catch (err) {
                 mostrarAviso('Correo o contraseña incorrectos, o no hay acceso a internet.', 'Error de Acceso');
             }
+        }
+
+        async function verificarCodigoCambioDispositivo() {
+            const p = window.pendingDeviceSwitch;
+            const ingresado = (document.getElementById('device-code-input')?.value || '').trim();
+            if (!p) {
+                irPasoAuth('login');
+                return mostrarAviso('La solicitud de verificación expiró. Inicia sesión nuevamente.', 'Verificación');
+            }
+            if (Date.now() > p.expiresAt) {
+                return mostrarAviso('El código venció (10 minutos). Presiona "Reenviar código al correo" para recibir uno nuevo.', 'Código Vencido');
+            }
+            if (!ingresado || ingresado !== p.code) {
+                return mostrarAviso('El código ingresado no es correcto. Revisa tu correo electrónico e inténtalo de nuevo.', 'Código Incorrecto');
+            }
+            const uid = p.uid;
+            window.pendingDeviceSwitch = null;
+            await reclamarSesionUnicaLocalYNube(uid);
+            guardarTodo({ syncCloud: true, syncUser: true });
+            await entrarAppPrincipal();
+            mostrarAviso('Dispositivo verificado. Se cerró la sesión en el equipo anterior.', 'Sesión Iniciada');
+        }
+
+        async function reenviarCodigoCambioDispositivo() {
+            const p = window.pendingDeviceSwitch;
+            if (!p) return irPasoAuth('login');
+            if (!navigator.onLine) {
+                return mostrarAviso('Conéctate a internet para reenviar el código.', 'Sin Conexión');
+            }
+            p.code = String(Math.floor(100000 + Math.random() * 900000));
+            p.expiresAt = Date.now() + (10 * 60 * 1000);
+            if (typeof window.enviarCodigoCambioDispositivoNube === 'function') {
+                await window.enviarCodigoCambioDispositivoNube(p.email, p.code, deviceSession.deviceId);
+            }
+            mostrarAviso(`Enviamos un nuevo código de 6 dígitos a ${p.email}.`, 'Código Reenviado');
+        }
+
+        async function cancelarCodigoCambioDispositivo() {
+            window.pendingDeviceSwitch = null;
+            if (typeof window.cerrarSesionFirebaseReal === 'function') {
+                try { await window.cerrarSesionFirebaseReal(); } catch (_) {}
+            }
+            currentUser = null;
+            stores = [];
+            activeStoreId = '';
+            irPasoAuth('login');
         }
 
         async function enviarCodigoRecuperacion() {
@@ -5804,11 +6126,16 @@
             }
             box.classList.remove('hidden');
 
-            const compraUsd = moneda === 'usd' ? compraRaw : (compraRaw / tasa);
+            const modoBulto = document.getElementById('prod-modo-bulto') && document.getElementById('prod-modo-bulto').checked;
+            const udsBulto = modoBulto ? Math.max(1, parseInt(document.getElementById('prod-unidades-bulto').value || 1, 10) || 1) : 1;
+            const stockReal = redondearCantidad(stock * udsBulto);
+            const compraUnitRaw = modoBulto ? (compraRaw / udsBulto) : compraRaw;
+
+            const compraUsd = moneda === 'usd' ? compraUnitRaw : (compraUnitRaw / tasa);
             const ventaUsd = moneda === 'usd' ? ventaRaw : (ventaRaw / tasa);
             const extras = obtenerGastosExtrasIngresados(st);
-            const invTotalUsd = (compraUsd * stock) + extras.totalUsd;
-            const ventaEstUsd = ventaUsd * stock;
+            const invTotalUsd = (compraUsd * stockReal) + extras.totalUsd;
+            const ventaEstUsd = ventaUsd * stockReal;
             const ganEstUsd = ventaEstUsd - invTotalUsd;
 
             document.getElementById('prev-local-unit').innerText = `${formatearLocal(ventaUsd, st)} (${formatearUsd(ventaUsd)})`;
@@ -5871,17 +6198,24 @@
             const tasa = obtenerTasaActual(st);
             const barcode = document.getElementById('prod-barcode').value.trim();
             const nombre = document.getElementById('prod-nombre').value.trim();
+            const modoBulto = document.getElementById('prod-modo-bulto') && document.getElementById('prod-modo-bulto').checked;
+            const udsBulto = Math.max(1, parseInt((document.getElementById('prod-unidades-bulto') && document.getElementById('prod-unidades-bulto').value) || 1, 10) || 1);
             const compraRaw = parseFloat(document.getElementById('prod-compra').value);
             const ventaRaw = parseFloat(document.getElementById('prod-venta').value);
-            const stock = redondearCantidad(document.getElementById('prod-stock').value);
+            const stockIngresado = redondearCantidad(document.getElementById('prod-stock').value);
+            const stock = modoBulto ? redondearCantidad(stockIngresado * udsBulto) : stockIngresado;
+            const precioMayorRaw = parseFloat((document.getElementById('prod-precio-mayor') && document.getElementById('prod-precio-mayor').value) || 0) || 0;
+            const minimoMayor = Math.max(0, parseInt((document.getElementById('prod-min-mayor') && document.getElementById('prod-min-mayor').value) || 0, 10) || 0);
+            const categoria = ((document.getElementById('prod-categoria') && document.getElementById('prod-categoria').value) || '').trim();
             const unidadVenta = (document.getElementById('prod-unidad') && document.getElementById('prod-unidad').value) || 'unidad';
             const caducidad = document.getElementById('prod-caducidad').value;
             const proveedor = document.getElementById('prod-proveedor').value.trim();
             const provTel = document.getElementById('prod-prov-tel').value.trim();
+            const provFechaPago = (document.getElementById('prod-prov-fecha-pago') && document.getElementById('prod-prov-fecha-pago').value) || '';
             const seguirProveedor = document.getElementById('prod-seguir-proveedor').checked;
             const origenPago = document.getElementById('prod-origen-pago').value;
 
-            if (!nombre || isNaN(compraRaw) || isNaN(ventaRaw) || isNaN(stock) || stock <= 0) {
+            if (!nombre || isNaN(compraRaw) || isNaN(ventaRaw) || isNaN(stockIngresado) || stockIngresado <= 0) {
                 return mostrarAviso('Completa nombre, precio de compra, precio de venta y cantidad válida.', 'Datos Incompletos');
             }
 
@@ -5889,8 +6223,10 @@
                 return mostrarAviso('Para registrar una compra fiada a proveedor debes indicar el nombre del proveedor.', 'Proveedor Requerido');
             }
 
-            const precioCompraUsd = moneda === 'usd' ? compraRaw : (compraRaw / tasa);
+            const compraUnitRaw = modoBulto ? (compraRaw / udsBulto) : compraRaw;
+            const precioCompraUsd = moneda === 'usd' ? compraUnitRaw : (compraUnitRaw / tasa);
             const precioVentaUsd = moneda === 'usd' ? ventaRaw : (ventaRaw / tasa);
+            const precioMayorUsd = precioMayorRaw > 0 ? (moneda === 'usd' ? precioMayorRaw : (precioMayorRaw / tasa)) : 0;
             const extras = obtenerGastosExtrasIngresados(st);
             const costoTotalCompraUsd = (precioCompraUsd * stock) + extras.totalUsd;
             const costoUnitarioRealUsd = costoTotalCompraUsd / stock;
@@ -5927,9 +6263,10 @@
                         id: 'PROV-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
                         proveedor: proveedor,
                         telefono: provTel,
-                        producto: `${nombre} (x${stock})`,
+                        producto: `${nombre} (x${stock}${modoBulto ? ' · ' + stockIngresado + ' bulto(s)' : ''})`,
                         montoTotalUsd: costoTotalCompraUsd,
                         pendienteUsd: deudaPendienteUsd,
+                        fechaPago: provFechaPago,
                         fecha: Date.now(),
                         abonos: abonoInicialUsd > 0 ? [{ montoUsd: abonoInicialUsd, cuenta: cuentaAbono, fecha: Date.now() }] : []
                     });
@@ -5966,6 +6303,10 @@
                 existente.precioCompraUsd = (invAnterior + costoTotalCompraUsd) / nuevoStockTotal;
                 existente.precioVentaUsd = precioVentaUsd;
                 existente.unidadVenta = unidadVenta;
+                if (precioMayorUsd > 0) existente.precioMayorUsd = precioMayorUsd;
+                if (minimoMayor > 0) existente.minimoMayor = minimoMayor;
+                if (modoBulto && udsBulto > 1) existente.unidadesPorBulto = udsBulto;
+                if (categoria) existente.categoria = categoria;
                 if (barcode) existente.barcode = barcode;
                 if (caducidad) existente.caducidad = caducidad;
                 if (proveedor) existente.proveedor = proveedor;
@@ -5980,6 +6321,10 @@
                     unidadVenta,
                     precioCompraUsd: costoUnitarioRealUsd,
                     precioVentaUsd,
+                    precioMayorUsd,
+                    minimoMayor: precioMayorUsd > 0 ? (minimoMayor || 6) : 0,
+                    unidadesPorBulto: modoBulto ? udsBulto : 1,
+                    categoria,
                     stock,
                     caducidad,
                     proveedor,
@@ -6012,6 +6357,8 @@
             document.getElementById('prod-stock').value = '';
             document.getElementById('prod-caducidad').value = '';
             document.getElementById('prod-abono-proveedor').value = '0';
+            if (document.getElementById('prod-precio-mayor')) document.getElementById('prod-precio-mayor').value = '';
+            if (document.getElementById('prod-prov-fecha-pago')) document.getElementById('prod-prov-fecha-pago').value = '';
             if (!seguirProveedor) {
                 document.getElementById('prod-proveedor').value = '';
                 document.getElementById('prod-prov-tel').value = '';
@@ -6125,6 +6472,7 @@
                         <p class="font-extrabold text-slate-900 truncate">🚚 ${dp.proveedor}</p>
                         <p class="text-[11px] text-slate-600 truncate">${dp.producto}${dp.telefono ? ' • 📞 ' + dp.telefono : ''}</p>
                         <p class="text-[11px] font-black text-red-700 mt-0.5">Debe: ${formatearUsd(dp.pendienteUsd)} (${formatearLocal(dp.pendienteUsd, st)})</p>
+                        ${dp.fechaPago ? `<p class="text-[10px] font-bold text-amber-900">📅 Vence: ${dp.fechaPago}</p>` : ''}
                     </div>
                     <button type="button" onclick="abrirModalPagoProveedor('${dp.id}')" class="bg-blue-900 text-white px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 hover:bg-blue-800">
                         Abonar
@@ -6228,13 +6576,21 @@
             if (!st) return;
             const perms = obtenerPermisosEfectivosUsuario(st);
             const verPrecios = deviceSession.role === 'dueno' || perms.inventario;
+            const catSel = document.getElementById('inv-cat-filter');
+            const catVal = catSel ? catSel.value : '';
+            if (catSel) {
+                const cats = Array.from(new Set((st.inventario || []).map(p => (p.categoria || '').trim()).filter(Boolean))).sort();
+                catSel.innerHTML = `<option value="">Todas las categorías</option>` + cats.map(c => `<option value="${escaparHtmlSeguro(c)}" ${c === catVal ? 'selected' : ''}>${escaparHtmlSeguro(c)}</option>`).join('');
+            }
             const items = (st.inventario || []).filter(p => {
                 const matchText = !q ||
                     p.nombre.toLowerCase().includes(q) ||
                     (p.barcode && p.barcode.toLowerCase().includes(q)) ||
-                    (p.proveedor && p.proveedor.toLowerCase().includes(q));
+                    (p.proveedor && p.proveedor.toLowerCase().includes(q)) ||
+                    (p.categoria && p.categoria.toLowerCase().includes(q));
                 const matchLow = !filtroStockBajoActivo || (redondearCantidad(p.stock) || 0) <= 15;
-                return matchText && matchLow;
+                const matchCat = !catVal || (p.categoria || '').trim() === catVal;
+                return matchText && matchLow && matchCat;
             });
             if (count) count.innerText = items.length;
             if (!lista) return;
@@ -6268,6 +6624,9 @@
                 }
                 const cadTxt = p.caducidad ? `<span class="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-semibold">Cad: ${p.caducidad}</span>` : '';
                 const provTxt = p.proveedor ? `<span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">🚚 ${p.proveedor}${p.provTel ? ' • ' + p.provTel : ''}</span>` : '';
+                const mayorTxt = (p.precioMayorUsd && p.precioMayorUsd > 0) ? `<span class="text-[10px] bg-indigo-50 text-indigo-900 px-2 py-0.5 rounded font-bold">Mayor: ${formatearLocal(p.precioMayorUsd, st)} (≥${p.minimoMayor || 1})</span>` : '';
+                const bultoTxt = (p.unidadesPorBulto && p.unidadesPorBulto > 1) ? `<span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded font-bold">📦 ${p.unidadesPorBulto} uds/bulto</span>` : '';
+                const catTxt = p.categoria ? `<span class="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-bold">${escaparHtmlSeguro(p.categoria)}</span>` : '';
                 const unidadP = p.unidadVenta || 'unidad';
                 const uCorta = obtenerUnidadCorta(unidadP);
                 const sufPrecio = (unidadP === 'kg' || unidadP === 'lt') ? ` / ${uCorta}` : '';
@@ -6284,10 +6643,11 @@
                                 <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}${badgePeso}</p>
                                 <p class="text-[10px] font-mono text-slate-400">${p.barcode || (dInv.dyn_no_code || 'Sin código')} • Stock: <b class="text-slate-800">${formatearCantidadUnidad(p.stock, unidadP)}</b></p>
                                 ${preciosHtml}
-                                <div class="flex flex-wrap gap-1 mt-1">${cadTxt}${provTxt}</div>
+                                <div class="flex flex-wrap gap-1 mt-1">${catTxt}${mayorTxt}${bultoTxt}${cadTxt}${provTxt}</div>
                             </div>
                         </div>
                         <div class="flex flex-col gap-1 shrink-0">
+                            <button type="button" onclick="abrirModalEtiquetas('${p.id}')" class="bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg text-[11px] font-bold" title="Imprimir etiqueta">🏷️</button>
                             <button type="button" onclick="abrirModalEditarProducto('${p.id}')" class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">✏️</button>
                             <button type="button" onclick="eliminarProducto('${p.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-[11px] font-bold">🗑️</button>
                         </div>
@@ -6313,6 +6673,10 @@
             document.getElementById('edit-prod-caducidad').value = p.caducidad || '';
             document.getElementById('edit-prod-proveedor').value = p.proveedor || '';
             document.getElementById('edit-prod-prov-tel').value = p.provTel || '';
+            if (document.getElementById('edit-prod-mayor')) document.getElementById('edit-prod-mayor').value = p.precioMayorUsd || '';
+            if (document.getElementById('edit-prod-min-mayor')) document.getElementById('edit-prod-min-mayor').value = p.minimoMayor || '';
+            if (document.getElementById('edit-prod-bulto')) document.getElementById('edit-prod-bulto').value = p.unidadesPorBulto || 1;
+            if (document.getElementById('edit-prod-categoria')) document.getElementById('edit-prod-categoria').value = p.categoria || '';
             document.getElementById('modal-editar-producto').classList.remove('hidden');
         }
 
@@ -6340,6 +6704,10 @@
             p.caducidad = document.getElementById('edit-prod-caducidad').value;
             p.proveedor = document.getElementById('edit-prod-proveedor').value.trim();
             p.provTel = document.getElementById('edit-prod-prov-tel').value.trim();
+            if (document.getElementById('edit-prod-mayor')) p.precioMayorUsd = parseFloat(document.getElementById('edit-prod-mayor').value) || 0;
+            if (document.getElementById('edit-prod-min-mayor')) p.minimoMayor = Math.max(0, parseInt(document.getElementById('edit-prod-min-mayor').value || 0, 10) || 0);
+            if (document.getElementById('edit-prod-bulto')) p.unidadesPorBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto').value || 1, 10) || 1);
+            if (document.getElementById('edit-prod-categoria')) p.categoria = document.getElementById('edit-prod-categoria').value.trim();
 
             cerrarModalEditarProducto();
             guardarTodo({ syncCloud: true, syncUser: false });
@@ -6541,8 +6909,13 @@
                     nombre: prod.nombre,
                     unidadVenta: unidad,
                     cantidad: pasoRapido,
-                    precioVentaUsd: prod.precioVentaUsd,
-                    precioCompraUsd: prod.precioCompraUsd
+                    precioDetalUsd: parseFloat(prod.precioVentaUsd) || 0,
+                    precioMayorUsd: parseFloat(prod.precioMayorUsd) || 0,
+                    minimoMayor: parseInt(prod.minimoMayor || 0, 10) || 0,
+                    unidadesPorBulto: parseInt(prod.unidadesPorBulto || 1, 10) || 1,
+                    modoPrecio: 'auto',
+                    precioVentaUsd: parseFloat(prod.precioVentaUsd) || 0,
+                    precioCompraUsd: parseFloat(prod.precioCompraUsd) || 0
                 });
             }
             renderCarritoVenta();
@@ -6615,8 +6988,13 @@
                     nombre: prod.nombre,
                     unidadVenta: unidad,
                     cantidad: cant,
-                    precioVentaUsd: prod.precioVentaUsd,
-                    precioCompraUsd: prod.precioCompraUsd
+                    precioDetalUsd: parseFloat(prod.precioVentaUsd) || 0,
+                    precioMayorUsd: parseFloat(prod.precioMayorUsd) || 0,
+                    minimoMayor: parseInt(prod.minimoMayor || 0, 10) || 0,
+                    unidadesPorBulto: parseInt(prod.unidadesPorBulto || 1, 10) || 1,
+                    modoPrecio: 'auto',
+                    precioVentaUsd: parseFloat(prod.precioVentaUsd) || 0,
+                    precioCompraUsd: parseFloat(prod.precioCompraUsd) || 0
                 });
             }
 
@@ -6714,6 +7092,7 @@
             });
 
             document.getElementById('venta-monto-pagado').value = '';
+            if (document.getElementById('venta-descuento-pct')) document.getElementById('venta-descuento-pct').value = '0';
             document.getElementById('venta-comprobante').value = '';
             renderPagosMixtosVenta();
             calcularTotalesVentaUI();
@@ -6763,13 +7142,25 @@
                 return;
             }
             cont.innerHTML = carritoVenta.map((item, idx) => {
+                recalcularPrecioItemCarrito(item);
                 const subUsd = item.precioVentaUsd * item.cantidad;
                 const u = item.unidadVenta || 'unidad';
                 const uTxt = obtenerUnidadCorta(u);
+                const tieneMayor = (item.precioMayorUsd || 0) > 0;
+                const esMayorActivo = tieneMayor && item.precioVentaUsd === item.precioMayorUsd;
+                const badgeModo = tieneMayor
+                    ? `<button type="button" onclick="alternarModoPrecioItem(${idx})" class="text-[9px] font-black px-1.5 py-0.5 rounded ${esMayorActivo ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">${esMayorActivo ? 'MAYOR' : 'Detal'}</button>`
+                    : '';
+                const btnBulto = (item.unidadesPorBulto && item.unidadesPorBulto > 1)
+                    ? `<button type="button" onclick="sumarBultoCarrito(${idx})" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 text-[9px] font-black">+${item.unidadesPorBulto}u</button>`
+                    : '';
                 return `
                     <div class="flex justify-between items-center bg-white p-2 rounded-xl border border-slate-200 gap-2">
                         <div class="min-w-0">
-                            <p class="font-bold text-slate-800 truncate">${item.nombre} <span class="text-blue-700">(${formatearCantidadUnidad(item.cantidad, u)})</span></p>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <p class="font-bold text-slate-800 truncate">${item.nombre} <span class="text-blue-700">(${formatearCantidadUnidad(item.cantidad, u)})</span></p>
+                                ${badgeModo}${btnBulto}
+                            </div>
                             <p class="text-[10px] text-slate-500">${formatearLocal(subUsd, st)} (${formatearUsd(subUsd)})</p>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
@@ -6790,12 +7181,22 @@
             const dict = I18N[currentLang] || I18N.es;
             const metodo = document.getElementById('venta-metodo-pago').value;
             const tasa = obtenerTasaActual(st);
-            const subtotalUsd = carritoVenta.reduce((acc, item) => acc + (item.precioVentaUsd * item.cantidad), 0);
+            carritoVenta.forEach(recalcularPrecioItemCarrito);
+            const subtotalBrutoUsd = carritoVenta.reduce((acc, item) => acc + (item.precioVentaUsd * item.cantidad), 0);
+            const descPct = Math.min(100, Math.max(0, parseFloat((document.getElementById('venta-descuento-pct') && document.getElementById('venta-descuento-pct').value) || 0) || 0));
+            const descuentoUsd = subtotalBrutoUsd * (descPct / 100);
+            const subtotalUsd = Math.max(0, subtotalBrutoUsd - descuentoUsd);
             const pctIva = obtenerPorcentajeIvaAplicable(st, metodo);
             const ivaUsd = subtotalUsd * (pctIva / 100);
             const totalUsd = subtotalUsd + ivaUsd;
 
-            document.getElementById('venta-subtotal-txt').innerText = formatearLocal(subtotalUsd, st);
+            document.getElementById('venta-subtotal-txt').innerText = formatearLocal(subtotalBrutoUsd, st);
+            const descRow = document.getElementById('venta-desc-row');
+            const descTxt = document.getElementById('venta-desc-txt');
+            if (descRow && descTxt) {
+                descRow.classList.toggle('hidden', descuentoUsd <= 0.0001);
+                descTxt.innerText = `-${formatearLocal(descuentoUsd, st)} (${descPct}%)`;
+            }
             document.getElementById('venta-iva-txt').innerText = `${formatearLocal(ivaUsd, st)} (${pctIva}%)`;
             document.getElementById('venta-total-txt').innerText = formatearLocal(totalUsd, st);
             document.getElementById('venta-equiv-usd').innerText = formatearUsd(totalUsd);
@@ -7051,6 +7452,7 @@
                 renderPagosMixtosVenta();
                 document.getElementById('venta-comprobante').value = '';
                 document.getElementById('venta-monto-pagado').value = '';
+            if (document.getElementById('venta-descuento-pct')) document.getElementById('venta-descuento-pct').value = '0';
                 guardarTodo({ syncCloud: true, syncUser: false });
                 return mostrarAviso('Devolución registrada: stock reintegrado y monto ajustado.', 'Devolución Procesada');
             }
@@ -7224,6 +7626,7 @@
             renderPagosMixtosVenta();
             document.getElementById('venta-comprobante').value = '';
             document.getElementById('venta-monto-pagado').value = '';
+            if (document.getElementById('venta-descuento-pct')) document.getElementById('venta-descuento-pct').value = '0';
             guardarTodo({ syncCloud: true, syncUser: false });
             abrirModalTicket(ventaId);
         });
@@ -7575,6 +7978,7 @@
             const cuenta = document.getElementById('cap-cuenta').value;
             const montoIngresado = parseFloat(document.getElementById('cap-monto').value);
             const desc = document.getElementById('cap-desc').value.trim();
+            const clasificacion = (document.getElementById('cap-clasificacion') && document.getElementById('cap-clasificacion').value) || 'variable';
 
             if (isNaN(montoIngresado) || montoIngresado <= 0 || !desc) {
                 return mostrarAviso('Completa el monto y el nombre o destino del movimiento.', 'Datos Incompletos');
@@ -7598,6 +8002,7 @@
                 id: 'FIN-' + Date.now(),
                 tipo,
                 cuenta,
+                clasificacion: tipo === 'ingreso' ? 'ingreso' : clasificacion,
                 montoUsd,
                 descripcion: desc,
                 fecha: Date.now()
@@ -8163,6 +8568,9 @@
             const gastosOperativosUsd = finanzasFiltradas
                 .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'devolucion') && !esMovimientoStockOProveedor(f))
                 .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
+            const gastosFijosUsd = finanzasFiltradas
+                .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe') && f.clasificacion === 'fijo' && !esMovimientoStockOProveedor(f))
+                .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
 
                         const devolucionesFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo === 'devolucion');
             const gananciaRevertidaDevUsd = devolucionesFiltradas.reduce((acc, v) => {
@@ -8179,6 +8587,10 @@
             const cajaUsd = parseFloat(st.saldos.efectivo_usd) || 0;
             const cajaBancoUsd = (parseFloat(st.saldos.banco) || 0) / tasa;
 
+            const margenPromedioPct = ventasTotalesUsd > 0 ? Math.max(0, (gananciaBrutaVentasUsd / ventasTotalesUsd) * 100) : 0;
+            const ticketPromedioUsd = ventasFiltradas.length > 0 ? (ventasTotalesUsd / ventasFiltradas.length) : 0;
+            const puntoEquilibrioUsd = (gastosFijosUsd > 0 && margenPromedioPct > 0) ? (gastosFijosUsd / (margenPromedioPct / 100)) : 0;
+
             return {
                 capitalInicialUsd,
                 invertidoStockUsd,
@@ -8188,6 +8600,10 @@
                 porPagarProveedoresUsd,
                 perdidasDanadosUsd,
                 gastosOperativosUsd,
+                gastosFijosUsd,
+                margenPromedioPct,
+                ticketPromedioUsd,
+                puntoEquilibrioUsd,
                 gananciaNetaUsd,
                 cajaLocalUsd,
                 cajaUsd,
@@ -8271,6 +8687,34 @@
             document.getElementById('res-deudas-proveedores').innerText = `${formatearLocal(m.porPagarProveedoresUsd, st)} (${formatearUsd(m.porPagarProveedoresUsd)})`;
             document.getElementById('res-perdidas-danados').innerText = `${formatearLocal(m.perdidasDanadosUsd, st)} (${formatearUsd(m.perdidasDanadosUsd)})`;
             document.getElementById('res-falta-vender').innerText = `${formatearLocal(m.faltaVenderUsd, st)} (${formatearUsd(m.faltaVenderUsd)})`;
+            const elMargen = document.getElementById('res-margen-pct');
+            const elTicket = document.getElementById('res-ticket-promedio');
+            const elFijos = document.getElementById('res-gastos-fijos');
+            const elEqBox = document.getElementById('inicio-bloque-equilibrio');
+            const elEqLock = document.getElementById('inicio-bloque-equilibrio-lock');
+            const accesoP2 = tieneAccesoPlan2Plus(st);
+            if (elEqBox) elEqBox.classList.toggle('hidden', !accesoP2);
+            if (elEqLock) elEqLock.classList.toggle('hidden', accesoP2);
+            const elPE = document.getElementById('res-punto-equilibrio');
+            const elPEBar = document.getElementById('res-equilibrio-bar');
+            const elPEEst = document.getElementById('res-equilibrio-estado');
+            if (elMargen) elMargen.innerText = `Margen: ${m.margenPromedioPct.toFixed(1)}%`;
+            if (elTicket) elTicket.innerText = `${formatearLocal(m.ticketPromedioUsd, st)} (${formatearUsd(m.ticketPromedioUsd)})`;
+            if (elFijos) elFijos.innerText = `${formatearLocal(m.gastosFijosUsd, st)} (${formatearUsd(m.gastosFijosUsd)})`;
+            if (elPE) elPE.innerText = m.puntoEquilibrioUsd > 0 ? `${formatearLocal(m.puntoEquilibrioUsd, st)} (${formatearUsd(m.puntoEquilibrioUsd)})` : 'Sin gastos fijos';
+            if (elPEBar && elPEEst) {
+                if (m.puntoEquilibrioUsd > 0) {
+                    const pctMeta = Math.min(100, Math.round((m.ventasTotalesUsd / m.puntoEquilibrioUsd) * 100));
+                    elPEBar.style.width = pctMeta + '%';
+                    elPEBar.className = pctMeta >= 100 ? 'bg-emerald-400 h-full transition-all duration-300' : 'bg-amber-400 h-full transition-all duration-300';
+                    elPEEst.innerText = pctMeta >= 100
+                        ? `✅ ¡Superaste tu punto de equilibrio (${pctMeta}%)! Ya estás en zona de ganancia neta.`
+                        : `Llevas ${pctMeta}% de la meta para cubrir tus gastos fijos.`;
+                } else {
+                    elPEBar.style.width = '0%';
+                    elPEEst.innerText = 'Registra gastos fijos en Caja para calcular tu meta.';
+                }
+            }
 
             const desdeTop = obtenerRangoMs(rangoTop);
             const mapaProd = {};
@@ -8348,6 +8792,22 @@
                             texto: diffDias === 0
                                 ? `⏰ Fiado vence HOY: ${d.cliente} debe ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)}).`
                                 : `🚨 Fiado VENCIDO hace ${Math.abs(diffDias)} día(s): ${d.cliente} debe ${formatearLocal(d.pendienteUsd, st)} (${formatearUsd(d.pendienteUsd)}).`
+                        });
+                    }
+                }
+            });
+
+            (st.deudasProveedores || []).forEach(dp => {
+                if ((parseFloat(dp.pendienteUsd) || 0) > 0.001 && dp.fechaPago) {
+                    const fPago = new Date(dp.fechaPago + 'T00:00:00');
+                    const diffDias = Math.ceil((fPago - hoy) / UN_DIA_MS);
+                    const keyProv = `prov_due_${dp.id}_${hoyIso}`;
+                    if (diffDias <= 0 && !confirmadas.has(keyProv)) {
+                        alertas.push({
+                            key: keyProv,
+                            texto: diffDias === 0
+                                ? `🚚 Pago a proveedor HOY: ${dp.proveedor} (${formatearUsd(dp.pendienteUsd)}).`
+                                : `🚚 Pago VENCIDO a proveedor ${dp.proveedor} hace ${Math.abs(diffDias)}d (${formatearUsd(dp.pendienteUsd)}).`
                         });
                     }
                 }
@@ -8693,7 +9153,9 @@
             renderCarritoVenta();
             calcularTotalesVentaUI();
             renderDeudasYVentas();
+            renderPresupuestos();
             renderCaja();
+            renderTurnoCaja();
             generarQRPorRol();
             renderEquipoVinculado();
             renderSolicitudesQRParaDueno();
@@ -8932,6 +9394,355 @@
                 }
             }
             navegarSeccion('inicio');
+        }
+
+        // ==================== FUNCIONES MAYOR, ETIQUETAS, PRESUPUESTOS, TURNOS Y CSV ====================
+        function toggleModoBultoProducto() {
+            const chk = document.getElementById('prod-modo-bulto');
+            const boxUds = document.getElementById('box-prod-unidades-bulto');
+            const hint = document.getElementById('hint-modo-bulto');
+            const lblCompra = document.getElementById('lbl-prod-compra-dyn');
+            const lblStock = document.getElementById('lbl-prod-stock-dyn');
+            const activo = chk && chk.checked;
+            if (boxUds) boxUds.classList.toggle('hidden', !activo);
+            if (hint) hint.classList.toggle('hidden', !activo);
+            if (lblCompra) lblCompra.innerText = activo ? 'Costo por Bulto *' : 'Precio Compra *';
+            if (lblStock) lblStock.innerText = activo ? 'Cant. Bultos *' : 'Cantidad *';
+        }
+
+        function recalcularPrecioItemCarrito(item) {
+            if (!item) return;
+            if (typeof item.precioDetalUsd !== 'number') item.precioDetalUsd = parseFloat(item.precioVentaUsd) || 0;
+            const mayor = parseFloat(item.precioMayorUsd) || 0;
+            const minM = parseInt(item.minimoMayor || 0, 10) || 0;
+            if (item.modoPrecio === 'mayor' && mayor > 0) {
+                item.precioVentaUsd = mayor;
+            } else if (item.modoPrecio === 'detal') {
+                item.precioVentaUsd = item.precioDetalUsd;
+            } else {
+                item.precioVentaUsd = (mayor > 0 && minM > 0 && item.cantidad >= minM) ? mayor : item.precioDetalUsd;
+            }
+        }
+
+        function alternarModoPrecioItem(idx) {
+            const item = carritoVenta[idx];
+            if (!item || !(item.precioMayorUsd > 0)) return;
+            const estaMayor = item.precioVentaUsd === item.precioMayorUsd;
+            item.modoPrecio = estaMayor ? 'detal' : 'mayor';
+            recalcularPrecioItemCarrito(item);
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
+        }
+
+        function sumarBultoCarrito(idx) {
+            const item = carritoVenta[idx];
+            if (!item) return;
+            const b = parseInt(item.unidadesPorBulto || 1, 10) || 1;
+            establecerCantidadCarrito(idx, redondearCantidad(item.cantidad + b));
+        }
+
+        function guardarComoPresupuesto() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Presupuestos / Cotizaciones');
+            if (carritoVenta.length === 0) {
+                return mostrarAviso('Agrega al menos un producto al carrito para guardar el presupuesto.', 'Carrito Vacío');
+            }
+            const { subtotalUsd, ivaUsd, totalUsd } = calcularTotalesVentaUI();
+            const comprador = obtenerDatosCompradorVenta();
+            const pres = {
+                id: 'PRES-' + Date.now().toString(36).toUpperCase(),
+                fecha: Date.now(),
+                comprador,
+                items: carritoVenta.map(i => ({ ...i })),
+                subtotalUsd,
+                ivaUsd,
+                totalUsd
+            };
+            if (!st.presupuestos) st.presupuestos = [];
+            st.presupuestos.unshift(pres);
+            carritoVenta = [];
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(`Presupuesto ${pres.id} guardado sin descontar stock.`, 'Presupuesto Guardado');
+        }
+
+        function renderPresupuestos() {
+            const st = obtenerTiendaActiva();
+            const box = document.getElementById('box-presupuestos-ventas');
+            const lista = document.getElementById('lista-presupuestos');
+            if (!st || !box || !lista) return;
+            const arr = st.presupuestos || [];
+            if (arr.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            lista.innerHTML = arr.slice(0, 6).map(pr => `
+                <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-indigo-950 truncate">${pr.id}${pr.comprador && pr.comprador.nombre ? ' • ' + escaparHtmlSeguro(pr.comprador.nombre) : ''}</p>
+                        <p class="text-[10px] text-slate-600 truncate">${(pr.items || []).map(i => i.nombre + ' x' + i.cantidad).join(', ')}</p>
+                        <p class="text-[11px] font-black text-indigo-900">${formatearLocal(pr.totalUsd, st)} (${formatearUsd(pr.totalUsd)})</p>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                        <button type="button" onclick="cargarPresupuestoAlCarrito('${pr.id}')" class="bg-blue-700 text-white px-2 py-1 rounded-lg text-[10px] font-bold">🛒 Usar</button>
+                        <button type="button" onclick="enviarPresupuestoWA('${pr.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold">📲</button>
+                        <button type="button" onclick="eliminarPresupuesto('${pr.id}')" class="bg-red-100 text-red-700 px-2 py-1 rounded-lg text-[10px] font-bold">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function cargarPresupuestoAlCarrito(presId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const pr = (st.presupuestos || []).find(x => x.id === presId);
+            if (!pr) return;
+            carritoVenta = (pr.items || []).map(i => ({ ...i }));
+            renderCarritoVenta();
+            calcularTotalesVentaUI();
+            mostrarAviso(`Presupuesto ${pr.id} cargado al carrito listo para cobrar.`, 'Presupuesto Cargado');
+        }
+
+        function enviarPresupuestoWA(presId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const pr = (st.presupuestos || []).find(x => x.id === presId);
+            if (!pr) return;
+            const tasa = obtenerTasaActual(st);
+            const lineas = [
+                `*PRESUPUESTO ${pr.id} - ${st.nombre}*`,
+                `Fecha: ${new Date(pr.fecha).toLocaleDateString()}`,
+                ...(pr.items || []).map(i => `• ${i.nombre} (${formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad')}) = Bs. ${((i.precioVentaUsd * i.cantidad) * tasa).toFixed(2)}`),
+                `*TOTAL: Bs. ${(pr.totalUsd * tasa).toFixed(2)} ($${pr.totalUsd.toFixed(2)})*`
+            ];
+            window.open(`https://wa.me/?text=${encodeURIComponent(lineas.join('\n'))}`, '_blank');
+        }
+
+        function eliminarPresupuesto(presId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            st.presupuestos = (st.presupuestos || []).filter(x => x.id !== presId);
+            guardarTodo({ syncCloud: true, syncUser: false });
+        }
+
+        function abrirModalEtiquetas(prodIdPreselect) {
+            const st = obtenerTiendaActiva();
+            const lista = document.getElementById('etiq-lista-productos');
+            if (!st || !lista) return;
+            if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Etiquetas Imprimibles de Productos');
+            const inv = st.inventario || [];
+            if (inv.length === 0) return mostrarAviso('No hay productos en inventario para generar etiquetas.', 'Etiquetas');
+            lista.innerHTML = inv.map(p => `
+                <label class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border cursor-pointer">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" class="etiq-chk w-4 h-4 rounded" value="${p.id}" ${!prodIdPreselect || prodIdPreselect === p.id ? 'checked' : ''}>
+                        <span class="font-bold text-slate-800 truncate">${escaparHtmlSeguro(p.nombre)}</span>
+                    </span>
+                    <span class="text-[11px] font-black text-blue-900 shrink-0">${formatearLocal(p.precioVentaUsd, st)}</span>
+                </label>
+            `).join('');
+            document.getElementById('modal-etiquetas').classList.remove('hidden');
+        }
+
+        function cerrarModalEtiquetas() {
+            document.getElementById('modal-etiquetas').classList.add('hidden');
+        }
+
+        function toggleTodasEtiquetas(val) {
+            document.querySelectorAll('.etiq-chk').forEach(c => c.checked = val);
+        }
+
+        function imprimirEtiquetasSeleccionadas() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const modoMoneda = document.getElementById('etiq-moneda').value;
+            const ids = Array.from(document.querySelectorAll('.etiq-chk:checked')).map(c => c.value);
+            if (ids.length === 0) return mostrarAviso('Selecciona al menos un producto.', 'Etiquetas');
+
+            const prods = (st.inventario || []).filter(p => ids.includes(p.id));
+            const htmlEtiq = prods.map(p => {
+                const precioBs = formatearLocal(p.precioVentaUsd, st);
+                const precioUsd = formatearUsd(p.precioVentaUsd);
+                const precioTxt = modoMoneda === 'local' ? precioBs : (modoMoneda === 'usd' ? precioUsd : `${precioBs} / ${precioUsd}`);
+                const mayorHtml = (p.precioMayorUsd && p.precioMayorUsd > 0)
+                    ? `<div style="font-size:10px;color:#3730a3;font-weight:700;margin-top:2px;">Mayor (≥${p.minimoMayor || 1}): ${modoMoneda === 'usd' ? formatearUsd(p.precioMayorUsd) : formatearLocal(p.precioMayorUsd, st)}</div>`
+                    : '';
+                return `
+                    <div style="border:1.5px dashed #334155;border-radius:8px;padding:10px;text-align:center;page-break-inside:avoid;">
+                        <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;">${escaparHtmlSeguro(st.nombre)}</div>
+                        <div style="font-size:13px;font-weight:900;color:#0f172a;margin:3px 0;">${escaparHtmlSeguro(p.nombre)}</div>
+                        <div style="font-size:17px;font-weight:900;color:#0f172a;margin:4px 0;">${precioTxt}</div>
+                        ${mayorHtml}
+                        ${p.barcode ? `<div style="font-family:monospace;font-size:10px;letter-spacing:2px;margin-top:4px;border-top:1px solid #cbd5e1;padding-top:3px;">||| ${escaparHtmlSeguro(p.barcode)} |||</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            cerrarModalEtiquetas();
+            const printArea = document.getElementById('print-area');
+            printArea.classList.remove('ticket-thermal');
+            printArea.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px;">${htmlEtiq}</div>`;
+            printArea.classList.remove('hidden');
+            window.print();
+            printArea.classList.add('hidden');
+        }
+
+        function toggleClasificacionGastoCaja(tipo) {
+            const box = document.getElementById('box-cap-clasificacion');
+            if (box) box.classList.toggle('hidden', tipo === 'ingreso');
+        }
+
+        function abrirTurnoCaja() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Control de Turno y Arqueo de Caja');
+            const nombre = (document.getElementById('turno-nombre-caja').value || '').trim() || 'Caja Principal';
+            const baseLocal = parseFloat(document.getElementById('turno-base-local').value) || 0;
+            const baseUsd = parseFloat(document.getElementById('turno-base-usd').value) || 0;
+            st.turnoActivo = {
+                id: 'TURNO-' + Date.now(),
+                caja: nombre,
+                cajero: (currentUser && currentUser.email) || 'Usuario',
+                abiertoEn: Date.now(),
+                baseLocal,
+                baseUsd
+            };
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(`Turno abierto en "${nombre}".`, 'Caja Abierta');
+        }
+
+        function cerrarTurnoCaja() {
+            const st = obtenerTiendaActiva();
+            if (!st || !st.turnoActivo) return;
+            const turno = st.turnoActivo;
+            const contadoLocal = parseFloat(document.getElementById('turno-conteo-local').value) || 0;
+            const contadoUsd = parseFloat(document.getElementById('turno-conteo-usd').value) || 0;
+            const tasa = obtenerTasaActual(st);
+
+            let movLocal = 0, movUsd = 0;
+            (st.finanzas || []).filter(f => (f.fecha || 0) >= turno.abiertoEn).forEach(f => {
+                const sign = (f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado') ? 1 : -1;
+                if (f.cuenta === 'efectivo_local') movLocal += sign * ((parseFloat(f.montoUsd) || 0) * tasa);
+                if (f.cuenta === 'efectivo_usd') movUsd += sign * (parseFloat(f.montoUsd) || 0);
+            });
+
+            const esperadoLocal = turno.baseLocal + movLocal;
+            const esperadoUsd = turno.baseUsd + movUsd;
+            const difLocal = contadoLocal - esperadoLocal;
+            const difUsd = contadoUsd - esperadoUsd;
+
+            if (!st.turnosCaja) st.turnosCaja = [];
+            st.turnosCaja.unshift({
+                ...turno,
+                cerradoEn: Date.now(),
+                esperadoLocal,
+                esperadoUsd,
+                contadoLocal,
+                contadoUsd,
+                difLocal,
+                difUsd
+            });
+            st.turnoActivo = null;
+            document.getElementById('turno-conteo-local').value = '';
+            document.getElementById('turno-conteo-usd').value = '';
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(
+                `Turno cerrado en ${turno.caja}.
+Esperado: Bs. ${esperadoLocal.toFixed(2)} / $${esperadoUsd.toFixed(2)}
+Contado: Bs. ${contadoLocal.toFixed(2)} / $${contadoUsd.toFixed(2)}
+Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
+                'Arqueo de Caja Guardado'
+            );
+        }
+
+        function renderTurnoCaja() {
+            const st = obtenerTiendaActiva();
+            const badge = document.getElementById('turno-estado-badge');
+            const abrirBox = document.getElementById('turno-abrir-box');
+            const actBox = document.getElementById('turno-activo-box');
+            const info = document.getElementById('turno-activo-info');
+            if (!st) return;
+            const card = document.getElementById('caja-turno-card');
+            let lockEl = document.getElementById('caja-turno-lock-plan2');
+            if (!tieneAccesoPlan2Plus(st)) {
+                if (badge) {
+                    badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                    badge.innerText = 'PLAN 2+';
+                }
+                if (abrirBox) abrirBox.classList.add('hidden');
+                if (actBox) actBox.classList.add('hidden');
+                if (card && !lockEl) {
+                    lockEl = document.createElement('div');
+                    lockEl.id = 'caja-turno-lock-plan2';
+                    lockEl.className = 'space-y-2 pt-1';
+                    lockEl.innerHTML = `
+                        <p class="text-[11px] text-slate-600">🔒 La apertura, cierre de turno y arqueo de multicajas están disponibles desde el <b>Plan 2 - Negocio ($10/mes)</b>.</p>
+                        <button type="button" onclick="navegarSeccion('suscripcion')" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold">Ver Planes</button>
+                    `;
+                    card.appendChild(lockEl);
+                }
+                if (lockEl) lockEl.classList.remove('hidden');
+                return;
+            }
+            if (lockEl) lockEl.classList.add('hidden');
+            if (!st || !badge || !abrirBox || !actBox) return;
+
+            if (st.turnoActivo) {
+                badge.innerText = 'TURNO ABIERTO';
+                badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                abrirBox.classList.add('hidden');
+                actBox.classList.remove('hidden');
+                if (info) {
+                    info.innerText = `🏪 ${st.turnoActivo.caja} • Cajero: ${st.turnoActivo.cajero} • Apertura: ${new Date(st.turnoActivo.abiertoEn).toLocaleTimeString()} • Base: Bs. ${Number(st.turnoActivo.baseLocal || 0).toFixed(2)} / $${Number(st.turnoActivo.baseUsd || 0).toFixed(2)}`;
+                }
+            } else {
+                badge.innerText = 'SIN TURNO';
+                badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                abrirBox.classList.remove('hidden');
+                actBox.classList.add('hidden');
+            }
+        }
+
+        function exportarVentasCSV() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Exportar Reporte de Ventas a CSV');
+            const desdeVal = document.getElementById('rep-fecha-desde') ? document.getElementById('rep-fecha-desde').value : '';
+            const hastaVal = document.getElementById('rep-fecha-hasta') ? document.getElementById('rep-fecha-hasta').value : '';
+            const desdeMs = desdeVal ? new Date(desdeVal + 'T00:00:00').getTime() : 0;
+            const hastaMs = hastaVal ? new Date(hastaVal + 'T23:59:59').getTime() : Infinity;
+
+            const ventas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && (v.fecha || 0) <= hastaMs);
+            if (ventas.length === 0) return mostrarAviso('No hay ventas en el rango seleccionado.', 'Exportar CSV');
+
+            const tasa = obtenerTasaActual(st);
+            const filas = [['ID', 'Fecha', 'Tipo', 'Cliente', 'Productos', 'Metodo Pago', 'Subtotal USD', 'IVA USD', 'Total USD', 'Total Bs', 'Ganancia USD']];
+            ventas.forEach(v => {
+                const cli = (v.comprador && v.comprador.nombre) || v.cliente || 'Contado';
+                const prods = (v.items || []).map(i => `${i.nombre} (${i.cantidad})`).join(' | ');
+                filas.push([
+                    v.id,
+                    new Date(v.fecha).toLocaleString(),
+                    v.tipo,
+                    cli,
+                    prods,
+                    v.metodoPago || '',
+                    (v.subtotalUsd || 0).toFixed(2),
+                    (v.ivaUsd || 0).toFixed(2),
+                    (v.totalUsd || 0).toFixed(2),
+                    ((v.totalUsd || 0) * tasa).toFixed(2),
+                    (v.gananciaUsd || 0).toFixed(2)
+                ]);
+            });
+            const csv = '﻿' + filas.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ventas_${(st.nombre || 'gestorpro').replace(/\s+/g, '_')}.csv`;
+            a.click();
         }
 
         if ('serviceWorker' in navigator) {
