@@ -293,21 +293,21 @@
     <div id="modal-venta-rapida" class="fixed inset-0 bg-slate-900/65 z-[65] flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
             <div class="flex justify-between items-center">
-                <h3 class="text-sm font-black text-slate-900">⚡ Venta Rápida (Sin Inventario)</h3>
+                <h3 data-i18n="vr_title" class="text-sm font-black text-slate-900">⚡ Venta Rápida (Sin Inventario)</h3>
                 <button type="button" onclick="cerrarModalVentaRapida()" class="text-slate-400 font-bold text-lg">✕</button>
             </div>
-            <p class="text-[11px] text-slate-500">Agrega un cobro eventual al carrito sin descontar stock.</p>
+            <p data-i18n="vr_desc" class="text-[11px] text-slate-500">Agrega un cobro eventual al carrito sin descontar stock.</p>
             <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Descripción *</label>
-                <input type="text" id="vr-desc" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl" placeholder="Ej. Domicilio / Bolsa / Servicio">
+                <label data-i18n="vr_lbl_desc" class="block text-[11px] font-bold text-slate-700 mb-1">Descripción *</label>
+                <input type="text" id="vr-desc" data-i18n-placeholder="vr_ph_desc" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl" placeholder="Ej. Domicilio / Bolsa / Servicio">
             </div>
             <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Precio Unitario *</label>
+                    <label data-i18n="vr_lbl_price" class="block text-[11px] font-bold text-slate-700 mb-1">Precio Unitario *</label>
                     <input type="number" step="0.01" id="vr-precio" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl font-bold" placeholder="0.00">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Moneda</label>
+                    <label data-i18n="vr_lbl_curr" class="block text-[11px] font-bold text-slate-700 mb-1">Moneda</label>
                     <select id="vr-moneda" class="w-full p-2.5 text-xs border-2 border-slate-300 rounded-xl bg-white font-bold">
                         <option value="local">Bs.</option>
                         <option value="usd">USD</option>
@@ -315,12 +315,12 @@
                 </div>
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Cantidad</label>
+                <label data-i18n="vr_lbl_qty" class="block text-[11px] font-bold text-slate-700 mb-1">Cantidad</label>
                 <input type="number" step="1" min="1" id="vr-cant" value="1" class="w-full p-2 text-xs border-2 border-slate-300 rounded-xl font-bold">
             </div>
             <div class="flex gap-2 pt-1">
-                <button type="button" onclick="cerrarModalVentaRapida()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
-                <button type="button" onclick="agregarVentaRapidaCarrito()" class="flex-1 bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs">Agregar al Carrito</button>
+                <button type="button" onclick="cerrarModalVentaRapida()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                <button type="button" onclick="agregarVentaRapidaCarrito()" data-i18n="btn_add_to_cart" class="flex-1 bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs">Agregar al Carrito</button>
             </div>
         </div>
     </div>
@@ -365,7 +365,7 @@
                     <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                     <option value="pago_movil" data-i18n="pm_mobile">📲 Pago Móvil (Banco)</option>
                     <option value="transferencia" data-i18n="pm_transfer">🏦 Transferencia Bancaria (Banco)</option>
-                    <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
+                    <option value="tarjeta" data-i18n="pm_card">💳 Tarjeta / Punto de Venta (Banco)</option>
                 </select>
             </div>
             <div id="abono-ref-box" class="hidden">
@@ -643,26 +643,26 @@
                 <button type="button" onclick="cancelarCodigoCambioDispositivo()" class="text-slate-700 font-bold text-lg">←</button>
                 <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-2">
                     <div class="text-2xl">🔐</div>
-                    <h2 class="text-lg font-extrabold text-slate-900">Verificación de Nuevo Dispositivo</h2>
+                    <h2 data-i18n="dev_code_title" class="text-lg font-extrabold text-slate-900">Verificación de Nuevo Dispositivo</h2>
                     <p class="text-xs text-slate-600 leading-relaxed">
                         Esta cuenta ya está abierta en otro dispositivo. Enviamos un código de confirmación de 6 dígitos a
                         <b id="device-code-email" class="text-slate-900"></b> para confirmar que eres tú y desvincular el dispositivo anterior.
                     </p>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Código de Confirmación (6 dígitos)</label>
+                    <label data-i18n="dev_code_lbl" class="block text-xs font-bold text-slate-700 mb-1">Código de Confirmación (6 dígitos)</label>
                     <input type="text" id="device-code-input" inputmode="numeric" maxlength="6" placeholder="000000"
                         class="w-full p-3.5 text-center text-xl font-black tracking-[0.35em] border-2 border-slate-300 rounded-xl bg-white">
                 </div>
-                <button type="button" onclick="reenviarCodigoCambioDispositivo()" class="text-xs font-bold text-blue-700 underline">
+                <button type="button" onclick="reenviarCodigoCambioDispositivo()" data-i18n="dev_code_resend" class="text-xs font-bold text-blue-700 underline">
                     🔄 Reenviar código al correo
                 </button>
             </div>
             <div class="space-y-2 mt-6">
-                <button type="button" onclick="verificarCodigoCambioDispositivo()" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">
+                <button type="button" onclick="verificarCodigoCambioDispositivo()" data-i18n="dev_code_verify" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">
                     ✅ Verificar y Abrir Cuenta Aquí
                 </button>
-                <button type="button" onclick="cancelarCodigoCambioDispositivo()" class="w-full bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl text-xs">
+                <button type="button" onclick="cancelarCodigoCambioDispositivo()" data-i18n="btn_cancel" class="w-full bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl text-xs">
                     Cancelar
                 </button>
             </div>
@@ -858,19 +858,19 @@
 
                         <div id="inicio-bloque-equilibrio" class="bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
                             <div class="flex justify-between items-center">
-                                <span class="text-[11px] font-bold text-emerald-200">⚖️ Punto de Equilibrio e Indicadores</span>
+                                <span data-i18n="eq_title" class="text-[11px] font-bold text-emerald-200">⚖️ Punto de Equilibrio e Indicadores</span>
                                 <span id="res-margen-pct" class="text-[10px] font-black bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full">Margen: 0%</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-blue-200">Ticket promedio:</span>
+                                <span data-i18n="eq_avg_ticket" class="text-blue-200">Ticket promedio:</span>
                                 <span id="res-ticket-promedio" class="font-bold">$0.00</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-blue-200">Gastos fijos (periodo):</span>
+                                <span data-i18n="eq_fixed_exp" class="text-blue-200">Gastos fijos (periodo):</span>
                                 <span id="res-gastos-fijos" class="font-bold text-amber-200">$0.00</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-blue-200">Meta equilibrio:</span>
+                                <span data-i18n="eq_goal" class="text-blue-200">Meta equilibrio:</span>
                                 <span id="res-punto-equilibrio" class="font-black text-amber-300">$0.00</span>
                             </div>
                             <div class="w-full bg-black/30 h-2 rounded-full overflow-hidden mt-1">
@@ -990,7 +990,7 @@
                         <option value="fiado_proveedor" data-i18n="opt_buy_credit_prov">⏳ Fiado / Crédito con Proveedor (No descuenta caja aún)</option>
                     </select>
                     <div id="box-prod-comision-banco" class="hidden pt-1 space-y-1.5">
-                        <label class="block text-[11px] font-bold text-slate-700">🏦 Comisión bancaria de la operación</label>
+                        <label data-i18n="lbl_bank_fee_op" class="block text-[11px] font-bold text-slate-700">🏦 Comisión bancaria de la operación</label>
                         <div class="grid grid-cols-2 gap-2">
                             <select id="prod-comision-canal" onchange="recalcularComisionBancoCompra()" class="p-2 text-xs border border-emerald-300 rounded-xl bg-white font-bold">
                                 <option value="manual">Manual / 0%</option>
@@ -1047,10 +1047,10 @@
                         <div class="flex items-center justify-between gap-2">
                             <label class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 cursor-pointer">
                                 <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); calcularPreviewProducto();" class="w-4 h-4 rounded">
-                                <span>📦 Comprado por Bulto / Caja</span>
+                                <span data-i18n="inv_bulto_chk">📦 Comprado por Bulto / Caja</span>
                             </label>
                             <div id="box-prod-unidades-bulto" class="hidden flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold text-indigo-900">Uds/bulto:</span>
+                                <span data-i18n="inv_uds_bulto" class="text-[10px] font-bold text-indigo-900">Uds/bulto:</span>
                                 <input type="number" id="prod-unidades-bulto" min="1" step="1" value="12" oninput="calcularPreviewProducto()" class="w-16 p-1 text-xs border rounded-lg bg-white font-black text-center">
                             </div>
                         </div>
@@ -1076,20 +1076,20 @@
 
                     <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
-                            <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
+                            <label data-i18n="inv_lbl_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
+                            <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_optional" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
-                            <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
+                            <label data-i18n="inv_lbl_min_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
+                            <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_min_mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
                         </div>
                         <label class="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
                             <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded">
-                            <span>⭐ Fijar en Accesos Rápidos del POS</span>
+                            <span data-i18n="inv_fav_pos">⭐ Fijar en Accesos Rápidos del POS</span>
                         </label>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
-                            <input type="text" id="prod-categoria" list="gp-categorias-list" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
+                            <label data-i18n="inv_lbl_cat" class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
+                            <input type="text" id="prod-categoria" list="gp-categorias-list" data-i18n-placeholder="ph_cat_ex" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
                             <datalist id="gp-categorias-list">
                                 <option value="Víveres"></option>
                                 <option value="Bebidas"></option>
@@ -1188,7 +1188,7 @@
                             <button type="button" onclick="abrirModalEtiquetas()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-900">🏷️ Etiquetas</button>
                             <button type="button" id="btn-filtro-stock-bajo" onclick="toggleFiltroStockBajo()" data-i18n="btn_low_stock" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-amber-300 bg-amber-50 text-amber-900">⚠️ Stock ≤15</button>
                             <select id="inv-cat-filter" onchange="limiteInvMostrados=15; renderInventario()" class="p-1.5 text-[11px] border rounded-lg bg-white font-bold text-slate-700">
-                                <option value="">Todas las categorías</option>
+                                <option value="" data-i18n="inv_all_cats">Todas las categorías</option>
                             </select>
                             <input type="text" id="inv-search" oninput="limiteInvMostrados=15; renderInventario()" data-i18n-placeholder="ph_search" class="p-1.5 text-xs border rounded-lg w-32 md:w-44" placeholder="🔍">
                         </div>
@@ -1204,7 +1204,7 @@
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="sales_section_title" class="text-sm font-extrabold text-slate-800">🤝 Ventas Múltiples, Fiados y Devoluciones</h2>
                     <div class="flex gap-1.5">
-                        <button type="button" onclick="abrirModalVentaRapida()" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                        <button type="button" onclick="abrirModalVentaRapida()" data-i18n="btn_quick_sale" class="bg-amber-500 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
                             ⚡ Rápida
                         </button>
                         <button type="button" onclick="abrirEscanerQR('barcode-sale')" data-i18n="btn_scan_barcode" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
@@ -1278,8 +1278,7 @@
                             <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                             <option value="pago_movil" data-i18n="pm_mobile">📲 Pago Móvil (Banco)</option>
                             <option value="transferencia" data-i18n="pm_transfer">🏦 Transferencia Bancaria (Banco)</option>
-                            <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
-                    <option value="tarjeta">💳 Tarjeta / Punto de Venta (Banco)</option>
+                            <option value="tarjeta" data-i18n="pm_card">💳 Tarjeta / Punto de Venta (Banco)</option>
                         </select>
                         <div id="box-ref-pago" class="hidden">
                             <label data-i18n="lbl_ref_req" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Comprobante / Referencia *</label>
@@ -1288,11 +1287,11 @@
 
                         <div class="pt-2 border-t border-slate-200 space-y-1 text-xs">
                             <div class="flex items-center justify-between gap-2 pb-1">
-                                <label class="font-bold text-slate-700">🏷️ Descuento (%):</label>
+                                <label data-i18n="lbl_discount_pct" class="font-bold text-slate-700">🏷️ Descuento (%):</label>
                                 <input type="number" step="0.5" min="0" max="100" id="venta-descuento-pct" value="0" oninput="calcularTotalesVentaUI()" class="w-20 p-1 text-xs border rounded-lg bg-white font-bold text-right" placeholder="0">
                             </div>
                             <div class="flex justify-between"><span data-i18n="lbl_subtotal">Subtotal (Moneda Local):</span> <span id="venta-subtotal-txt" class="font-bold">Bs. 0.00</span></div>
-                            <div id="venta-desc-row" class="hidden flex justify-between text-rose-700"><span>Descuento aplicado:</span> <span id="venta-desc-txt" class="font-bold">-Bs. 0.00</span></div>
+                            <div id="venta-desc-row" class="hidden flex justify-between text-rose-700"><span data-i18n="lbl_discount_applied">Descuento aplicado:</span> <span id="venta-desc-txt" class="font-bold">-Bs. 0.00</span></div>
                             <div class="flex justify-between"><span data-i18n="lbl_iva_applied">IVA aplicado:</span> <span id="venta-iva-txt" class="font-bold text-blue-700">Bs. 0.00</span></div>
                             <div class="flex justify-between text-sm font-black text-slate-900 border-t border-slate-200 pt-1"><span data-i18n="lbl_total_to_pay">Total a Pagar:</span> <span id="venta-total-txt">Bs. 0.00</span></div>
                             <div class="flex justify-between text-[11px] text-emerald-700 font-bold"><span data-i18n="lbl_equiv_usd">Equivalente aprox. en USD:</span> <span id="venta-equiv-usd">$0.00</span></div>
@@ -1376,7 +1375,7 @@
                 </div>
 
                 <div id="box-presupuestos-ventas" class="space-y-2 hidden">
-                    <h2 class="text-xs font-extrabold text-indigo-950">📋 Presupuestos / Cotizaciones Guardados</h2>
+                    <h2 data-i18n="quotes_title" class="text-xs font-extrabold text-indigo-950">📋 Presupuestos / Cotizaciones Guardados</h2>
                     <div id="lista-presupuestos" class="space-y-2"></div>
                 </div>
 
@@ -1392,14 +1391,14 @@
             <div class="space-y-4">
                 <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2.5">
                     <div class="flex justify-between items-center gap-2">
-                        <h2 class="text-xs font-extrabold text-blue-950">🏪 Control de Caja / Turno Activo</h2>
+                        <h2 data-i18n="shift_title" class="text-xs font-extrabold text-blue-950">🏪 Control de Caja / Turno Activo</h2>
                         <span id="turno-estado-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">SIN TURNO</span>
                     </div>
                     <div id="turno-abrir-box" class="space-y-2 text-xs">
                         <div class="grid grid-cols-3 gap-2">
-                            <input type="text" id="turno-nombre-caja" class="col-span-1 p-2 text-xs border rounded-xl" placeholder="Caja 1 / Cajero">
-                            <input type="number" step="0.01" id="turno-base-local" class="p-2 text-xs border rounded-xl" placeholder="Base Bs.">
-                            <input type="number" step="0.01" id="turno-base-usd" class="p-2 text-xs border rounded-xl" placeholder="Base USD">
+                            <input type="text" id="turno-nombre-caja" data-i18n-placeholder="ph_shift_name" class="col-span-1 p-2 text-xs border rounded-xl" placeholder="Caja 1 / Cajero">
+                            <input type="number" step="0.01" id="turno-base-local" data-i18n-placeholder="ph_shift_base_local" class="p-2 text-xs border rounded-xl" placeholder="Base Bs.">
+                            <input type="number" step="0.01" id="turno-base-usd" data-i18n-placeholder="ph_shift_base_usd" class="p-2 text-xs border rounded-xl" placeholder="Base USD">
                         </div>
                         <button type="button" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2 rounded-xl text-xs hover:bg-blue-800 transition">
                             🔓 Abrir Turno de Caja
@@ -1408,8 +1407,8 @@
                     <div id="turno-activo-box" class="hidden space-y-2 text-xs">
                         <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold"></p>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" id="turno-conteo-local" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado Bs.">
-                            <input type="number" step="0.01" id="turno-conteo-usd" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado USD">
+                            <input type="number" step="0.01" id="turno-conteo-local" data-i18n-placeholder="ph_shift_count_local" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado Bs.">
+                            <input type="number" step="0.01" id="turno-conteo-usd" data-i18n-placeholder="ph_shift_count_usd" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado USD">
                         </div>
                         <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2 rounded-xl text-xs hover:bg-amber-700 transition">
                             🔒 Cerrar Turno y Guardar Arqueo
@@ -1467,7 +1466,7 @@
                             </div>
                         </div>
                         <div id="cap-comision-box" class="hidden space-y-1.5">
-                            <label class="block text-[11px] font-bold text-slate-600">🏦 Comisión bancaria (Bs.)</label>
+                            <label data-i18n="lbl_bank_fee_short" class="block text-[11px] font-bold text-slate-600">🏦 Comisión bancaria (Bs.)</label>
                             <div class="grid grid-cols-2 gap-2">
                                 <select id="cap-comision-canal" onchange="recalcularComisionBancoCaja()" class="p-2 text-xs border rounded-xl bg-white font-bold">
                                     <option value="manual">Manual / 0%</option>
@@ -1753,13 +1752,13 @@
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-efectivo_usd" onchange="guardarConfigIva()"> <span data-i18n="pm_usd">Efectivo Dólares (USD)</span></label>
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-pago_movil" onchange="guardarConfigIva()"> <span data-i18n="pm_mobile">Pago Móvil</span></label>
                         <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-transferencia" onchange="guardarConfigIva()"> <span data-i18n="pm_transfer">Transferencia Bancaria</span></label>
-                        <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-tarjeta" onchange="guardarConfigIva()"> <span>💳 Tarjeta / Punto de Venta</span></label>
+                        <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="iva-met-tarjeta" onchange="guardarConfigIva()"> <span data-i18n="pm_card_short">💳 Tarjeta / Punto de Venta</span></label>
                     </div>
                 </div>
 
                 <div id="owner-comision-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
-                    <h2 class="text-xs font-extrabold text-slate-800">🏦 Comisiones Bancarias (%)</h2>
-                    <p class="text-[11px] text-slate-500">Configura una sola vez lo que cobra tu banco por Punto de Venta (al cobrar) y por Pago Móvil o Transferencia (al enviar).</p>
+                    <h2 data-i18n="bank_fees_title" class="text-xs font-extrabold text-slate-800">🏦 Comisiones Bancarias (%)</h2>
+                    <p data-i18n="bank_fees_desc" class="text-[11px] text-slate-500">Configura una sola vez lo que cobra tu banco por Punto de Venta (al cobrar) y por Pago Móvil o Transferencia (al enviar).</p>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-600 mb-1">💳 POS (%)</label>
@@ -1774,7 +1773,7 @@
                             <input type="number" step="0.01" min="0" max="20" id="input-comision-transf-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
                         </div>
                     </div>
-                    <button type="button" onclick="guardarComisionPosPct()" class="w-full bg-blue-700 text-white py-2 rounded-xl text-xs font-bold">Guardar Comisiones</button>
+                    <button type="button" onclick="guardarComisionPosPct()" data-i18n="btn_save_fees" class="w-full bg-blue-700 text-white py-2 rounded-xl text-xs font-bold">Guardar Comisiones</button>
                 </div>
             </div>
 
@@ -1801,9 +1800,9 @@
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="data_privacy_title" class="text-xs font-extrabold text-slate-800">🗂️ Datos del Negocio, Soporte y Privacidad</h2>
                     <div class="grid grid-cols-2 gap-2 pb-2">
-                        <button type="button" onclick="exportarRespaldoJSON()" class="bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold">💾 Exportar Respaldo</button>
+                        <button type="button" onclick="exportarRespaldoJSON()" data-i18n="btn_export_backup" class="bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold">💾 Exportar Respaldo</button>
                         <label class="bg-slate-100 text-slate-800 border border-slate-300 py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer">
-                            📂 Importar Respaldo
+                            <span data-i18n="btn_import_backup">📂 Importar Respaldo</span>
                             <input type="file" accept=".json" onchange="importarRespaldoJSON(event)" class="hidden">
                         </label>
                     </div>
@@ -2905,6 +2904,50 @@
                 pill_sync: "SYNC",
                 pill_offline: "SIN SEÑAL",
                 pill_pending: "PENDIENTE",
+                pm_card: "💳 Tarjeta / Punto de Venta (Banco)",
+                pm_card_short: "💳 Tarjeta / Punto de Venta",
+                vr_title: "⚡ Venta Rápida (Sin Inventario)",
+                vr_desc: "Agrega un cobro eventual al carrito sin descontar stock.",
+                vr_lbl_desc: "Descripción *",
+                vr_ph_desc: "Ej. Domicilio / Bolsa / Servicio",
+                vr_lbl_price: "Precio Unitario *",
+                vr_lbl_curr: "Moneda",
+                vr_lbl_qty: "Cantidad",
+                btn_quick_sale: "⚡ Rápida",
+                dev_code_title: "Verificación de Nuevo Dispositivo",
+                dev_code_lbl: "Código de Confirmación (6 dígitos)",
+                dev_code_resend: "🔄 Reenviar código al correo",
+                dev_code_verify: "✅ Verificar y Abrir Cuenta Aquí",
+                eq_title: "⚖️ Punto de Equilibrio e Indicadores",
+                eq_avg_ticket: "Ticket promedio:",
+                eq_fixed_exp: "Gastos fijos (periodo):",
+                eq_goal: "Meta equilibrio:",
+                inv_bulto_chk: "📦 Comprado por Bulto / Caja",
+                inv_uds_bulto: "Uds/bulto:",
+                inv_lbl_mayor: "Precio Mayor",
+                ph_optional: "Opcional",
+                inv_lbl_min_mayor: "Mín. p/ Mayor",
+                ph_min_mayor: "Ej. 6",
+                inv_fav_pos: "⭐ Fijar en Accesos Rápidos del POS",
+                inv_lbl_cat: "Categoría",
+                ph_cat_ex: "Ej. Víveres",
+                inv_all_cats: "Todas las categorías",
+                lbl_bank_fee_op: "🏦 Comisión bancaria de la operación",
+                lbl_discount_pct: "🏷️ Descuento (%):",
+                lbl_discount_applied: "Descuento aplicado:",
+                quotes_title: "📋 Presupuestos / Cotizaciones Guardados",
+                shift_title: "🏪 Control de Caja / Turno Activo",
+                ph_shift_name: "Caja 1 / Cajero",
+                ph_shift_base_local: "Base Bs.",
+                ph_shift_base_usd: "Base USD",
+                ph_shift_count_local: "Efectivo contado Bs.",
+                ph_shift_count_usd: "Efectivo contado USD",
+                lbl_bank_fee_short: "🏦 Comisión bancaria (Bs.)",
+                bank_fees_title: "🏦 Comisiones Bancarias (%)",
+                bank_fees_desc: "Configura una sola vez lo que cobra tu banco por Punto de Venta (al cobrar) y por Pago Móvil o Transferencia (al enviar).",
+                btn_save_fees: "Guardar Comisiones",
+                btn_export_backup: "💾 Exportar Respaldo",
+                btn_import_backup: "📂 Importar Respaldo",
                 dyn_no_matches: "Sin coincidencias",
                 dyn_change_ticket: "Vuelto:",
                 dyn_mixed_breakdown: "DETALLE DE PAGOS:",
@@ -3306,6 +3349,50 @@
                 pill_sync: "SYNC",
                 pill_offline: "OFFLINE",
                 pill_pending: "PENDING",
+                pm_card: "💳 Card / POS Terminal (Bank)",
+                pm_card_short: "💳 Card / POS Terminal",
+                vr_title: "⚡ Quick Sale (No Inventory)",
+                vr_desc: "Add an occasional charge to the cart without deducting stock.",
+                vr_lbl_desc: "Description *",
+                vr_ph_desc: "e.g. Delivery / Bag / Service",
+                vr_lbl_price: "Unit Price *",
+                vr_lbl_curr: "Currency",
+                vr_lbl_qty: "Quantity",
+                btn_quick_sale: "⚡ Quick",
+                dev_code_title: "New Device Verification",
+                dev_code_lbl: "Confirmation Code (6 digits)",
+                dev_code_resend: "🔄 Resend code by email",
+                dev_code_verify: "✅ Verify and Open Account Here",
+                eq_title: "⚖️ Break-Even & Key Metrics",
+                eq_avg_ticket: "Avg. ticket:",
+                eq_fixed_exp: "Fixed expenses (period):",
+                eq_goal: "Break-even goal:",
+                inv_bulto_chk: "📦 Bought by Pack / Box",
+                inv_uds_bulto: "Units/box:",
+                inv_lbl_mayor: "Wholesale Price",
+                ph_optional: "Optional",
+                inv_lbl_min_mayor: "Min. Wholesale",
+                ph_min_mayor: "e.g. 6",
+                inv_fav_pos: "⭐ Pin to POS Quick Access",
+                inv_lbl_cat: "Category",
+                ph_cat_ex: "e.g. Groceries",
+                inv_all_cats: "All categories",
+                lbl_bank_fee_op: "🏦 Bank transaction fee",
+                lbl_discount_pct: "🏷️ Discount (%):",
+                lbl_discount_applied: "Discount applied:",
+                quotes_title: "📋 Saved Quotes / Estimates",
+                shift_title: "🏪 Register / Active Shift Control",
+                ph_shift_name: "Register 1 / Cashier",
+                ph_shift_base_local: "Opening Local",
+                ph_shift_base_usd: "Opening USD",
+                ph_shift_count_local: "Counted Cash Local",
+                ph_shift_count_usd: "Counted Cash USD",
+                lbl_bank_fee_short: "🏦 Bank fee (Local)",
+                bank_fees_title: "🏦 Bank Fees (%)",
+                bank_fees_desc: "Set once what your bank charges for POS Card (when receiving) and Mobile Pay or Wire Transfer (when sending).",
+                btn_save_fees: "Save Fees",
+                btn_export_backup: "💾 Export Backup",
+                btn_import_backup: "📂 Import Backup",
                 dyn_no_matches: "No matches",
                 dyn_change_ticket: "Change:",
                 dyn_mixed_breakdown: "PAYMENT BREAKDOWN:",
@@ -3707,6 +3794,50 @@
                 pill_sync: "SYNC",
                 pill_offline: "SEM SINAL",
                 pill_pending: "PENDENTE",
+                pm_card: "💳 Cartão / Maquininha (Banco)",
+                pm_card_short: "💳 Cartão / Maquininha",
+                vr_title: "⚡ Venda Rápida (Sem Estoque)",
+                vr_desc: "Adicione uma cobrança avulsa ao carrinho sem baixar estoque.",
+                vr_lbl_desc: "Descrição *",
+                vr_ph_desc: "Ex. Entrega / Sacola / Serviço",
+                vr_lbl_price: "Preço Unitário *",
+                vr_lbl_curr: "Moeda",
+                vr_lbl_qty: "Quantidade",
+                btn_quick_sale: "⚡ Rápida",
+                dev_code_title: "Verificação de Novo Dispositivo",
+                dev_code_lbl: "Código de Confirmação (6 dígitos)",
+                dev_code_resend: "🔄 Reenviar código por e-mail",
+                dev_code_verify: "✅ Verificar e Entrar Aqui",
+                eq_title: "⚖️ Ponto de Equilíbrio e Indicadores",
+                eq_avg_ticket: "Ticket médio:",
+                eq_fixed_exp: "Despesas fixas (período):",
+                eq_goal: "Meta equilíbrio:",
+                inv_bulto_chk: "📦 Comprado por Caixa / Fardo",
+                inv_uds_bulto: "Unid/caixa:",
+                inv_lbl_mayor: "Preço Atacado",
+                ph_optional: "Opcional",
+                inv_lbl_min_mayor: "Mín. Atacado",
+                ph_min_mayor: "Ex. 6",
+                inv_fav_pos: "⭐ Fixar nos Acessos Rápidos do PDV",
+                inv_lbl_cat: "Categoria",
+                ph_cat_ex: "Ex. Mercearia",
+                inv_all_cats: "Todas as categorias",
+                lbl_bank_fee_op: "🏦 Taxa bancária da operação",
+                lbl_discount_pct: "🏷️ Desconto (%):",
+                lbl_discount_applied: "Desconto aplicado:",
+                quotes_title: "📋 Orçamentos / Cotações Salvos",
+                shift_title: "🏪 Controle de Caixa / Turno Ativo",
+                ph_shift_name: "Caixa 1 / Operador",
+                ph_shift_base_local: "Fundo Local",
+                ph_shift_base_usd: "Fundo USD",
+                ph_shift_count_local: "Dinheiro contado Local",
+                ph_shift_count_usd: "Dinheiro contado USD",
+                lbl_bank_fee_short: "🏦 Taxa bancária (Local)",
+                bank_fees_title: "🏦 Taxas Bancárias (%)",
+                bank_fees_desc: "Configure uma vez o que seu banco cobra na Maquininha (ao receber) e no Pix/Transferência (ao enviar).",
+                btn_save_fees: "Salvar Taxas",
+                btn_export_backup: "💾 Exportar Backup",
+                btn_import_backup: "📂 Importar Backup",
                 dyn_no_matches: "Sem resultados",
                 dyn_change_ticket: "Troco:",
                 dyn_mixed_breakdown: "DETALHE DOS PAGAMENTOS:",
@@ -6702,7 +6833,7 @@
             const catVal = catSel ? catSel.value : '';
             if (catSel) {
                 const cats = Array.from(new Set((st.inventario || []).map(p => (p.categoria || '').trim()).filter(Boolean))).sort();
-                catSel.innerHTML = `<option value="">Todas las categorías</option>` + cats.map(c => `<option value="${escaparHtmlSeguro(c)}" ${c === catVal ? 'selected' : ''}>${escaparHtmlSeguro(c)}</option>`).join('');
+                catSel.innerHTML = `<option value="" data-i18n="inv_all_cats">Todas las categorías</option>` + cats.map(c => `<option value="${escaparHtmlSeguro(c)}" ${c === catVal ? 'selected' : ''}>${escaparHtmlSeguro(c)}</option>`).join('');
             }
             const items = (st.inventario || []).filter(p => {
                 const matchText = !q ||
@@ -7172,7 +7303,7 @@
                 efectivo_usd: dict.pm_usd || 'Efectivo USD',
                 pago_movil: dict.pm_mobile || 'Pago Móvil',
                 transferencia: dict.pm_transfer || 'Transferencia',
-                tarjeta: 'Tarjeta (Punto)'
+                tarjeta: dict.pm_card_short || 'Tarjeta (Punto)'
             };
             return map[metodo] || metodo;
         }
