@@ -267,15 +267,28 @@
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Compra (USD) *</label>
-                        <input type="number" step="0.01" id="edit-prod-compra" required class="w-full p-2 text-xs border rounded-xl">
+                        <input type="number" step="0.01" id="edit-prod-compra" required oninput="recalcularVentaDesdeMargenEditar()" class="w-full p-2 text-xs border rounded-xl">
                     </div>
                     <div>
                         <label data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Venta (USD) *</label>
-                        <input type="number" step="0.01" id="edit-prod-venta" required class="w-full p-2 text-xs border rounded-xl">
+                        <input type="number" step="0.01" id="edit-prod-venta" required oninput="actualizarMargenDesdeVentaEditar()" class="w-full p-2 text-xs border rounded-xl">
                     </div>
                     <div>
                         <label data-i18n="lbl_stock_req" class="block text-[11px] font-bold text-slate-600 mb-1">Stock *</label>
                         <input type="number" step="0.001" min="0" id="edit-prod-stock" required class="w-full p-2 text-xs border rounded-xl">
+                    </div>
+                </div>
+                <div class="bg-emerald-50/80 border border-emerald-200 p-2 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <label class="text-[10px] font-extrabold text-emerald-950 whitespace-nowrap">📈 % Ganancia:</label>
+                        <input type="number" step="0.1" min="0" id="edit-prod-margen-pct" oninput="recalcularVentaDesdeMargenEditar()" class="w-16 p-1 text-xs border border-emerald-300 rounded-lg bg-white font-black text-center text-emerald-900" placeholder="20">
+                        <span class="text-[10px] font-bold text-emerald-800">%</span>
+                    </div>
+                    <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" onclick="aplicarMargenPorcentajeEditar(15)" class="px-2 py-0.5 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">15%</button>
+                        <button type="button" onclick="aplicarMargenPorcentajeEditar(20)" class="px-2 py-0.5 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">20%</button>
+                        <button type="button" onclick="aplicarMargenPorcentajeEditar(25)" class="px-2 py-0.5 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">25%</button>
+                        <button type="button" onclick="aplicarMargenPorcentajeEditar(30)" class="px-2 py-0.5 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">30%</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200">
@@ -1078,12 +1091,12 @@
                     <div class="bg-indigo-50/70 border border-indigo-200 p-2.5 rounded-xl space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <label class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 cursor-pointer">
-                                <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); calcularPreviewProducto();" class="w-4 h-4 rounded">
+                                <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); onCambioCompraOBultoProducto();" class="w-4 h-4 rounded">
                                 <span data-i18n="inv_bulto_chk">📦 Comprado por Bulto / Caja</span>
                             </label>
                             <div id="box-prod-unidades-bulto" class="hidden flex items-center gap-1.5">
                                 <span data-i18n="inv_uds_bulto" class="text-[10px] font-bold text-indigo-900">Uds/bulto:</span>
-                                <input type="number" id="prod-unidades-bulto" min="1" step="1" value="12" oninput="calcularPreviewProducto()" class="w-16 p-1 text-xs border rounded-lg bg-white font-black text-center">
+                                <input type="number" id="prod-unidades-bulto" min="1" step="1" value="12" oninput="onCambioCompraOBultoProducto()" class="w-16 p-1 text-xs border rounded-lg bg-white font-black text-center">
                             </div>
                         </div>
                         <p id="hint-modo-bulto" class="hidden text-[10px] text-indigo-800 font-semibold">
@@ -1094,16 +1107,36 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label id="lbl-prod-compra-dyn" data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Compra *</label>
-                            <input type="number" step="0.01" id="prod-compra" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
+                            <input type="number" step="0.01" id="prod-compra" required oninput="onCambioCompraOBultoProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
                             <label id="lbl-prod-venta-dyn" data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta *</label>
-                            <input type="number" step="0.01" id="prod-venta" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
+                            <input type="number" step="0.01" id="prod-venta" required oninput="actualizarMargenDesdeVentaProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
                             <label id="lbl-prod-stock-dyn" data-i18n="lbl_qty_req" class="block text-[11px] font-bold text-slate-600 mb-1">Cantidad *</label>
                             <input type="number" step="0.001" min="0.001" id="prod-stock" required oninput="calcularPreviewProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0">
                         </div>
+                    </div>
+
+                    <div class="bg-emerald-50/80 border border-emerald-200 p-2.5 rounded-xl space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <label for="prod-margen-pct" class="text-[11px] font-extrabold text-emerald-950 whitespace-nowrap">📈 % Ganancia:</label>
+                                <input type="number" step="0.1" min="0" id="prod-margen-pct" oninput="recalcularVentaDesdeMargenProducto()" class="w-20 p-1.5 text-xs border border-emerald-300 rounded-lg bg-white font-black text-center text-emerald-900" placeholder="Ej. 20">
+                                <span class="text-xs font-bold text-emerald-800">%</span>
+                            </div>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <button type="button" onclick="aplicarMargenPorcentajeProducto(15)" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">15%</button>
+                                <button type="button" onclick="aplicarMargenPorcentajeProducto(20)" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">20%</button>
+                                <button type="button" onclick="aplicarMargenPorcentajeProducto(25)" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">25%</button>
+                                <button type="button" onclick="aplicarMargenPorcentajeProducto(30)" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">30%</button>
+                                <button type="button" onclick="aplicarMargenPorcentajeProducto(50)" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-900 rounded-lg hover:bg-emerald-100">50%</button>
+                            </div>
+                        </div>
+                        <p id="hint-margen-producto" class="text-[10px] text-emerald-800 font-semibold">
+                            Escribe el % que deseas ganar (ej. 15 o 20) y el Precio de Venta se calculará solo.
+                        </p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
@@ -2096,7 +2129,13 @@
                 unsubscribeUserSession = null;
             }
             unsubscribeUserSession = onSnapshot(doc(db, "users", uid), async (snap) => {
-                if (!snap.exists()) return;
+                if (!snap.exists() || (snap.data() && snap.data().deleted === true)) {
+                    if (typeof window.estaEnFlujoOnboarding === "function" && window.estaEnFlujoOnboarding()) return;
+                    if (typeof window.manejarCuentaEliminadaRemota === "function") {
+                        await window.manejarCuentaEliminadaRemota();
+                    }
+                    return;
+                }
                 const data = snap.data() || {};
                 if (typeof window.validarSesionUnicaRemota === "function") {
                     await window.validarSesionUnicaRemota(uid, data);
@@ -2114,6 +2153,10 @@
             delete copia.planId;
             delete copia.extraEmployees;
             delete copia.activa;
+            delete copia.status;
+            delete copia.suspensionReason;
+            delete copia.motivoBloqueo;
+            delete copia.deleted;
             delete copia.paidMonthsCount;
             delete copia.discount50Credits;
             delete copia.rewardGranted;
@@ -2128,7 +2171,8 @@
             unsubscribeStore = onSnapshot(docRef, async (snap) => {
                 if (!snap.exists()) {
                     const stLocal = typeof window.obtenerTiendaActivaPorId === "function" ? window.obtenerTiendaActivaPorId(storeId) : null;
-                    if (stLocal && (stLocal.ownerUid === uid || !(stLocal.ownerUid || '').startsWith('local_'))) {
+                    const esNuevaSinSincronizar = stLocal && !stLocal.syncedOnce && stLocal.ownerUid === uid && (Date.now() - Number(stLocal.createdAt || 0) < 300000);
+                    if (esNuevaSinSincronizar) {
                         try {
                             const limpio = limpiarCamposProtegidosParaCliente(stLocal);
                             await setDoc(docRef, {
@@ -2138,15 +2182,23 @@
                                 updatedAt: serverTimestamp(),
                                 lastClientSyncMs: Date.now()
                             }, { merge: true });
+                            stLocal.syncedOnce = true;
                             return;
                         } catch (_) {}
                     }
-                    if (typeof window.manejarNegocioEliminadoOInhabilitadoNube === "function") {
-                        window.manejarNegocioEliminadoOInhabilitadoNube(storeId, "El negocio no se encuentra activo o requiere regularizar su suscripción.");
+                    if (typeof window.manejarTiendaEliminadaDefinitivamente === "function") {
+                        await window.manejarTiendaEliminadaDefinitivamente(storeId);
                     }
                     return;
                 }
                 const remoteStore = snap.data();
+                if (remoteStore && remoteStore.deleted === true) {
+                    if (typeof window.manejarTiendaEliminadaDefinitivamente === "function") {
+                        await window.manejarTiendaEliminadaDefinitivamente(storeId);
+                    }
+                    return;
+                }
+                remoteStore.syncedOnce = true;
                 if (remoteStore.updatedAt && typeof remoteStore.updatedAt.toMillis === "function") {
                     if (typeof window.registrarHoraServidorConfiable === "function") {
                         window.registrarHoraServidorConfiable(remoteStore.updatedAt.toMillis());
@@ -2459,12 +2511,34 @@
                         const lMs = (lData.lockDateMs && !isNaN(Number(lData.lockDateMs)))
                             ? Number(lData.lockDateMs)
                             : (lData.lockDate && typeof lData.lockDate.toMillis === "function" ? lData.lockDate.toMillis() : 0);
-                        if (lMs > 0) data.lockDateMs = lMs;
+                        if (lMs > 0) {
+                            data.lockDateMs = lMs;
+                            data.paidUntil = Math.max(Number(data.paidUntil || 0), lMs);
+                        }
                         if (typeof lData.bloqueadoManual === "boolean") {
                             data.bloqueadoManual = lData.bloqueadoManual;
                             data.suspended = lData.bloqueadoManual;
-                            if (lData.bloqueadoManual === true) data.status = 'disabled';
+                            if (lData.bloqueadoManual === true) {
+                                data.status = 'disabled';
+                            } else if (data.status === 'disabled' || data.status === 'suspended' || data.status === 'expired') {
+                                data.status = 'active';
+                                data.inhabilitada = false;
+                                data.activa = true;
+                                data.suspensionReason = '';
+                                data.motivoBloqueo = '';
+                            }
+                        } else if (lMs > Date.now() && lData.inhabilitada !== true && lData.activa !== false && lData.status !== 'disabled' && lData.status !== 'suspended') {
+                            data.bloqueadoManual = false;
+                            data.suspended = false;
+                            data.inhabilitada = false;
+                            data.activa = true;
+                            data.suspensionReason = '';
+                            data.motivoBloqueo = '';
+                            if (data.status === 'disabled' || data.status === 'suspended' || data.status === 'expired') {
+                                data.status = 'active';
+                            }
                         }
+                        data.syncedOnce = true;
                         if (lData.motivoBloqueo) data.motivoBloqueo = lData.motivoBloqueo;
                         if (lData.planId) data.planId = lData.planId;
                         if (lData.extraEmployees !== undefined && lData.extraEmployees !== null) {
@@ -4973,14 +5047,71 @@
             verificarBloqueoNegocioActivo();
         };
 
+        window.manejarCuentaEliminadaRemota = async function() {
+            if (!currentUser) return;
+            try {
+                localStorage.removeItem('gp_sync_queue');
+                localStorage.removeItem('gp_offline_creds');
+                localStorage.removeItem('gp_clock_guard');
+            } catch (_) {}
+            await cerrarSesion();
+            mostrarAviso('Tu cuenta fue eliminada o reiniciada por administración. Puedes crear una cuenta nueva desde cero cuando lo desees.', 'Cuenta Eliminada');
+        };
+
+        window.manejarTiendaEliminadaDefinitivamente = async function(storeId) {
+            if (!currentUser) return;
+            try {
+                const cola = JSON.parse(localStorage.getItem('gp_sync_queue') || '[]');
+                const filtrada = cola.filter(q => !(q.kind === 'store' && q.payload && (q.payload.storeId || q.payload.id) === storeId));
+                localStorage.setItem('gp_sync_queue', JSON.stringify(filtrada));
+            } catch (_) {}
+
+            stores = stores.filter(s => (s.storeId || s.id) !== storeId);
+            if (stores.length === 0 || deviceSession.role !== 'dueno') {
+                localStorage.removeItem('gp_stores');
+                localStorage.removeItem('gp_active_store_id');
+                await cerrarSesion();
+                mostrarAviso('Este negocio fue eliminado de la plataforma. Se cerró la sesión en este dispositivo.', 'Negocio Eliminado');
+                return;
+            }
+            if (activeStoreId === storeId) {
+                activeStoreId = stores[0].storeId || stores[0].id;
+            }
+            localStorage.setItem('gp_stores', JSON.stringify(stores));
+            localStorage.setItem('gp_active_store_id', activeStoreId);
+            renderizarTodo();
+            const stAct = obtenerTiendaActiva();
+            if (stAct && typeof window.escucharTiendaNube === 'function') {
+                window.escucharTiendaNube(stAct.storeId);
+            }
+            verificarBloqueoNegocioActivo();
+        };
+
         window.aplicarFechaBloqueoRemota = function(storeId, lockData) {
             const idx = stores.findIndex(s => (s.storeId || s.id) === storeId);
             if (idx < 0 || !lockData) return;
 
+            if (lockData.deleted === true) {
+                if (typeof window.manejarTiendaEliminadaDefinitivamente === 'function') {
+                    window.manejarTiendaEliminadaDefinitivamente(storeId);
+                }
+                return;
+            }
             const nuevoLockMs = parsearFechaBloqueoMs(lockData);
             if (nuevoLockMs > 0) {
                 stores[idx].lockDateMs = nuevoLockMs;
                 stores[idx].paidUntil = Math.max(Number(stores[idx].paidUntil || 0), nuevoLockMs);
+            }
+            if (nuevoLockMs > Date.now() && lockData.bloqueadoManual !== true && lockData.inhabilitada !== true && lockData.activa !== false && lockData.status !== 'disabled' && lockData.status !== 'suspended') {
+                stores[idx].bloqueadoManual = false;
+                stores[idx].suspended = false;
+                stores[idx].inhabilitada = false;
+                stores[idx].activa = true;
+                stores[idx].suspensionReason = '';
+                stores[idx].motivoBloqueo = '';
+                if (stores[idx].status === 'disabled' || stores[idx].status === 'suspended' || stores[idx].status === 'expired') {
+                    stores[idx].status = 'active';
+                }
             }
             if (typeof lockData.bloqueadoManual === 'boolean') {
                 stores[idx].bloqueadoManual = lockData.bloqueadoManual;
@@ -5231,7 +5362,7 @@
                 const estadoActual = evaluarEstadoSuscripcionNegocio(merged);
                 const secActualVisible = Array.from(document.querySelectorAll('.app-section')).find(el => !el.classList.contains('hidden'));
                 const secId = secActualVisible ? secActualVisible.id.replace('sec-', '') : 'inicio';
-                if (estadoActual.habilitado && secId === 'suscripcion' && deviceSession.role === 'empleado') {
+                if (estadoActual.habilitado && secId === 'suscripcion') {
                     aplicarPermisosRolUI();
                     navegarSeccion('inicio');
                 }
@@ -5792,6 +5923,10 @@
             }
 
             try {
+                stores = [];
+                activeStoreId = '';
+                localStorage.removeItem('gp_stores');
+                localStorage.removeItem('gp_active_store_id');
                 const firebaseUser = await window.iniciarSesionFirebaseReal(email, pass);
                 guardarCredencialOffline(email, pass);
                 const uid = firebaseUser.uid;
@@ -6413,6 +6548,94 @@
             return { totalUsd, items };
         }
 
+        function obtenerCostoUnitarioInputProducto() {
+            const compraRaw = parseFloat(document.getElementById('prod-compra')?.value) || 0;
+            const modoBulto = document.getElementById('prod-modo-bulto') && document.getElementById('prod-modo-bulto').checked;
+            const udsBulto = modoBulto ? Math.max(1, parseInt(document.getElementById('prod-unidades-bulto')?.value || 1, 10) || 1) : 1;
+            return { compraRaw, modoBulto, udsBulto, compraUnit: modoBulto ? (compraRaw / udsBulto) : compraRaw };
+        }
+
+        function aplicarMargenPorcentajeProducto(pct) {
+            const inp = document.getElementById('prod-margen-pct');
+            if (inp) inp.value = pct;
+            recalcularVentaDesdeMargenProducto();
+        }
+
+        function onCambioCompraOBultoProducto() {
+            const inpMargen = document.getElementById('prod-margen-pct');
+            if (inpMargen && inpMargen.value !== '' && !isNaN(parseFloat(inpMargen.value))) {
+                recalcularVentaDesdeMargenProducto();
+            } else {
+                calcularPreviewProducto();
+            }
+        }
+
+        function recalcularVentaDesdeMargenProducto() {
+            const { compraUnit } = obtenerCostoUnitarioInputProducto();
+            const margenEl = document.getElementById('prod-margen-pct');
+            const ventaEl = document.getElementById('prod-venta');
+            const hintEl = document.getElementById('hint-margen-producto');
+            if (!margenEl || !ventaEl) return;
+            const pct = parseFloat(margenEl.value);
+            if (compraUnit > 0 && !isNaN(pct) && pct >= 0) {
+                const ventaCalc = compraUnit * (1 + (pct / 100));
+                ventaEl.value = ventaCalc.toFixed(2);
+                if (hintEl) {
+                    hintEl.textContent = `Costo unitario: ${compraUnit.toFixed(2)} + ${pct}% = Venta sugerida: ${ventaCalc.toFixed(2)}`;
+                }
+            } else if (hintEl) {
+                hintEl.textContent = 'Escribe el % que deseas ganar (ej. 15 o 20) y el Precio de Venta se calculará solo.';
+            }
+            calcularPreviewProducto();
+        }
+
+        function actualizarMargenDesdeVentaProducto() {
+            const { compraUnit } = obtenerCostoUnitarioInputProducto();
+            const margenEl = document.getElementById('prod-margen-pct');
+            const ventaRaw = parseFloat(document.getElementById('prod-venta')?.value) || 0;
+            const hintEl = document.getElementById('hint-margen-producto');
+            if (margenEl) {
+                if (compraUnit > 0 && ventaRaw > 0) {
+                    const pct = ((ventaRaw - compraUnit) / compraUnit) * 100;
+                    margenEl.value = pct >= 0 ? pct.toFixed(1) : '';
+                    if (hintEl && pct >= 0) {
+                        hintEl.textContent = `Costo unitario: ${compraUnit.toFixed(2)} → Ganancia actual: ${pct.toFixed(1)}%`;
+                    }
+                } else {
+                    margenEl.value = '';
+                }
+            }
+            calcularPreviewProducto();
+        }
+
+        function aplicarMargenPorcentajeEditar(pct) {
+            const inp = document.getElementById('edit-prod-margen-pct');
+            if (inp) inp.value = pct;
+            recalcularVentaDesdeMargenEditar();
+        }
+
+        function recalcularVentaDesdeMargenEditar() {
+            const compra = parseFloat(document.getElementById('edit-prod-compra')?.value) || 0;
+            const pct = parseFloat(document.getElementById('edit-prod-margen-pct')?.value);
+            const ventaEl = document.getElementById('edit-prod-venta');
+            if (ventaEl && compra > 0 && !isNaN(pct) && pct >= 0) {
+                ventaEl.value = (compra * (1 + (pct / 100))).toFixed(2);
+            }
+        }
+
+        function actualizarMargenDesdeVentaEditar() {
+            const compra = parseFloat(document.getElementById('edit-prod-compra')?.value) || 0;
+            const venta = parseFloat(document.getElementById('edit-prod-venta')?.value) || 0;
+            const margenEl = document.getElementById('edit-prod-margen-pct');
+            if (!margenEl) return;
+            if (compra > 0 && venta > 0) {
+                const pct = ((venta - compra) / compra) * 100;
+                margenEl.value = pct >= 0 ? pct.toFixed(1) : '';
+            } else {
+                margenEl.value = '';
+            }
+        }
+
         function calcularPreviewProducto() {
             const st = obtenerTiendaActiva();
             const box = document.getElementById('preview-prod-box');
@@ -6991,6 +7214,7 @@
             document.getElementById('edit-prod-nombre').value = p.nombre;
             document.getElementById('edit-prod-compra').value = p.precioCompraUsd;
             document.getElementById('edit-prod-venta').value = p.precioVentaUsd;
+            actualizarMargenDesdeVentaEditar();
             document.getElementById('edit-prod-stock').value = redondearCantidad(p.stock);
             if (document.getElementById('edit-prod-unidad')) document.getElementById('edit-prod-unidad').value = p.unidadVenta || 'unidad';
             document.getElementById('edit-prod-caducidad').value = p.caducidad || '';
