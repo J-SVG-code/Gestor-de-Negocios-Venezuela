@@ -66,6 +66,57 @@
         body.gp-dark .bg-emerald-50\/70 { background-color: #064e3b !important; border-color: #065f46 !important; }
         body.gp-dark .text-emerald-950 { color: #a7f3d0 !important; }
     </style>
+
+    <style id="gp-easy-mode-css">
+        .gp-easy-only { display: none; }
+        body.gp-easy-mode .gp-easy-only { display: block; }
+        body.gp-easy-mode .gp-easy-only-flex { display: flex; }
+        body.gp-easy-mode .gp-easy-only-grid { display: grid; }
+        body.gp-easy-mode .gp-easy-hide { display: none !important; }
+
+        /* Ergonomía para lectura cómoda y adultos mayores en Vista Fácil */
+        body.gp-easy-mode #app-main input,
+        body.gp-easy-mode #app-main select,
+        body.gp-easy-mode #app-main textarea {
+            font-size: 0.95rem !important;
+            padding-top: 0.65rem !important;
+            padding-bottom: 0.65rem !important;
+        }
+        body.gp-easy-mode #app-main button {
+            min-height: 42px;
+        }
+        body.gp-easy-mode #app-header button,
+        body.gp-easy-mode #mobile-bottom-nav button {
+            min-height: 40px;
+        }
+
+        /* Modo oscuro para tarjetas de Vista Fácil */
+        body.gp-dark #cuaderno-facil-panel {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.gp-dark .gp-easy-action-card {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.gp-dark .gp-easy-stat-box {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.gp-dark .gp-easy-tip {
+            background-color: #172554 !important;
+            border-color: #1e40af !important;
+            color: #dbeafe !important;
+        }
+        body.gp-dark #modal-ayuda-facil-card {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+    </style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
 
@@ -229,6 +280,17 @@
                     <span data-i18n="pm_sub" class="font-bold text-slate-800">💳 Ver Sección de Suscripción</span>
                     <input type="checkbox" id="pmi-suscripcion" class="w-4 h-4 rounded">
                 </label>
+                <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200 space-y-2">
+                    <div>
+                        <label for="pmi-caja-asignada" class="block text-[11px] font-extrabold text-blue-950 mb-1">🖥️ Número / Nombre de Caja Asignada (Plan 2+)</label>
+                        <input type="text" id="pmi-caja-asignada" class="w-full p-2 text-xs border border-blue-300 rounded-xl bg-white font-bold text-slate-900" placeholder="Ej. Caja 1, Caja 2, Caja 3">
+                        <p class="text-[10px] text-blue-800 mt-1">El empleado solo podrá abrir y vender en esta caja. Si dos comparten la misma, el segundo debe esperar a que el primero cierre.</p>
+                    </div>
+                    <label id="pmi-asignar-cajas-wrap" class="flex items-center justify-between bg-white p-2 rounded-xl border border-blue-200 cursor-pointer">
+                        <span class="font-bold text-blue-950 text-[11px]">🛡️ Autorizar asignar cajas y ver arqueos de otros</span>
+                        <input type="checkbox" id="pmi-asignar-cajas" class="w-4 h-4 rounded">
+                    </label>
+                </div>
             </div>
             <div class="flex gap-2 pt-2">
                 <button type="button" onclick="cerrarModalPermisosMiembro()" data-i18n="btn_cancel" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
@@ -806,21 +868,21 @@
 
     <!-- ==================== ENCABEZADO PRINCIPAL ==================== -->
     <header id="app-header" class="bg-blue-900 text-white px-4 py-3 shadow-md sticky top-0 z-40 hidden">
-        <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
+        <div class="max-w-6xl mx-auto flex justify-between items-center gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
                 <img src="./icono-192.png" alt="GP" class="w-9 h-9 rounded-xl bg-white p-0.5 object-contain shrink-0 shadow">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1 flex-wrap">
                         <h1 class="text-sm font-extrabold truncate">GestorPro</h1>
                         <span id="header-sub-pill" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-white font-extrabold">PRUEBA</span>
                         <span id="header-store-open-pill" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-black">ABIERTO</span>
                         <span id="offline-status-pill" class="text-[9px] px-1.5 py-0.5 rounded bg-blue-700 text-white font-bold">SYNC</span>
                     </div>
-                    <select id="select-negocio-activo" onchange="cambiarNegocioActivo(this.value)" class="text-xs bg-blue-800 text-white font-semibold px-2 py-0.5 rounded mt-0.5 outline-none border border-blue-600 max-w-[210px] md:max-w-xs truncate"></select>
+                    <select id="select-negocio-activo" onchange="cambiarNegocioActivo(this.value)" class="text-xs bg-blue-800 text-white font-semibold px-2 py-0.5 rounded mt-0.5 outline-none border border-blue-600 max-w-full md:max-w-xs truncate"></select>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <nav class="hidden lg:flex items-center gap-1 text-xs">
                     <button type="button" id="top-nav-inicio" onclick="navegarSeccion('inicio')" data-i18n="top_home" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📊 Inicio</button>
                     <button type="button" id="top-nav-inventario" onclick="navegarSeccion('inventario')" data-i18n="top_inv" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">📦 Inventario</button>
@@ -828,7 +890,14 @@
                     <button type="button" id="top-nav-caja" onclick="navegarSeccion('caja')" data-i18n="top_cash" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">💰 Caja</button>
                     <button type="button" id="top-nav-ajustes" onclick="navegarSeccion('ajustes')" data-i18n="top_settings" class="px-2.5 py-1.5 rounded-lg hover:bg-blue-800 font-semibold">⚙️ Ajustes</button>
                 </nav>
-                <button type="button" id="btn-toggle-tema-header" onclick="alternarModoOscuro()" aria-label="Tema" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex items-center justify-center w-10 h-10 shrink-0 text-base">
+                <button type="button" id="btn-toggle-vista-facil" onclick="alternarVistaFacil()" title="Cambiar entre Vista Fácil y Vista Completa" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm">
+                    <span>📖</span>
+                    <span id="lbl-toggle-vista-facil">Vista Fácil</span>
+                </button>
+                <button type="button" id="btn-ayuda-header" onclick="abrirAyudaFacil()" aria-label="Ayuda rápida" title="¿Cómo usar la aplicación?" class="p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex items-center justify-center w-9 h-9 shrink-0 text-sm font-black">
+                    ❓
+                </button>
+                <button type="button" id="btn-toggle-tema-header" onclick="alternarModoOscuro()" aria-label="Tema" class="hidden md:flex p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition items-center justify-center w-9 h-9 shrink-0 text-base">
                     🌙
                 </button>
                 <button type="button" onclick="toggleMenuLateral(true)" aria-label="Menú" class="hidden lg:flex p-2 rounded-xl bg-blue-800 hover:bg-blue-700 active:scale-95 transition flex-col items-center justify-center gap-1 w-10 h-10 shrink-0">
@@ -856,6 +925,79 @@
         <!-- ==================== SECCIÓN 1: INICIO Y GRÁFICAS ==================== -->
         <section id="sec-inicio" class="app-section space-y-4">
 
+            <!-- ==================== PANEL CUADERNO FÁCIL (MODO PRINCIPIANTE / ADULTOS MAYORES) ==================== -->
+            <div id="cuaderno-facil-panel" class="gp-easy-only bg-white p-4 md:p-6 rounded-3xl shadow-md border-2 border-blue-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block text-[11px] font-black uppercase tracking-wide bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full mb-1">📖 Modo Cuaderno Fácil</span>
+                        <h2 id="facil-titulo" class="text-lg md:text-xl font-black text-slate-900">¿Qué deseas anotar hoy?</h2>
+                        <p id="facil-subtitulo" class="text-xs md:text-sm text-slate-600">Toca un cuadro grande para empezar. Todas tus funciones completas siguen intactas.</p>
+                    </div>
+                    <button type="button" onclick="abrirAyudaFacil()" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3.5 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 transition shrink-0">
+                        <span>❓</span>
+                        <span id="facil-btn-ayuda-txt">¿Cómo se usa?</span>
+                    </button>
+                </div>
+
+                <!-- 4 Acciones Principales Grandes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button type="button" onclick="irAVentaFacil('contado')" class="gp-easy-action-card text-left bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">💵</span>
+                        <div>
+                            <p id="facil-act-venta-t" class="text-base font-black text-emerald-950">Anotar Venta</p>
+                            <p id="facil-act-venta-d" class="text-xs text-slate-700 mt-0.5">Cobra al momento en efectivo, dólares o Pago Móvil.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="irAVentaFacil('fiado')" class="gp-easy-action-card text-left bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">📒</span>
+                        <div>
+                            <p id="facil-act-fiado-t" class="text-base font-black text-amber-950">Anotar Fiado</p>
+                            <p id="facil-act-fiado-d" class="text-xs text-slate-700 mt-0.5">Apunta lo que te quedan debiendo y registra abonos.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navegarSeccion('inventario')" class="gp-easy-action-card text-left bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">📦</span>
+                        <div>
+                            <p id="facil-act-inv-t" class="text-base font-black text-blue-950">Mi Mercancía</p>
+                            <p id="facil-act-inv-d" class="text-xs text-slate-700 mt-0.5">Agrega productos, cambia precios y revisa qué falta.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="navegarSeccion('caja')" class="gp-easy-action-card text-left bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 p-4 rounded-2xl transition active:scale-[0.99] shadow-sm flex items-start gap-3">
+                        <span class="text-3xl leading-none shrink-0">💰</span>
+                        <div>
+                            <p id="facil-act-caja-t" class="text-base font-black text-indigo-950">Cuadrar Caja</p>
+                            <p id="facil-act-caja-d" class="text-xs text-slate-700 mt-0.5">Mira cuánto tienes en efectivo, dólares y banco.</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Resumen Simple del Día (3 Cifras Claras) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="gp-easy-stat-box bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                        <p id="facil-stat-hoy-lbl" class="text-xs font-bold text-slate-600">💵 Vendido hoy</p>
+                        <p id="facil-ventas-hoy" class="text-xl font-black text-emerald-700 mt-0.5">$0.00</p>
+                    </div>
+                    <div class="gp-easy-stat-box bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                        <p id="facil-stat-fiado-lbl" class="text-xs font-bold text-slate-600">📒 Te deben (Fiados)</p>
+                        <p id="facil-fiados-total" class="text-xl font-black text-amber-700 mt-0.5">$0.00</p>
+                    </div>
+                    <button type="button" onclick="navegarSeccion('inventario')" class="gp-easy-stat-box text-left bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl transition">
+                        <p id="facil-stat-stock-lbl" class="text-xs font-bold text-slate-600">⚠️ Productos por agotarse</p>
+                        <p id="facil-stock-bajo" class="text-xl font-black text-blue-800 mt-0.5">0</p>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                    <p id="facil-footer-hint" class="text-xs text-slate-500">¿Buscas gráficas, punto de equilibrio o reportes PDF?</p>
+                    <button type="button" onclick="alternarVistaFacil(false)" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+                        <span id="facil-btn-ver-completa">⚙️ Cambiar a Vista Completa</span>
+                    </button>
+                </div>
+            </div>
+
             <div id="banner-aviso-vencimiento-3d" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-2xl shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <span data-i18n="banner_due_3d" class="text-xs font-black">⏰ Recordatorio de Pago (Vence en ≤ 3 días)</span>
@@ -867,7 +1009,7 @@
             <div id="panel-alertas-ancladas" class="space-y-2 hidden"></div>
 
             <div class="gp-grid-desktop space-y-4 md:space-y-0">
-                <div id="inicio-resumen-financiero-card" class="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white p-4 rounded-2xl shadow-lg space-y-3">
+                <div id="inicio-resumen-financiero-card" class="gp-easy-hide bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white p-4 rounded-2xl shadow-lg space-y-3">
                     <div class="flex justify-between items-center gap-2">
                         <h2 data-i18n="home_summary_title" class="text-sm font-extrabold">📊 Resumen Financiero en Vivo</h2>
                         <span id="badge-biz-id" class="text-[10px] font-mono bg-white/15 px-2.5 py-0.5 rounded-full font-bold truncate">ID: --</span>
@@ -901,7 +1043,7 @@
                             </div>
                         </div>
 
-                        <div id="inicio-bloque-equilibrio" class="bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
+                        <div id="inicio-bloque-equilibrio" class="gp-easy-hide bg-white/10 p-3 rounded-xl space-y-1.5 text-xs border border-white/15">
                             <div class="flex justify-between items-center">
                                 <span data-i18n="eq_title" class="text-[11px] font-bold text-emerald-200">⚖️ Punto de Equilibrio e Indicadores</span>
                                 <span id="res-margen-pct" class="text-[10px] font-black bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full">Margen: 0%</span>
@@ -949,7 +1091,7 @@
                     </div>
                 </div>
 
-                <div id="inicio-grafica-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                <div id="inicio-grafica-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h3 data-i18n="chart_title" class="text-xs font-extrabold text-slate-800">📈 Ingresos, Gastos y Ganancias/Pérdidas</h3>
                         <select id="inicio-rango-grafica" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
@@ -965,7 +1107,7 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div id="inicio-top-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div id="inicio-top-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <h3 data-i18n="top_title" class="text-xs font-extrabold text-slate-800">🏆 Más Vendidos y Mayor Ganancia</h3>
                             <select id="inicio-rango-top" onchange="actualizarResumenYGraficas()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 outline-none">
@@ -987,7 +1129,7 @@
                         </div>
                     </div>
 
-                    <div id="inicio-pdf-card" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                    <div id="inicio-pdf-card" class="gp-easy-hide bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
                         <h3 data-i18n="pdf_report_title" class="text-xs font-extrabold text-slate-800">📄 Reporte Ejecutivo Completo (PDF)</h3>
                         <p data-i18n="pdf_report_desc" class="text-[11px] text-slate-500">Descarga el reporte PDF organizado en cuadros ejecutivos directamente a tu dispositivo.</p>
                         <button type="button" onclick="generarReportePDF()" data-i18n="btn_download_pdf" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-red-700 transition shadow">
@@ -1010,6 +1152,9 @@
 
         <!-- ==================== SECCIÓN 2: INVENTARIO Y CÓDIGOS ==================== -->
         <section id="sec-inventario" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Paso a paso:</b> Escribe el nombre del producto, cuánto te costó, a cómo lo vendes y cuántos tienes. Si quedan 15 o menos, te avisaremos.
+            </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="reg_prod_title" class="text-sm font-extrabold text-slate-800">📦 Registrar Producto</h2>
@@ -1073,27 +1218,35 @@
                 </div>
 
                 <form id="form-producto" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div class="sm:col-span-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
                             <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
                             <input type="text" id="prod-nombre" required data-i18n-placeholder="ph_prod_name" class="w-full p-2.5 text-xs border rounded-xl" placeholder="Ej. Arroz Blanco 1kg">
                         </div>
                         <div>
-                            <label data-i18n="lbl_unit_sale" class="block text-[11px] font-bold text-slate-600 mb-1">Unidad de Venta</label>
-                            <select id="prod-unidad" onchange="actualizarLabelsUnidadProducto(); calcularPreviewProducto();" class="w-full p-2.5 text-xs border rounded-xl bg-white font-bold text-slate-800">
-                                <option value="unidad" data-i18n="unit_unidad">📦 Por Unidad / Paquete</option>
-                                <option value="kg" data-i18n="unit_kg">⚖️ Por Peso (Kilo / Gramo)</option>
-                                <option value="lt" data-i18n="unit_lt">🧴 Por Litro / Medida (L / ml)</option>
+                            <label for="prod-registro-modo" class="block text-[11px] font-bold text-slate-600 mb-1">¿Cómo registras y vendes este producto?</label>
+                            <select id="prod-registro-modo" onchange="onCambioModoRegistroProducto(this.value)" class="w-full p-2.5 text-xs border rounded-xl bg-white font-bold text-slate-800">
+                                <option value="unidad">📦 Por Unidad / Paquete</option>
+                                <option value="bulto">📦 Por Bulto / Caja (Se vende por unidad)</option>
+                                <option value="kg">⚖️ Por Peso (Kilo / Gramo)</option>
+                                <option value="lt">🧴 Por Litro / Medida (L / ml)</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="bg-indigo-50/70 border border-indigo-200 p-2.5 rounded-xl space-y-2">
+                    <!-- Controles internos sincronizados para compatibilidad total -->
+                    <div class="hidden" aria-hidden="true">
+                        <select id="prod-unidad" onchange="actualizarLabelsUnidadProducto(); calcularPreviewProducto();">
+                            <option value="unidad" data-i18n="unit_unidad">📦 Por Unidad / Paquete</option>
+                            <option value="kg" data-i18n="unit_kg">⚖️ Por Peso (Kilo / Gramo)</option>
+                            <option value="lt" data-i18n="unit_lt">🧴 Por Litro / Medida (L / ml)</option>
+                        </select>
+                        <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); onCambioCompraOBultoProducto();">
+                    </div>
+
+                    <div id="box-bulto-detalle" class="hidden bg-indigo-50/70 border border-indigo-200 p-2.5 rounded-xl space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <label class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 cursor-pointer">
-                                <input type="checkbox" id="prod-modo-bulto" onchange="toggleModoBultoProducto(); onCambioCompraOBultoProducto();" class="w-4 h-4 rounded">
-                                <span data-i18n="inv_bulto_chk">📦 Comprado por Bulto / Caja</span>
-                            </label>
+                            <span class="text-xs font-extrabold text-indigo-950">📦 Detalle del Bulto / Caja</span>
                             <div id="box-prod-unidades-bulto" class="hidden flex items-center gap-1.5">
                                 <span data-i18n="inv_uds_bulto" class="text-[10px] font-bold text-indigo-900">Uds/bulto:</span>
                                 <input type="number" id="prod-unidades-bulto" min="1" step="1" value="12" oninput="onCambioCompraOBultoProducto()" class="w-16 p-1 text-xs border rounded-lg bg-white font-black text-center">
@@ -1139,32 +1292,49 @@
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                        <div>
-                            <label data-i18n="inv_lbl_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
-                            <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_optional" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
-                        </div>
-                        <div>
-                            <label data-i18n="inv_lbl_min_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
-                            <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_min_mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
-                        </div>
-                        <div class="col-span-2">
-                            <label data-i18n="inv_lbl_cat" class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
-                            <input type="text" id="prod-categoria" list="gp-categorias-list" data-i18n-placeholder="ph_cat_ex" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
-                            <datalist id="gp-categorias-list">
-                                <option value="Víveres"></option>
-                                <option value="Bebidas"></option>
-                                <option value="Limpieza"></option>
-                                <option value="Charcutería"></option>
-                                <option value="Ferretería"></option>
-                                <option value="Farmacia"></option>
-                                <option value="Varios"></option>
-                            </datalist>
-                        </div>
-                        <label class="col-span-2 flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
-                            <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded shrink-0">
-                            <span data-i18n="inv_fav_pos">⭐ Fijar en Accesos Rápidos del POS</span>
+                    <!-- Opción desplegable: Venta al Mayor (Opcional, cerrada hasta seleccionar) -->
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+                        <label class="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
+                            <span>🏷️ ¿Vendes este producto también al Mayor? <span class="font-semibold text-slate-500">(Opcional)</span></span>
+                            <input type="checkbox" id="chk-habilitar-mayor" onchange="toggleSeccionMayorProducto(this.checked)" class="w-4 h-4 rounded shrink-0">
                         </label>
+                        <div id="box-prod-venta-mayor" class="hidden grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+                            <div>
+                                <label data-i18n="inv_lbl_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Precio Mayor</label>
+                                <input type="number" step="0.01" min="0" id="prod-precio-mayor" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_optional" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Opcional">
+                            </div>
+                            <div>
+                                <label data-i18n="inv_lbl_min_mayor" class="block text-[10px] font-bold text-slate-700 mb-1">Mín. p/ Mayor</label>
+                                <input type="number" step="1" min="0" id="prod-min-mayor" value="6" oninput="calcularPreviewProducto()" data-i18n-placeholder="ph_min_mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. 6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opción desplegable: Categoría y Acceso Rápido POS (Opcional, cerrada hasta seleccionar) -->
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+                        <label class="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
+                            <span>📂 Categoría y Acceso Rápido en Ventas <span class="font-semibold text-slate-500">(Opcional)</span></span>
+                            <input type="checkbox" id="chk-habilitar-org" onchange="toggleSeccionOrgProducto(this.checked)" class="w-4 h-4 rounded shrink-0">
+                        </label>
+                        <div id="box-prod-org-pos" class="hidden space-y-2 pt-2 border-t border-slate-200">
+                            <div>
+                                <label data-i18n="inv_lbl_cat" class="block text-[10px] font-bold text-slate-700 mb-1">Categoría</label>
+                                <input type="text" id="prod-categoria" list="gp-categorias-list" data-i18n-placeholder="ph_cat_ex" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="Ej. Víveres">
+                                <datalist id="gp-categorias-list">
+                                    <option value="Víveres"></option>
+                                    <option value="Bebidas"></option>
+                                    <option value="Limpieza"></option>
+                                    <option value="Charcutería"></option>
+                                    <option value="Ferretería"></option>
+                                    <option value="Farmacia"></option>
+                                    <option value="Varios"></option>
+                                </datalist>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 cursor-pointer">
+                                <input type="checkbox" id="prod-favorito-pos" class="w-4 h-4 rounded shrink-0">
+                                <span data-i18n="inv_fav_pos">⭐ Fijar en Accesos Rápidos del POS</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button type="button" id="btn-toggle-inv-avanzado" onclick="toggleInvAvanzado()" data-i18n="btn_inv_more_opts" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-between transition">
@@ -1265,6 +1435,9 @@
 
         <!-- ==================== SECCIÓN 3: VENTAS, FIADOS Y DEVOLUCIONES ==================== -->
         <section id="sec-ventas" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Paso a paso:</b> 1) Elige si es <b>Contado</b> o <b>Fiado</b>. 2) Agrega los productos al carrito. 3) Toca el botón verde para guardar la venta.
+            </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h2 data-i18n="sales_section_title" class="text-sm font-extrabold text-slate-800">🤝 Ventas Múltiples, Fiados y Devoluciones</h2>
@@ -1453,31 +1626,54 @@
 
         <!-- ==================== SECCIÓN 4: CAJA MULTIMONEDA, NÓMINA Y DAÑADOS ==================== -->
         <section id="sec-caja" class="app-section gp-split-desktop space-y-4 md:space-y-0 hidden">
+            <div class="gp-easy-only gp-easy-tip md:col-span-2 bg-blue-50 border border-blue-200 text-blue-950 px-4 py-2.5 rounded-2xl text-xs font-semibold mb-2">
+                💡 <b>Tu dinero al día:</b> Aquí ves cuánto efectivo, dólares y dinero en banco tienes, y puedes anotar cualquier gasto o salida de dinero.
+            </div>
             <div class="space-y-4">
-                <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2.5">
+                <div id="caja-turno-card" class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
                     <div class="flex justify-between items-center gap-2">
                         <h2 data-i18n="shift_title" class="text-xs font-extrabold text-blue-950">🏪 Control de Caja / Turno Activo</h2>
                         <span id="turno-estado-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">SIN TURNO</span>
                     </div>
+                    <div id="turno-asignacion-info" class="hidden text-[11px] bg-indigo-50 text-indigo-950 border border-indigo-200 px-3 py-2 rounded-xl font-bold"></div>
                     <div id="turno-abrir-box" class="space-y-2 text-xs">
                         <div class="grid grid-cols-3 gap-2">
-                            <input type="text" id="turno-nombre-caja" data-i18n-placeholder="ph_shift_name" class="col-span-1 p-2 text-xs border rounded-xl" placeholder="Caja 1 / Cajero">
+                            <input type="text" id="turno-nombre-caja" data-i18n-placeholder="ph_shift_name" class="col-span-1 p-2 text-xs border rounded-xl font-bold" placeholder="Caja 1 / Cajero">
                             <input type="number" step="0.01" id="turno-base-local" data-i18n-placeholder="ph_shift_base_local" class="p-2 text-xs border rounded-xl" placeholder="Base Bs.">
                             <input type="number" step="0.01" id="turno-base-usd" data-i18n-placeholder="ph_shift_base_usd" class="p-2 text-xs border rounded-xl" placeholder="Base USD">
                         </div>
-                        <button type="button" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2 rounded-xl text-xs hover:bg-blue-800 transition">
+                        <button type="button" id="btn-abrir-turno-caja" onclick="abrirTurnoCaja()" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-blue-800 transition">
                             🔓 Abrir Turno de Caja
                         </button>
                     </div>
                     <div id="turno-activo-box" class="hidden space-y-2 text-xs">
-                        <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold"></p>
+                        <p id="turno-activo-info" class="text-[11px] bg-blue-50 text-blue-950 p-2.5 rounded-xl border border-blue-200 font-semibold leading-relaxed"></p>
                         <div class="grid grid-cols-2 gap-2">
                             <input type="number" step="0.01" id="turno-conteo-local" data-i18n-placeholder="ph_shift_count_local" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado Bs.">
                             <input type="number" step="0.01" id="turno-conteo-usd" data-i18n-placeholder="ph_shift_count_usd" class="p-2 text-xs border rounded-xl" placeholder="Efectivo contado USD">
                         </div>
-                        <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2 rounded-xl text-xs hover:bg-amber-700 transition">
+                        <button type="button" onclick="cerrarTurnoCaja()" class="w-full bg-amber-600 text-white font-extrabold py-2.5 rounded-xl text-xs hover:bg-amber-700 transition">
                             🔒 Cerrar Turno y Guardar Arqueo
                         </button>
+                    </div>
+
+                    <!-- Panel Supervisor (Dueño o Encargado autorizado): Cajas Abiertas en Vivo + Historial -->
+                    <div id="caja-supervisor-panel" class="hidden pt-3 border-t border-slate-200 space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-[11px] font-black text-slate-800 uppercase tracking-wide">🟢 Cajas Abiertas Ahora</h3>
+                                <span id="badge-cajas-abiertas-count" class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0 activas</span>
+                            </div>
+                            <div id="lista-cajas-abiertas-supervisor" class="space-y-2"></div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-[11px] font-black text-slate-800 uppercase tracking-wide">📋 Historial de Cierres y Arqueos</h3>
+                                <input type="text" id="filtro-historial-turnos" oninput="renderTurnoCaja()" class="p-1.5 text-[11px] border rounded-lg bg-slate-50 w-40" placeholder="Filtrar caja o cajero...">
+                            </div>
+                            <div id="lista-historial-turnos-caja" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
@@ -1508,8 +1704,11 @@
                     </form>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                <div id="card-movimientos-caja" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <h2 data-i18n="cash_moves_title" class="text-sm font-extrabold text-slate-800">💳 Movimientos de Caja, Empleados y Jefe</h2>
+                    <p class="text-[11px] bg-emerald-50 text-emerald-950 border border-emerald-200 px-3 py-2 rounded-xl font-semibold leading-relaxed">
+                        💡 <b>¿Vas a registrar el dinero real de tu negocio?</b> Elige <b>"➕ Inyectar Dinero Extra"</b> y escoge si está en Efectivo Local, Dólares o Banco. Ese es el dinero que se usará para comprar mercancía y dar vueltos.
+                    </p>
                     <form id="form-transaccion-capital" class="space-y-3">
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -1752,6 +1951,16 @@
                         🔒 Cerrar Negocio Ahora
                     </button>
 
+                    <div id="owner-multicaja-config-box" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+                        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-950 cursor-pointer">
+                            <input type="checkbox" id="chk-exigir-caja-vender" onchange="guardarConfigExigirCaja()" class="w-4 h-4 rounded shrink-0">
+                            <span>🔒 Exigir que los empleados abran su caja antes de poder vender (Plan 2+)</span>
+                        </label>
+                        <p class="text-[10px] text-slate-500 font-semibold">
+                            Si está activo, ningún empleado podrá cobrar o fiar sin haber abierto primero su turno en la caja que le asignaste.
+                        </p>
+                    </div>
+
                     <div id="owner-schedule-config" class="pt-2 border-t border-slate-100 space-y-2">
                         <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                             <input type="checkbox" id="horario-auto-check" onchange="guardarHorarioNegocio()" class="w-4 h-4 rounded">
@@ -1801,6 +2010,9 @@
 
                 <div id="owner-capital-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="init_cap_title" class="text-xs font-extrabold text-slate-800">💰 Capital Inicial del Negocio (Solo Dueño)</h2>
+                    <p class="text-[11px] bg-slate-50 text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-xl font-semibold">
+                        ℹ️ Este monto es solo un registro informativo de con cuánto empezaste (no mueve dinero en tu Caja). Para cargar dinero real disponible, usa <b>Caja → Inyectar Dinero Extra</b>.
+                    </p>
                     <div class="grid grid-cols-3 gap-2">
                         <input type="number" step="0.01" id="input-capital-negocio" data-i18n-placeholder="ph_cap_ex" class="col-span-2 p-2.5 text-xs border rounded-xl" placeholder="Ej. 1000.00">
                         <select id="input-capital-moneda" class="p-2 text-xs border rounded-xl bg-white font-bold">
@@ -1928,6 +2140,35 @@
     <div id="print-area" class="hidden"></div>
 
     <!-- ==================== FIREBASE SDK ==================== -->
+
+    <!-- ==================== MODAL AYUDA RÁPIDA (VISTA FÁCIL) ==================== -->
+    <div id="modal-ayuda-facil" class="fixed inset-0 z-[87] hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="modal-ayuda-facil-card" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="ayuda-facil-titulo" class="text-base font-black text-slate-900">❓ Ayuda Rápida</h3>
+                <button type="button" onclick="cerrarAyudaFacil()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+            <p id="ayuda-facil-intro" class="text-xs text-slate-600">Elige lo que quieres hacer y te llevamos directo:</p>
+            <div class="space-y-2.5">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+                    <p class="text-xs font-black text-emerald-950">1. ¿Cómo anoto una venta rápida?</p>
+                    <p class="text-[11px] text-slate-700">Toca <b>Anotar Venta</b>, elige el producto, pon la cantidad, toca <b>Agregar al Carrito</b> y luego guarda el cobro.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); irAVentaFacil('contado');" class="mt-1 bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">Ir a Anotar Venta →</button>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                    <p class="text-xs font-black text-amber-950">2. ¿Cómo anoto un fiado o un abono?</p>
+                    <p class="text-[11px] text-slate-700">Toca <b>Anotar Fiado</b>, escribe o elige el nombre del cliente, agrega los productos y guarda. Ahí mismo puedes anotar cuando te paguen.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); irAVentaFacil('fiado');" class="mt-1 bg-amber-500 text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-xl">Ir a Anotar Fiado →</button>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 space-y-1">
+                    <p class="text-xs font-black text-blue-950">3. ¿Quieres ver el recorrido guiado paso a paso?</p>
+                    <p class="text-[11px] text-slate-700">Te mostramos cada botón de la pantalla con una explicación sencilla.</p>
+                    <button type="button" onclick="cerrarAyudaFacil(); iniciarGuiaRapida(true);" class="mt-1 bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">Iniciar Recorrido Guiado →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
         import {
@@ -4042,6 +4283,7 @@
             if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
             if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
             if (typeof aplicarModoOscuro === 'function') aplicarModoOscuro(localStorage.getItem('gp_theme') === 'dark');
+            if (typeof aplicarVistaFacil === 'function') aplicarVistaFacil(obtenerEstadoVistaFacil());
             renderizarTodo();
         }
 
@@ -4433,7 +4675,8 @@
                     sync: true,
                     pdf: true,
                     abrirCerrar: true,
-                    suscripcion: true
+                    suscripcion: true,
+                    asignarCajas: true
                 };
             }
             return {
@@ -6256,10 +6499,18 @@
 
             const esDueno = role === 'dueno';
             const esDuenoOSocio = role === 'dueno' || role === 'socio';
-            ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-team-control-box', 'owner-schedule-config'].forEach(id => {
+            ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-schedule-config'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('hidden', !esDuenoOSocio);
             });
+            const teamBox = document.getElementById('owner-team-control-box');
+            if (teamBox) teamBox.classList.toggle('hidden', !(esDuenoOSocio || perms.asignarCajas));
+            const multiCajaCfgBox = document.getElementById('owner-multicaja-config-box');
+            if (multiCajaCfgBox) {
+                multiCajaCfgBox.classList.toggle('hidden', !(esDuenoOSocio && tieneAccesoPlan2Plus(st)));
+                const chkExigir = document.getElementById('chk-exigir-caja-vender');
+                if (chkExigir) chkExigir.checked = Boolean(st && st.exigirCajaParaVender);
+            }
 
             const btnToggleApertura = document.getElementById('btn-toggle-apertura-negocio');
             if (btnToggleApertura) {
@@ -6904,6 +7155,18 @@
             if (document.getElementById('prod-comision-banco')) document.getElementById('prod-comision-banco').value = '0';
             if (document.getElementById('prod-favorito-pos')) document.getElementById('prod-favorito-pos').checked = false;
             if (document.getElementById('prod-precio-mayor')) document.getElementById('prod-precio-mayor').value = '';
+            if (document.getElementById('chk-habilitar-mayor')) {
+                document.getElementById('chk-habilitar-mayor').checked = false;
+                toggleSeccionMayorProducto(false);
+            }
+            if (document.getElementById('chk-habilitar-org')) {
+                document.getElementById('chk-habilitar-org').checked = false;
+                toggleSeccionOrgProducto(false);
+            }
+            if (document.getElementById('prod-registro-modo')) {
+                document.getElementById('prod-registro-modo').value = 'unidad';
+                onCambioModoRegistroProducto('unidad');
+            }
             if (document.getElementById('prod-prov-fecha-pago')) document.getElementById('prod-prov-fecha-pago').value = '';
             if (!seguirProveedor) {
                 document.getElementById('prod-proveedor').value = '';
@@ -7914,6 +8177,13 @@
             if (deviceSession.role !== 'dueno' && !perms.ventas) {
                 return mostrarAviso('No tienes permiso para registrar ventas o fiados.', 'Acceso Restringido');
             }
+            if (tieneAccesoPlan2Plus(st) && st.exigirCajaParaVender && deviceSession.role === 'empleado') {
+                const turnoMio = obtenerTurnoActivoUsuario(st);
+                if (!turnoMio) {
+                    return mostrarAviso('🔒 El dueño exige abrir tu caja antes de poder vender. Ve a la pestaña Caja y abre tu turno primero.', 'Caja Cerrada');
+                }
+            }
+            const ctxCaja = obtenerContextoCajaActual(st);
 
             if (carritoVenta.length === 0) {
                 return mostrarAviso(dict.dyn_cart_empty || 'Debes agregar al menos un producto al carrito antes de procesar la operación.', 'Carrito Vacío');
@@ -8061,6 +8331,10 @@
                         cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
                         montoUsd: abonoAplicadoUsd,
                         descripcion: `Abono inicial fiado: ${cliente}`,
+                        turnoId: ctxCaja.turnoId,
+                        cajaNombre: ctxCaja.cajaNombre,
+                        cajeroUid: ctxCaja.cajeroUid,
+                        cajeroEmail: ctxCaja.cajeroEmail,
                         fecha: Date.now()
                     });
                 }
@@ -8116,6 +8390,10 @@
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: metodo,
                     comprobante,
+                    turnoId: ctxCaja.turnoId,
+                    cajaNombre: ctxCaja.cajaNombre,
+                    cajeroUid: ctxCaja.cajeroUid,
+                    cajeroEmail: ctxCaja.cajeroEmail,
                     fecha: Date.now()
                 });
 
@@ -8153,6 +8431,10 @@
                         cuenta: cuentaDest,
                         montoUsd: pg.montoUsd,
                         descripcion: `Venta${esMixto ? ' (Mixto)' : ''} (${descItems})${pg.comprobante ? ' • Ref: ' + pg.comprobante : ''}`,
+                        turnoId: ctxCaja.turnoId,
+                        cajaNombre: ctxCaja.cajaNombre,
+                        cajeroUid: ctxCaja.cajeroUid,
+                        cajeroEmail: ctxCaja.cajeroEmail,
                         fecha: Date.now()
                     });
                     if (pg.metodo === 'tarjeta') {
@@ -8173,6 +8455,10 @@
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: esMixto ? 'mixto' : (pagosNetos[0] ? pagosNetos[0].metodo : metodo),
                     comprobante: esMixto ? pagosNetos.map(p => p.comprobante).filter(Boolean).join(', ') : comprobante,
+                    turnoId: ctxCaja.turnoId,
+                    cajaNombre: ctxCaja.cajaNombre,
+                    cajeroUid: ctxCaja.cajeroUid,
+                    cajeroEmail: ctxCaja.cajeroEmail,
                     fecha: Date.now()
                 });
             }
@@ -8774,6 +9060,10 @@
                 const rolNorm = m.role === 'encargado' ? 'empleado' : (m.role || 'empleado');
                 const esSocio = rolNorm === 'socio';
                 const perms = m.permisos || obtenerPermisosPorDefectoRol(rolNorm);
+                const cajaAsig = (m.cajaAsignada || '').trim();
+                const badgeCaja = cajaAsig
+                    ? `<span class="inline-block bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-black text-[10px]">🖥️ ${escaparHtmlSeguro(cajaAsig)}</span>`
+                    : `<span class="inline-block bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold text-[10px]">Sin caja asignada</span>`;
                 const resumenPerms = esSocio
                     ? 'Acceso total (excepto eliminar datos del negocio)'
                     : [
@@ -8781,19 +9071,23 @@
                         perms.inventario ? 'Inventario' : 'Sin inv.',
                         perms.ventas ? 'Ventas' : 'Sin ventas',
                         perms.caja ? 'Caja' : 'Sin caja',
-                        perms.abrirCerrar ? 'Abrir/Cerrar' : 'Sin abrir/cerrar'
-                    ].join(' • ');
+                        perms.asignarCajas ? 'Supervisor Cajas' : null
+                    ].filter(Boolean).join(' • ');
+                const esDuenoOSocioActual = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
 
                 return `
                     <div class="bg-slate-50 p-3 rounded-xl border ${esSocio ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-extrabold text-slate-800 truncate">${m.email || m.label || m.deviceId}</p>
-                            <p class="text-[10px] ${esSocio ? 'text-emerald-800' : 'text-blue-800'} font-bold">${esSocio ? '🤝 Rol: SOCIO' : '👷 Rol: EMPLEADO'}</p>
+                        <div class="min-w-0 space-y-0.5">
+                            <p class="font-extrabold text-slate-800 truncate">${escaparHtmlSeguro(m.email || m.label || m.deviceId)}</p>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] ${esSocio ? 'text-emerald-800' : 'text-blue-800'} font-bold">${esSocio ? '🤝 Rol: SOCIO' : '👷 Rol: EMPLEADO'}</span>
+                                ${esSocio ? '' : badgeCaja}
+                            </div>
                             <p class="text-[10px] ${esSocio ? 'text-emerald-700 font-semibold' : 'text-slate-500'} truncate">${resumenPerms}</p>
                         </div>
                         <div class="flex gap-1 shrink-0">
-                            ${esSocio ? '' : `<button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">🎛️ Permisos</button>`}
-                            <button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Quitar</button>
+                            ${esSocio ? '' : `<button type="button" onclick="abrirModalPermisosMiembro(${idx})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-[10px] font-bold">${esDuenoOSocioActual ? '🎛️ Permisos / Caja' : '🖥️ Asignar Caja'}</button>`}
+                            ${esDuenoOSocioActual ? `<button type="button" onclick="desvincularDispositivo(${idx})" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Quitar</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -8802,7 +9096,10 @@
 
         function abrirModalPermisosMiembro(idx) {
             const st = obtenerTiendaActiva();
-            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
+            if (!st) return;
+            const permsActual = obtenerPermisosEfectivosUsuario(st);
+            const esDuenoOSocio = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
+            if (!esDuenoOSocio && !permsActual.asignarCajas) return;
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
 
@@ -8814,6 +9111,10 @@
 
             document.getElementById('perm-miembro-index').value = idx;
             document.getElementById('perm-miembro-subtitulo').innerText = `${miembro.email || miembro.deviceId} • Rol: ${rolNorm.toUpperCase()}`;
+            ['pmi-inicio', 'pmi-ver-dinero', 'pmi-inventario', 'pmi-ventas', 'pmi-caja', 'pmi-sync', 'pmi-pdf', 'pmi-abrir-cerrar', 'pmi-suscripcion', 'pmi-asignar-cajas'].forEach(idChk => {
+                const elChk = document.getElementById(idChk);
+                if (elChk) elChk.disabled = !esDuenoOSocio;
+            });
             document.getElementById('pmi-inicio').checked = Boolean(perms.inicio);
             document.getElementById('pmi-ver-dinero').checked = Boolean(perms.verDinero);
             document.getElementById('pmi-inventario').checked = Boolean(perms.inventario);
@@ -8823,6 +9124,12 @@
             document.getElementById('pmi-pdf').checked = Boolean(perms.pdf);
             document.getElementById('pmi-abrir-cerrar').checked = Boolean(perms.abrirCerrar);
             document.getElementById('pmi-suscripcion').checked = Boolean(perms.suscripcion);
+            const inpAsig = document.getElementById('pmi-caja-asignada');
+            if (inpAsig) inpAsig.value = miembro.cajaAsignada || '';
+            const chkAsig = document.getElementById('pmi-asignar-cajas');
+            if (chkAsig) chkAsig.checked = Boolean(perms.asignarCajas);
+            const wrapAsig = document.getElementById('pmi-asignar-cajas-wrap');
+            if (wrapAsig) wrapAsig.classList.toggle('hidden', !esDuenoOSocio);
             document.getElementById('modal-permisos-miembro').classList.remove('hidden');
         }
 
@@ -8832,26 +9139,36 @@
 
         function guardarPermisosMiembroIndividual() {
             const st = obtenerTiendaActiva();
-            if (!st || (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio')) return;
+            if (!st) return;
+            const permsActual = obtenerPermisosEfectivosUsuario(st);
+            const esDuenoOSocio = deviceSession.role === 'dueno' || deviceSession.role === 'socio';
+            if (!esDuenoOSocio && !permsActual.asignarCajas) return;
             const idx = parseInt(document.getElementById('perm-miembro-index').value, 10);
             const miembro = (st.equipo || [])[idx];
             if (!miembro) return;
 
-            miembro.permisos = {
-                inicio: document.getElementById('pmi-inicio').checked,
-                verDinero: document.getElementById('pmi-ver-dinero').checked,
-                inventario: document.getElementById('pmi-inventario').checked,
-                ventas: document.getElementById('pmi-ventas').checked,
-                caja: document.getElementById('pmi-caja').checked,
-                sync: document.getElementById('pmi-sync').checked,
-                pdf: document.getElementById('pmi-pdf').checked,
-                abrirCerrar: document.getElementById('pmi-abrir-cerrar').checked,
-                suscripcion: document.getElementById('pmi-suscripcion').checked
-            };
+            if (esDuenoOSocio) {
+                miembro.permisos = {
+                    inicio: document.getElementById('pmi-inicio').checked,
+                    verDinero: document.getElementById('pmi-ver-dinero').checked,
+                    inventario: document.getElementById('pmi-inventario').checked,
+                    ventas: document.getElementById('pmi-ventas').checked,
+                    caja: document.getElementById('pmi-caja').checked,
+                    sync: document.getElementById('pmi-sync').checked,
+                    pdf: document.getElementById('pmi-pdf').checked,
+                    abrirCerrar: document.getElementById('pmi-abrir-cerrar').checked,
+                    suscripcion: document.getElementById('pmi-suscripcion').checked,
+                    asignarCajas: Boolean(document.getElementById('pmi-asignar-cajas') && document.getElementById('pmi-asignar-cajas').checked)
+                };
+            }
+            const inpAsig = document.getElementById('pmi-caja-asignada');
+            if (inpAsig) {
+                miembro.cajaAsignada = inpAsig.value.trim();
+            }
 
             cerrarModalPermisosMiembro();
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Permisos individuales actualizados para este miembro.', 'Permisos Guardados');
+            mostrarAviso('Permisos y caja asignada actualizados correctamente.', 'Equipo Actualizado');
         }
 
         function desvincularDispositivo(idx) {
@@ -9744,6 +10061,7 @@
             renderSolicitudesQRParaDueno();
             renderSuscripcion();
             aplicarPermisosRolUI();
+            if (typeof actualizarResumenVistaFacil === 'function') actualizarResumenVistaFacil();
         }
 
         // ==================== GUÍA RÁPIDA PASO A PASO (NUEVOS INTEGRANTES) ====================
@@ -9763,20 +10081,22 @@
                     prev: '← Anterior',
                     next: 'Siguiente →',
                     finish: '¡Entendido, empezar! ✓',
-                    s1_t: '¡Bienvenido a GestorPro!',
+                    s1_t: '1. Vista Fácil o Vista Completa',
                     s1_d: role === 'dueno'
-                        ? 'Aquí ves el estado de tu negocio (ABIERTO/CERRADO), la sincronización en la nube (SYNC) y tu resumen financiero en vivo.'
-                        : 'Aquí puedes ver el estado del negocio (ABIERTO/CERRADO) y la sincronización en tiempo real con el equipo.',
-                    s2_t: 'Inventario y Precios',
-                    s2_d: 'Registra productos rápido con nombre, precios y cantidad, escanea códigos de barras con la cámara y recibe alertas cuando queden ≤15 unidades.',
-                    s3_t: 'Ventas, Fiados y Tickets',
-                    s3_d: 'Agrega productos al carrito con un toque, cobra en moneda local, USD o Pago Móvil, lleva fiados y envía tickets por WhatsApp o impresora.',
-                    s4_t: 'Caja Multimoneda y Gastos',
-                    s4_d: 'Controla por separado el efectivo local, dólares y banco; además registra pagos, gastos operativos o productos dañados.',
-                    s5_t: 'Menú, Ajustes y Ayuda',
-                    s5_d: role === 'dueno'
-                        ? 'En el menú (⋮) puedes fijar tu tasa BCV, configurar el IVA, invitar empleados por QR o volver a abrir esta guía cuando quieras.'
-                        : 'En el menú (⋮) puedes cambiar el idioma o volver a ver esta guía rápida en cualquier momento.'
+                        ? 'En este botón verde de arriba eliges entre "Vista Fácil" (botones grandes como un cuaderno) y "Vista Completa" (gráficas y reportes). Nada se borra al cambiar.'
+                        : 'En este botón de arriba puedes activar "Vista Fácil" para trabajar con botones grandes y claros en tu pantalla.',
+                    s2_t: '2. ¿Dónde registrar tu dinero para comprar? (Caja)',
+                    s2_d: '¡Muy importante! Aquí en Caja → "Inyectar Dinero Extra" es donde cargas el efectivo local, dólares o dinero en banco que tienes disponible para comprar mercancía y dar vueltos. (El "Capital Inicial" en Ajustes es solo un dato informativo de referencia).',
+                    s3_t: '3. Cargar tu Mercancía (Inventario)',
+                    s3_d: 'En este formulario anotas cada producto. En "¿Cómo registras y vendes este producto?" eliges en un solo lugar si es Por Unidad/Paquete, Bulto/Caja, Kilo o Litro. Las opciones de Mayor o Categoría solo se abren si tú las marcas.',
+                    s4_t: '4. Anotar Ventas y Fiados',
+                    s4_d: 'Aquí eliges la modalidad: "Venta de Contado" o "Fiado (Crédito)" para anotar lo que te deben y registrar abonos. También tienes "⚡ Rápida" arriba para vender en segundos y enviar tickets por WhatsApp.',
+                    s5_t: '5. Conectar otro Teléfono (Sincronizar QR)',
+                    s5_d: '¿Trabajas con empleados o socios? En este cuadro generas el código QR o copias el ID del negocio para que otra persona se conecte desde su teléfono, eligiendo arriba si entra como Empleado o Socio.',
+                    s6_t: '6. Tasa BCV, Capital Inicial y Ayuda',
+                    s6_d: role === 'dueno'
+                        ? 'En este cuadro de Ajustes actualizas la tasa del dólar (BCV). Recuerda que aquí abajo el "Capital Inicial" es solo un registro de con cuánto arrancaste, y arriba en el botón "❓" puedes repetir esta guía cuando quieras.'
+                        : 'En el botón "❓" de arriba puedes volver a ver esta guía cuando tengas alguna duda.'
                 },
                 en: {
                     stepOf: (a, b) => `Step ${a} of ${b}`,
@@ -9784,20 +10104,22 @@
                     prev: '← Back',
                     next: 'Next →',
                     finish: 'Got it, start! ✓',
-                    s1_t: 'Welcome to GestorPro!',
+                    s1_t: '1. Easy View or Full View',
                     s1_d: role === 'dueno'
-                        ? 'Here you see your business status (OPEN/CLOSED), cloud sync (SYNC), and your live financial summary.'
-                        : 'Here you can check the business status (OPEN/CLOSED) and real-time sync with your team.',
-                    s2_t: 'Inventory & Prices',
-                    s2_d: 'Register products quickly, scan barcodes with your camera, and get low-stock alerts when ≤15 units remain.',
-                    s3_t: 'Sales, Credits & Receipts',
-                    s3_d: 'Add products to the cart with one tap, accept local cash, USD, or bank payments, manage credits, and share WhatsApp or printed receipts.',
-                    s4_t: 'Multi-Currency Cash & Expenses',
-                    s4_d: 'Track local cash, USD, and bank balances separately, plus record expenses, payroll, or damaged items.',
-                    s5_t: 'Menu, Settings & Help',
-                    s5_d: role === 'dueno'
-                        ? 'Open the menu (⋮) to set your exchange rate, configure tax, invite team members via QR, or replay this guide anytime.'
-                        : 'Open the menu (⋮) to switch language or replay this quick guide anytime.'
+                        ? 'Use this green button at the top to switch between "Easy View" (large notebook-style buttons) and "Full View" (charts & reports). Nothing is ever lost.'
+                        : 'Use this top button to enable "Easy View" for large, clear buttons.',
+                    s2_t: '2. Where to load your cash before buying (Cash)',
+                    s2_d: 'Important! Here in Cash → "Inject Extra Money" is where you enter your real local cash, USD, or bank money available to buy stock and give change. ("Initial Capital" in Settings is only an informational record).',
+                    s3_t: '3. Add Your Inventory',
+                    s3_d: 'In this form you register each product. Pick Unit/Pack, Bulk/Box, Kg, or Liter in one single selector. Wholesale and Category boxes stay closed unless you check them.',
+                    s4_t: '4. Record Sales & Customer Credits',
+                    s4_d: 'Choose "Cash Sale" or "Credit" here to track what customers owe and record partial payments. You also have "⚡ Quick" for fast sales and WhatsApp receipts.',
+                    s5_t: '5. Connect Another Phone (QR Sync)',
+                    s5_d: 'Working with staff or partners? Use this QR box to invite another device by scanning the code or sharing the Business ID, choosing their role above.',
+                    s6_t: '6. Exchange Rate & Instant Help',
+                    s6_d: role === 'dueno'
+                        ? 'Here in Settings you update your USD exchange rate. Remember "Initial Capital" below is just a reference note, and you can tap "❓" at the top anytime to replay this guide.'
+                        : 'Tap the "❓" button at the top anytime to replay this guide.'
                 },
                 pt: {
                     stepOf: (a, b) => `Passo ${a} de ${b}`,
@@ -9805,20 +10127,22 @@
                     prev: '← Anterior',
                     next: 'Próximo →',
                     finish: 'Entendi, começar! ✓',
-                    s1_t: 'Bem-vindo ao GestorPro!',
+                    s1_t: '1. Modo Fácil ou Modo Completo',
                     s1_d: role === 'dueno'
-                        ? 'Aqui você vê o status do negócio (ABERTO/FECHADO), a sincronização na nuvem (SYNC) e seu resumo financeiro ao vivo.'
-                        : 'Aqui você acompanha o status do negócio (ABERTO/FECHADO) e a sincronização em tempo real com a equipe.',
-                    s2_t: 'Estoque e Preços',
-                    s2_d: 'Cadastre produtos rapidamente, leia códigos de barras com a câmera e receba alertas quando restarem ≤15 unidades.',
-                    s3_t: 'Vendas, Fiados e Cupons',
-                    s3_d: 'Adicione produtos ao carrinho com um toque, receba em moeda local, USD ou banco, controle fiados e envie cupons no WhatsApp.',
-                    s4_t: 'Caixa Multimoeda e Despesas',
-                    s4_d: 'Controle separadamente dinheiro local, dólares e banco, além de registrar despesas, pagamentos ou itens danificados.',
-                    s5_t: 'Menu, Ajustes e Ajuda',
-                    s5_d: role === 'dueno'
-                        ? 'No menu (⋮) você define a taxa de câmbio, configura impostos, convida sua equipe por QR ou reabre este guia quando quiser.'
-                        : 'No menu (⋮) você pode mudar o idioma ou rever este guia rápido a qualquer momento.'
+                        ? 'Neste botão verde acima você alterna entre "Modo Fácil" (botões grandes tipo caderno) e "Modo Completo" (gráficos e relatórios). Nada se apaga.'
+                        : 'Use este botão acima para ativar o "Modo Fácil" com botões grandes e claros.',
+                    s2_t: '2. Onde registrar seu dinheiro para comprar (Caixa)',
+                    s2_d: 'Muito importante! Aqui em Caixa → "Injetar Dinheiro Extra" você informa o dinheiro real (local, dólares ou banco) disponível para comprar mercadoria e dar troco. (O "Capital Inicial" nos Ajustes é apenas informativo).',
+                    s3_t: '3. Cadastrar sua Mercadoria (Estoque)',
+                    s3_d: 'Neste formulário você cadastra cada produto. Escolha Unidade/Pacote, Fardo/Caixa, Quilo ou Litro em um único seletor. Atacado e Categoria só abrem se você marcar.',
+                    s4_t: '4. Anotar Vendas e Fiados',
+                    s4_d: 'Escolha aqui entre "Venda à Vista" ou "Fiado" para controlar dívidas e pagamentos. Também há "⚡ Rápida" e recibos pelo WhatsApp.',
+                    s5_t: '5. Conectar Outro Celular (Sincronizar QR)',
+                    s5_d: 'Trabalha com equipe ou sócios? Neste quadro você gera o QR Code ou copia o ID do negócio para outra pessoa entrar pelo celular dela.',
+                    s6_t: '6. Taxa de Câmbio e Ajuda',
+                    s6_d: role === 'dueno'
+                        ? 'Aqui nos Ajustes você atualiza a taxa do dólar. Lembre-se que o "Capital Inicial" abaixo é apenas um registro informativo, e no botão "❓" acima você pode rever este guia.'
+                        : 'Toque no botão "❓" acima sempre que quiser rever este guia.'
                 }
             }[lang];
 
@@ -9828,45 +10152,55 @@
                 titulo: textos.s1_t,
                 desc: textos.s1_d,
                 sec: perms.inicio ? 'inicio' : null,
-                targetSelector: '#app-header'
+                targetSelector: '#btn-toggle-vista-facil'
             });
+
+            if (role === 'dueno' || perms.caja) {
+                pasos.push({
+                    icon: '💰',
+                    titulo: textos.s2_t,
+                    desc: textos.s2_d,
+                    sec: 'caja',
+                    targetSelector: '#card-movimientos-caja'
+                });
+            }
 
             if (role === 'dueno' || perms.inventario) {
                 pasos.push({
                     icon: '📦',
-                    titulo: textos.s2_t,
-                    desc: textos.s2_d,
+                    titulo: textos.s3_t,
+                    desc: textos.s3_d,
                     sec: 'inventario',
-                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-inventario' : '#mnav-inventario'
+                    targetSelector: '#form-producto'
                 });
             }
 
             if (role === 'dueno' || perms.ventas) {
                 pasos.push({
                     icon: '🤝',
-                    titulo: textos.s3_t,
-                    desc: textos.s3_d,
+                    titulo: textos.s4_t,
+                    desc: textos.s4_d,
                     sec: 'ventas',
-                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-ventas' : '#mnav-ventas'
+                    targetSelector: '#venta-tipo'
                 });
             }
 
-            if (role === 'dueno' || perms.caja) {
+            if (role === 'dueno' || perms.sync) {
                 pasos.push({
-                    icon: '💰',
-                    titulo: textos.s4_t,
-                    desc: textos.s4_d,
-                    sec: 'caja',
-                    targetSelector: window.innerWidth >= 1024 ? '#top-nav-caja' : '#mnav-caja'
+                    icon: '🔗',
+                    titulo: textos.s5_t,
+                    desc: textos.s5_d,
+                    sec: 'sincronizar',
+                    targetSelector: '#qr-role-box'
                 });
             }
 
             pasos.push({
                 icon: '⚙️',
-                titulo: textos.s5_t,
-                desc: textos.s5_d,
-                sec: 'inicio',
-                targetSelector: 'button[aria-label="Menú"]'
+                titulo: textos.s6_t,
+                desc: textos.s6_d,
+                sec: (role === 'dueno' || perms.ajustes) ? 'ajustes' : (perms.inicio ? 'inicio' : null),
+                targetSelector: (role === 'dueno' || perms.ajustes) ? '#input-tasa-usd' : '#btn-ayuda-header'
             });
 
             return { pasos, textos };
@@ -9897,6 +10231,32 @@
             renderPasoGuiaActual();
         }
 
+        let guiaSpotlightTimer = null;
+
+        function posicionarSpotlightGuia(targetSelector) {
+            const spotlight = document.getElementById('guia-spotlight');
+            const wrapper = document.getElementById('guia-card-wrapper');
+            const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+
+            if (spotlight && targetEl && targetEl.offsetParent !== null) {
+                const rect = targetEl.getBoundingClientRect();
+                const pad = 6;
+                spotlight.style.top = Math.max(4, rect.top - pad) + 'px';
+                spotlight.style.left = Math.max(4, rect.left - pad) + 'px';
+                spotlight.style.width = Math.min(window.innerWidth - 8, rect.width + pad * 2) + 'px';
+                spotlight.style.height = Math.min(window.innerHeight - 8, rect.height + pad * 2) + 'px';
+                spotlight.classList.remove('hidden');
+
+                if (wrapper && window.innerWidth < 640) {
+                    const enMitadInferior = rect.top > (window.innerHeight * 0.50);
+                    wrapper.classList.toggle('bottom-4', !enMitadInferior);
+                    wrapper.classList.toggle('top-4', enMitadInferior);
+                }
+            } else if (spotlight) {
+                spotlight.classList.add('hidden');
+            }
+        }
+
         function renderPasoGuiaActual() {
             const { textos } = construirPasosGuiaRapida();
             const total = guiaPasosActivos.length;
@@ -9924,27 +10284,17 @@
                 btnSig.innerText = guiaIndiceActual === total - 1 ? textos.finish : textos.next;
             }
 
-            const spotlight = document.getElementById('guia-spotlight');
-            const wrapper = document.getElementById('guia-card-wrapper');
+            if (guiaSpotlightTimer) clearTimeout(guiaSpotlightTimer);
             const targetEl = paso.targetSelector ? document.querySelector(paso.targetSelector) : null;
-
-            if (spotlight && targetEl && targetEl.offsetParent !== null) {
-                const rect = targetEl.getBoundingClientRect();
-                const pad = 6;
-                spotlight.style.top = Math.max(4, rect.top - pad) + 'px';
-                spotlight.style.left = Math.max(4, rect.left - pad) + 'px';
-                spotlight.style.width = (rect.width + pad * 2) + 'px';
-                spotlight.style.height = (rect.height + pad * 2) + 'px';
-                spotlight.classList.remove('hidden');
-
-                if (wrapper && window.innerWidth < 640) {
-                    const enMitadInferior = rect.top > (window.innerHeight * 0.55);
-                    wrapper.classList.toggle('bottom-4', !enMitadInferior);
-                    wrapper.classList.toggle('top-4', enMitadInferior);
-                }
-            } else if (spotlight) {
-                spotlight.classList.add('hidden');
+            if (targetEl && targetEl.offsetParent !== null) {
+                try {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } catch (_) {}
             }
+            posicionarSpotlightGuia(paso.targetSelector);
+            guiaSpotlightTimer = setTimeout(() => {
+                posicionarSpotlightGuia(paso.targetSelector);
+            }, 260);
         }
 
         function cambiarPasoGuia(delta) {
@@ -9982,15 +10332,55 @@
         // ==================== FUNCIONES MAYOR, ETIQUETAS, PRESUPUESTOS, TURNOS Y CSV ====================
         function toggleModoBultoProducto() {
             const chk = document.getElementById('prod-modo-bulto');
+            const boxDetalle = document.getElementById('box-bulto-detalle');
             const boxUds = document.getElementById('box-prod-unidades-bulto');
             const hint = document.getElementById('hint-modo-bulto');
             const lblCompra = document.getElementById('lbl-prod-compra-dyn');
+            const lblVenta = document.getElementById('lbl-prod-venta-dyn');
             const lblStock = document.getElementById('lbl-prod-stock-dyn');
-            const activo = chk && chk.checked;
+            const activo = Boolean(chk && chk.checked);
+            if (boxDetalle) boxDetalle.classList.toggle('hidden', !activo);
             if (boxUds) boxUds.classList.toggle('hidden', !activo);
             if (hint) hint.classList.toggle('hidden', !activo);
-            if (lblCompra) lblCompra.innerText = activo ? 'Costo por Bulto *' : 'Precio Compra *';
-            if (lblStock) lblStock.innerText = activo ? 'Cant. Bultos *' : 'Cantidad *';
+            if (activo) {
+                if (lblCompra) lblCompra.innerText = 'Costo por Bulto *';
+                if (lblVenta) lblVenta.innerText = 'Venta por Unidad *';
+                if (lblStock) lblStock.innerText = 'Cant. Bultos *';
+            } else if (typeof actualizarLabelsUnidadProducto === 'function') {
+                actualizarLabelsUnidadProducto();
+            }
+        }
+
+        function onCambioModoRegistroProducto(modo) {
+            const selUnidad = document.getElementById('prod-unidad');
+            const chkBulto = document.getElementById('prod-modo-bulto');
+            if (!selUnidad || !chkBulto) return;
+
+            if (modo === 'bulto') {
+                selUnidad.value = 'unidad';
+                chkBulto.checked = true;
+            } else {
+                selUnidad.value = (modo === 'kg' || modo === 'lt') ? modo : 'unidad';
+                chkBulto.checked = false;
+            }
+            if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
+            toggleModoBultoProducto();
+            if (typeof onCambioCompraOBultoProducto === 'function') onCambioCompraOBultoProducto();
+        }
+
+        function toggleSeccionMayorProducto(activo) {
+            const box = document.getElementById('box-prod-venta-mayor');
+            if (box) box.classList.toggle('hidden', !activo);
+            if (!activo) {
+                const pm = document.getElementById('prod-precio-mayor');
+                if (pm) pm.value = '';
+                if (typeof calcularPreviewProducto === 'function') calcularPreviewProducto();
+            }
+        }
+
+        function toggleSeccionOrgProducto(activo) {
+            const box = document.getElementById('box-prod-org-pos');
+            if (box) box.classList.toggle('hidden', !activo);
         }
 
         function recalcularPrecioItemCarrito(item) {
@@ -10183,64 +10573,202 @@
             if (comBox) comBox.classList.toggle('hidden', !(esSalida && cuenta === 'banco'));
         }
 
+        function normalizarTurnosActivos(st) {
+            if (!st) return [];
+            if (!Array.isArray(st.turnosActivos)) st.turnosActivos = [];
+            if (st.turnoActivo && !st.turnosActivos.some(t => t.id === st.turnoActivo.id)) {
+                st.turnosActivos.push(st.turnoActivo);
+            }
+            return st.turnosActivos;
+        }
+
+        function obtenerMiembroActualEquipo(st) {
+            if (!st || !Array.isArray(st.equipo)) return null;
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = ((currentUser && currentUser.email) || '').toLowerCase();
+            return st.equipo.find(m =>
+                (uidActual && m.uid === uidActual) ||
+                (emailActual && (m.email || '').toLowerCase() === emailActual)
+            ) || null;
+        }
+
+        function obtenerCajaAsignadaUsuario(st) {
+            const m = obtenerMiembroActualEquipo(st);
+            return (m && m.cajaAsignada ? m.cajaAsignada.trim() : '');
+        }
+
+        function obtenerTurnoActivoUsuario(st) {
+            const activos = normalizarTurnosActivos(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = ((currentUser && currentUser.email) || '').toLowerCase();
+            return activos.find(t =>
+                (uidActual && t.cajeroUid === uidActual) ||
+                (emailActual && (t.cajero || '').toLowerCase() === emailActual)
+            ) || null;
+        }
+
+        function obtenerContextoCajaActual(st) {
+            const turno = obtenerTurnoActivoUsuario(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = (currentUser && currentUser.email) || 'Usuario';
+            return {
+                turnoId: turno ? turno.id : '',
+                cajaNombre: turno ? turno.caja : (obtenerCajaAsignadaUsuario(st) || ''),
+                cajeroUid: uidActual,
+                cajeroEmail: emailActual
+            };
+        }
+
+        function calcularResumenTurnoEnVivo(st, turno) {
+            const tasa = obtenerTasaActual(st);
+            let movLocal = 0, movUsd = 0, movBanco = 0;
+            (st.finanzas || []).filter(f => {
+                if (f.turnoId) return f.turnoId === turno.id;
+                return (f.fecha || 0) >= turno.abiertoEn && (!f.cajaNombre || f.cajaNombre.toLowerCase() === (turno.caja || '').toLowerCase());
+            }).forEach(f => {
+                const sign = (f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado') ? 1 : -1;
+                const montoU = parseFloat(f.montoUsd) || 0;
+                if (f.cuenta === 'efectivo_local') movLocal += sign * (montoU * tasa);
+                if (f.cuenta === 'efectivo_usd') movUsd += sign * montoU;
+                if (f.cuenta === 'banco') movBanco += sign * (montoU * tasa);
+            });
+            const ventasTurno = (st.ventas || []).filter(v => v.turnoId === turno.id);
+            const totalVendidoUsd = ventasTurno.reduce((a, v) => a + (parseFloat(v.totalUsd) || 0), 0);
+            return {
+                movLocal,
+                movUsd,
+                movBanco,
+                esperadoLocal: (parseFloat(turno.baseLocal) || 0) + movLocal,
+                esperadoUsd: (parseFloat(turno.baseUsd) || 0) + movUsd,
+                numVentas: ventasTurno.length,
+                totalVendidoUsd
+            };
+        }
+
+        function guardarConfigExigirCaja() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const role = resolverRolRealEnTienda(st);
+            if (role !== 'dueno' && role !== 'socio') return;
+            const chk = document.getElementById('chk-exigir-caja-vender');
+            st.exigirCajaParaVender = Boolean(chk && chk.checked);
+            guardarTodo({ syncCloud: true, syncUser: false });
+        }
+
         function abrirTurnoCaja() {
             const st = obtenerTiendaActiva();
             if (!st) return;
             if (!tieneAccesoPlan2Plus(st)) return mostrarAvisoPlan2('Control de Turno y Arqueo de Caja');
-            const nombre = (document.getElementById('turno-nombre-caja').value || '').trim() || 'Caja Principal';
+
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
+            const cajaAsignada = obtenerCajaAsignadaUsuario(st);
+
+            let nombre = (document.getElementById('turno-nombre-caja').value || '').trim();
+            if (role === 'empleado' && !perms.asignarCajas) {
+                if (!cajaAsignada) {
+                    return mostrarAviso('Aún no tienes una caja asignada. Pídele al dueño o encargado que te asigne tu número de caja en Ajustes → Equipo.', 'Sin Caja Asignada');
+                }
+                nombre = cajaAsignada;
+            } else {
+                nombre = nombre || cajaAsignada || 'Caja Principal';
+            }
+
+            const activos = normalizarTurnosActivos(st);
+            const uidActual = (typeof window.obtenerUidActual === 'function' && window.obtenerUidActual()) || (currentUser && currentUser.uid) || '';
+            const emailActual = (currentUser && currentUser.email) || 'Usuario';
+
+            // Bloqueo si el usuario ya tiene un turno abierto
+            const yaTengoTurno = obtenerTurnoActivoUsuario(st);
+            if (yaTengoTurno) {
+                return mostrarAviso(`Ya tienes un turno abierto en "${yaTengoTurno.caja}". Ciérralo antes de abrir otro.`, 'Turno Activo');
+            }
+
+            // Regla anti-fraude: si otra persona tiene esa misma caja abierta, debe esperar a que cierre
+            const ocupada = activos.find(t => (t.caja || '').trim().toLowerCase() === nombre.toLowerCase());
+            if (ocupada) {
+                return mostrarAviso(`La "${ocupada.caja}" está abierta actualmente por ${ocupada.cajero}. Debes esperar a que cierre su turno para poder abrirla e iniciar un nuevo registro desde cero.`, 'Caja Ocupada');
+            }
+
             const baseLocal = parseFloat(document.getElementById('turno-base-local').value) || 0;
             const baseUsd = parseFloat(document.getElementById('turno-base-usd').value) || 0;
-            st.turnoActivo = {
-                id: 'TURNO-' + Date.now(),
+            const nuevoTurno = {
+                id: 'TURNO-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 caja: nombre,
-                cajero: (currentUser && currentUser.email) || 'Usuario',
+                cajeroUid: uidActual,
+                cajero: emailActual,
                 abiertoEn: Date.now(),
                 baseLocal,
                 baseUsd
             };
+            activos.push(nuevoTurno);
+            st.turnoActivo = nuevoTurno;
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso(`Turno abierto en "${nombre}".`, 'Caja Abierta');
+            mostrarAviso(`Turno abierto en "${nombre}". Todo lo que vendas quedará registrado a tu nombre en esta caja.`, 'Caja Abierta');
         }
 
-        function cerrarTurnoCaja() {
+        function cerrarTurnoCaja(turnoIdParam) {
             const st = obtenerTiendaActiva();
-            if (!st || !st.turnoActivo) return;
-            const turno = st.turnoActivo;
-            const contadoLocal = parseFloat(document.getElementById('turno-conteo-local').value) || 0;
-            const contadoUsd = parseFloat(document.getElementById('turno-conteo-usd').value) || 0;
-            const tasa = obtenerTasaActual(st);
+            if (!st) return;
+            const activos = normalizarTurnosActivos(st);
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
 
-            let movLocal = 0, movUsd = 0;
-            (st.finanzas || []).filter(f => (f.fecha || 0) >= turno.abiertoEn).forEach(f => {
-                const sign = (f.tipo === 'ingreso' || f.tipo === 'venta' || f.tipo === 'abono_fiado') ? 1 : -1;
-                if (f.cuenta === 'efectivo_local') movLocal += sign * ((parseFloat(f.montoUsd) || 0) * tasa);
-                if (f.cuenta === 'efectivo_usd') movUsd += sign * (parseFloat(f.montoUsd) || 0);
-            });
+            const turno = turnoIdParam
+                ? activos.find(t => t.id === turnoIdParam)
+                : (obtenerTurnoActivoUsuario(st) || (esSupervisor ? activos[0] : null));
+            if (!turno) return;
 
-            const esperadoLocal = turno.baseLocal + movLocal;
-            const esperadoUsd = turno.baseUsd + movUsd;
-            const difLocal = contadoLocal - esperadoLocal;
-            const difUsd = contadoUsd - esperadoUsd;
+            const esMio = (turno.cajero || '').toLowerCase() === ((currentUser && currentUser.email) || '').toLowerCase() ||
+                (turno.cajeroUid && currentUser && turno.cajeroUid === currentUser.uid);
+            if (!esMio && !esSupervisor) {
+                return mostrarAviso('Solo el cajero dueño del turno o un supervisor autorizado puede cerrar esta caja.', 'Acceso Restringido');
+            }
+
+            let contadoLocal = 0;
+            let contadoUsd = 0;
+            if (turnoIdParam && !esMio) {
+                const resLive = calcularResumenTurnoEnVivo(st, turno);
+                contadoLocal = resLive.esperadoLocal;
+                contadoUsd = resLive.esperadoUsd;
+            } else {
+                contadoLocal = parseFloat(document.getElementById('turno-conteo-local').value) || 0;
+                contadoUsd = parseFloat(document.getElementById('turno-conteo-usd').value) || 0;
+            }
+
+            const res = calcularResumenTurnoEnVivo(st, turno);
+            const difLocal = contadoLocal - res.esperadoLocal;
+            const difUsd = contadoUsd - res.esperadoUsd;
 
             if (!st.turnosCaja) st.turnosCaja = [];
             st.turnosCaja.unshift({
                 ...turno,
                 cerradoEn: Date.now(),
-                esperadoLocal,
-                esperadoUsd,
+                cerradoPor: (currentUser && currentUser.email) || 'Usuario',
+                esperadoLocal: res.esperadoLocal,
+                esperadoUsd: res.esperadoUsd,
+                registradoBanco: res.movBanco,
+                numVentas: res.numVentas,
+                totalVendidoUsd: res.totalVendidoUsd,
                 contadoLocal,
                 contadoUsd,
                 difLocal,
                 difUsd
             });
-            st.turnoActivo = null;
-            document.getElementById('turno-conteo-local').value = '';
-            document.getElementById('turno-conteo-usd').value = '';
+
+            st.turnosActivos = activos.filter(t => t.id !== turno.id);
+            st.turnoActivo = st.turnosActivos[0] || null;
+            if (document.getElementById('turno-conteo-local')) document.getElementById('turno-conteo-local').value = '';
+            if (document.getElementById('turno-conteo-usd')) document.getElementById('turno-conteo-usd').value = '';
             guardarTodo({ syncCloud: true, syncUser: false });
             mostrarAviso(
-                `Turno cerrado en ${turno.caja}.
-Esperado: Bs. ${esperadoLocal.toFixed(2)} / $${esperadoUsd.toFixed(2)}
+                `Turno cerrado en ${turno.caja} (${turno.cajero}).
+Ventas: ${res.numVentas} ($${res.totalVendidoUsd.toFixed(2)})
+Esperado: Bs. ${res.esperadoLocal.toFixed(2)} / $${res.esperadoUsd.toFixed(2)}
 Contado: Bs. ${contadoLocal.toFixed(2)} / $${contadoUsd.toFixed(2)}
+Banco/Pago Móvil: Bs. ${res.movBanco.toFixed(2)}
 Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 'Arqueo de Caja Guardado'
             );
@@ -10252,7 +10780,10 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             const abrirBox = document.getElementById('turno-abrir-box');
             const actBox = document.getElementById('turno-activo-box');
             const info = document.getElementById('turno-activo-info');
+            const asigInfo = document.getElementById('turno-asignacion-info');
+            const supPanel = document.getElementById('caja-supervisor-panel');
             if (!st) return;
+
             const card = document.getElementById('caja-turno-card');
             let lockEl = document.getElementById('caja-turno-lock-plan2');
             if (!tieneAccesoPlan2Plus(st)) {
@@ -10262,6 +10793,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 }
                 if (abrirBox) abrirBox.classList.add('hidden');
                 if (actBox) actBox.classList.add('hidden');
+                if (asigInfo) asigInfo.classList.add('hidden');
+                if (supPanel) supPanel.classList.add('hidden');
                 if (card && !lockEl) {
                     lockEl = document.createElement('div');
                     lockEl.id = 'caja-turno-lock-plan2';
@@ -10276,21 +10809,122 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 return;
             }
             if (lockEl) lockEl.classList.add('hidden');
-            if (!st || !badge || !abrirBox || !actBox) return;
+            if (!badge || !abrirBox || !actBox) return;
 
-            if (st.turnoActivo) {
+            const activos = normalizarTurnosActivos(st);
+            const role = resolverRolRealEnTienda(st);
+            const perms = obtenerPermisosEfectivosUsuario(st);
+            const esSupervisor = role === 'dueno' || role === 'socio' || perms.asignarCajas;
+            const cajaAsignada = obtenerCajaAsignadaUsuario(st);
+            const miTurno = obtenerTurnoActivoUsuario(st);
+            const inpNombreCaja = document.getElementById('turno-nombre-caja');
+            const btnAbrirTurno = document.getElementById('btn-abrir-turno-caja');
+
+            if (asigInfo) {
+                if (role === 'empleado' && !perms.asignarCajas) {
+                    asigInfo.classList.remove('hidden');
+                    asigInfo.innerHTML = cajaAsignada
+                        ? `🔒 Caja asignada para tu usuario: <b>${escaparHtmlSeguro(cajaAsignada)}</b> (no modificable)`
+                        : `⚠️ <b>Sin caja asignada:</b> Pídele al dueño o encargado que te asigne un número de caja en Ajustes → Equipo.`;
+                } else {
+                    asigInfo.classList.add('hidden');
+                }
+            }
+
+            if (inpNombreCaja) {
+                if (role === 'empleado' && !perms.asignarCajas) {
+                    inpNombreCaja.value = cajaAsignada || '';
+                    inpNombreCaja.readOnly = true;
+                    inpNombreCaja.classList.add('bg-slate-100', 'cursor-not-allowed');
+                } else {
+                    inpNombreCaja.readOnly = false;
+                    inpNombreCaja.classList.remove('bg-slate-100', 'cursor-not-allowed');
+                }
+            }
+            if (btnAbrirTurno) {
+                btnAbrirTurno.disabled = (role === 'empleado' && !perms.asignarCajas && !cajaAsignada);
+                btnAbrirTurno.classList.toggle('opacity-50', btnAbrirTurno.disabled);
+            }
+
+            if (miTurno) {
+                const live = calcularResumenTurnoEnVivo(st, miTurno);
                 badge.innerText = 'TURNO ABIERTO';
                 badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
                 abrirBox.classList.add('hidden');
                 actBox.classList.remove('hidden');
                 if (info) {
-                    info.innerText = `🏪 ${st.turnoActivo.caja} • Cajero: ${st.turnoActivo.cajero} • Apertura: ${new Date(st.turnoActivo.abiertoEn).toLocaleTimeString()} • Base: Bs. ${Number(st.turnoActivo.baseLocal || 0).toFixed(2)} / $${Number(st.turnoActivo.baseUsd || 0).toFixed(2)}`;
+                    info.innerHTML = `🏪 <b>${escaparHtmlSeguro(miTurno.caja)}</b> • Cajero: ${escaparHtmlSeguro(miTurno.cajero)}<br>Apertura: ${new Date(miTurno.abiertoEn).toLocaleTimeString()} • Ventas: <b>${live.numVentas}</b> ($${live.totalVendidoUsd.toFixed(2)})<br>Esperado en caja: <b>Bs. ${live.esperadoLocal.toFixed(2)}</b> / <b>$${live.esperadoUsd.toFixed(2)}</b> • Banco: <b>Bs. ${live.movBanco.toFixed(2)}</b>`;
                 }
             } else {
-                badge.innerText = 'SIN TURNO';
+                badge.innerText = activos.length > 0 ? `${activos.length} ABIERTA(S)` : 'SIN TURNO';
                 badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
                 abrirBox.classList.remove('hidden');
                 actBox.classList.add('hidden');
+            }
+
+            // Panel Supervisor (Dueño o Encargado autorizado)
+            if (supPanel) {
+                supPanel.classList.toggle('hidden', !esSupervisor);
+                if (esSupervisor) {
+                    const countBadge = document.getElementById('badge-cajas-abiertas-count');
+                    if (countBadge) countBadge.innerText = `${activos.length} activa(s)`;
+                    const listaAbiertas = document.getElementById('lista-cajas-abiertas-supervisor');
+                    if (listaAbiertas) {
+                        if (activos.length === 0) {
+                            listaAbiertas.innerHTML = `<p class="text-[11px] text-slate-400">No hay cajas abiertas en este momento.</p>`;
+                        } else {
+                            listaAbiertas.innerHTML = activos.map(t => {
+                                const live = calcularResumenTurnoEnVivo(st, t);
+                                return `
+                                    <div class="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2">
+                                        <div class="min-w-0 space-y-0.5">
+                                            <p class="font-black text-emerald-950 truncate">🖥️ ${escaparHtmlSeguro(t.caja)} — ${escaparHtmlSeguro(t.cajero)}</p>
+                                            <p class="text-slate-700">Ventas: <b>${live.numVentas}</b> ($${live.totalVendidoUsd.toFixed(2)}) • Local: <b>Bs. ${live.esperadoLocal.toFixed(2)}</b> • USD: <b>$${live.esperadoUsd.toFixed(2)}</b></p>
+                                            <p class="text-blue-800 font-semibold">🏦 Banco / Pago Móvil: Bs. ${live.movBanco.toFixed(2)} • Desde ${new Date(t.abiertoEn).toLocaleTimeString()}</p>
+                                        </div>
+                                        <button type="button" onclick="cerrarTurnoCaja('${t.id}')" class="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0">Cerrar</button>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+
+                    const listaHist = document.getElementById('lista-historial-turnos-caja');
+                    if (listaHist) {
+                        const qHist = (document.getElementById('filtro-historial-turnos')?.value || '').trim().toLowerCase();
+                        const hist = (st.turnosCaja || []).filter(h =>
+                            !qHist ||
+                            (h.caja || '').toLowerCase().includes(qHist) ||
+                            (h.cajero || '').toLowerCase().includes(qHist)
+                        ).slice(0, 30);
+                        if (hist.length === 0) {
+                            listaHist.innerHTML = `<p class="text-[11px] text-slate-400">Aún no hay cierres de caja registrados.</p>`;
+                        } else {
+                            listaHist.innerHTML = hist.map(h => {
+                                const difL = parseFloat(h.difLocal) || 0;
+                                const difU = parseFloat(h.difUsd) || 0;
+                                const cuadrada = Math.abs(difL) < 0.05 && Math.abs(difU) < 0.05;
+                                const badgeDif = cuadrada
+                                    ? `<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-black text-[10px]">✅ Cuadrada</span>`
+                                    : (difL < 0 || difU < 0
+                                        ? `<span class="bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-black text-[10px]">⚠️ Faltante</span>`
+                                        : `<span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-black text-[10px]">🔵 Sobrante</span>`);
+                                return `
+                                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-[11px] space-y-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="font-black text-slate-900 truncate">🖥️ ${escaparHtmlSeguro(h.caja || 'Caja')} • ${escaparHtmlSeguro(h.cajero || '')}</p>
+                                            ${badgeDif}
+                                        </div>
+                                        <p class="text-[10px] text-slate-500">${new Date(h.abiertoEn).toLocaleString()} → ${new Date(h.cerradoEn).toLocaleTimeString()}</p>
+                                        <p class="text-slate-700">Ventas: <b>${h.numVentas || 0}</b> ($${Number(h.totalVendidoUsd || 0).toFixed(2)}) • 🏦 Banco: <b>Bs. ${Number(h.registradoBanco || 0).toFixed(2)}</b></p>
+                                        <p class="text-slate-700">Esperado: Bs. ${Number(h.esperadoLocal || 0).toFixed(2)} / $${Number(h.esperadoUsd || 0).toFixed(2)} • Contado: Bs. ${Number(h.contadoLocal || 0).toFixed(2)} / $${Number(h.contadoUsd || 0).toFixed(2)}</p>
+                                        <p class="font-bold ${cuadrada ? 'text-emerald-700' : 'text-red-700'}">Diferencia: Bs. ${difL.toFixed(2)} / $${difU.toFixed(2)}</p>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    }
+                }
             }
         }
 
@@ -10524,6 +11158,164 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
+        }
+
+
+        // ==================== MODO CUADERNO FÁCIL (NO DESTRUCTIVO) ====================
+        function obtenerEstadoVistaFacil() {
+            const val = localStorage.getItem('gp_easy_mode');
+            if (val === null) return true; // Activado por defecto para facilitar el primer uso
+            return val === '1';
+        }
+
+        function aplicarVistaFacil(activo) {
+            const esFacil = Boolean(activo);
+            document.body.classList.toggle('gp-easy-mode', esFacil);
+
+            const btn = document.getElementById('btn-toggle-vista-facil');
+            const lbl = document.getElementById('lbl-toggle-vista-facil');
+            const dictTextos = {
+                es: { facil: 'Vista Fácil', completa: 'Vista Completa' },
+                en: { facil: 'Easy View', completa: 'Full View' },
+                pt: { facil: 'Modo Fácil', completa: 'Modo Completo' }
+            };
+            const t = dictTextos[currentLang] || dictTextos.es;
+
+            if (lbl) {
+                lbl.innerText = esFacil ? t.facil : t.completa;
+            }
+            if (btn) {
+                btn.className = esFacil
+                    ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm'
+                    : 'px-2.5 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white active:scale-95 transition flex items-center gap-1 text-[11px] font-black shrink-0 shadow-sm border border-blue-400/50';
+            }
+            actualizarTextosVistaFacil();
+            actualizarResumenVistaFacil();
+        }
+
+        function alternarVistaFacil(forzarValor) {
+            const nuevo = typeof forzarValor === 'boolean' ? forzarValor : !document.body.classList.contains('gp-easy-mode');
+            localStorage.setItem('gp_easy_mode', nuevo ? '1' : '0');
+            aplicarVistaFacil(nuevo);
+        }
+
+        function actualizarTextosVistaFacil() {
+            const textos = {
+                es: {
+                    titulo: '¿Qué deseas anotar hoy?',
+                    subtitulo: 'Toca un cuadro grande para empezar. Todas tus funciones completas siguen intactas.',
+                    ayuda: '¿Cómo se usa?',
+                    vT: 'Anotar Venta', vD: 'Cobra al momento en efectivo, dólares o Pago Móvil.',
+                    fT: 'Anotar Fiado', fD: 'Apunta lo que te quedan debiendo y registra abonos.',
+                    iT: 'Mi Mercancía', iD: 'Agrega productos, cambia precios y revisa qué falta.',
+                    cT: 'Cuadrar Caja', cD: 'Mira cuánto tienes en efectivo, dólares y banco.',
+                    sHoy: '💵 Vendido hoy', sFiado: '📒 Te deben (Fiados)', sStock: '⚠️ Productos por agotarse',
+                    hint: '¿Buscas gráficas, punto de equilibrio o reportes PDF?',
+                    btnComp: '⚙️ Cambiar a Vista Completa'
+                },
+                en: {
+                    titulo: 'What would you like to record today?',
+                    subtitulo: 'Tap a large card to begin. All your advanced features remain intact.',
+                    ayuda: 'How does it work?',
+                    vT: 'Record Sale', vD: 'Charge right away in cash, USD, or mobile transfer.',
+                    fT: 'Record Credit', fD: 'Track what customers owe you and record payments.',
+                    iT: 'My Inventory', iD: 'Add products, update prices, and check low stock.',
+                    cT: 'Cash Register', cD: 'See your cash, USD, and bank balances at a glance.',
+                    sHoy: '💵 Sold today', sFiado: '📒 Owed to you', sStock: '⚠️ Low-stock items',
+                    hint: 'Looking for charts, break-even point, or PDF reports?',
+                    btnComp: '⚙️ Switch to Full View'
+                },
+                pt: {
+                    titulo: 'O que você deseja anotar hoje?',
+                    subtitulo: 'Toque em um quadro grande para começar. Todas as funções completas continuam intactas.',
+                    ayuda: 'Como usar?',
+                    vT: 'Anotar Venda', vD: 'Receba na hora em dinheiro, dólares ou transferência.',
+                    fT: 'Anotar Fiado', fD: 'Anote o que os clientes devem e registre pagamentos.',
+                    iT: 'Minha Mercadoria', iD: 'Adicione produtos, ajuste preços e veja o que falta.',
+                    cT: 'Fechar Caixa', cD: 'Veja quanto há em dinheiro, dólares e banco.',
+                    sHoy: '💵 Vendido hoje', sFiado: '📒 Devem a você', sStock: '⚠️ Produtos acabando',
+                    hint: 'Procura gráficos, ponto de equilíbrio ou relatórios em PDF?',
+                    btnComp: '⚙️ Mudar para Modo Completo'
+                }
+            };
+            const t = textos[currentLang] || textos.es;
+            const map = {
+                'facil-titulo': t.titulo,
+                'facil-subtitulo': t.subtitulo,
+                'facil-btn-ayuda-txt': t.ayuda,
+                'facil-act-venta-t': t.vT,
+                'facil-act-venta-d': t.vD,
+                'facil-act-fiado-t': t.fT,
+                'facil-act-fiado-d': t.fD,
+                'facil-act-inv-t': t.iT,
+                'facil-act-inv-d': t.iD,
+                'facil-act-caja-t': t.cT,
+                'facil-act-caja-d': t.cD,
+                'facil-stat-hoy-lbl': t.sHoy,
+                'facil-stat-fiado-lbl': t.sFiado,
+                'facil-stat-stock-lbl': t.sStock,
+                'facil-footer-hint': t.hint,
+                'facil-btn-ver-completa': t.btnComp
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val;
+            });
+        }
+
+        function actualizarResumenVistaFacil() {
+            const st = typeof obtenerTiendaActiva === 'function' ? obtenerTiendaActiva() : null;
+            if (!st) return;
+
+            const inicioHoy = new Date();
+            inicioHoy.setHours(0, 0, 0, 0);
+            const hoyMs = inicioHoy.getTime();
+
+            const ventasHoy = (st.ventas || []).reduce((acc, v) => {
+                if (!v || v.tipo === 'devolucion') return acc;
+                const fechaMs = v.fecha ? new Date(v.fecha).getTime() : (v.timestamp || 0);
+                if (fechaMs >= hoyMs) {
+                    return acc + (parseFloat(v.totalUsd) || 0);
+                }
+                return acc;
+            }, 0);
+
+            const elHoy = document.getElementById('facil-ventas-hoy');
+            if (elHoy) elHoy.innerText = `$${ventasHoy.toFixed(2)}`;
+
+            const elFiados = document.getElementById('facil-fiados-total');
+            const resDeudas = document.getElementById('res-deudas');
+            if (elFiados && resDeudas) {
+                elFiados.innerText = resDeudas.innerText || '$0.00';
+            }
+
+            const bajos = (st.inventario || []).filter(p => (parseFloat(p.stock) || 0) <= 15).length;
+            const elStock = document.getElementById('facil-stock-bajo');
+            if (elStock) {
+                elStock.innerText = String(bajos);
+            }
+        }
+
+        function irAVentaFacil(tipo) {
+            navegarSeccion('ventas');
+            const sel = document.getElementById('venta-tipo');
+            if (sel && (tipo === 'contado' || tipo === 'fiado' || tipo === 'devolucion')) {
+                sel.value = tipo;
+                if (typeof toggleCamposVenta === 'function') {
+                    toggleCamposVenta(tipo);
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function abrirAyudaFacil() {
+            const modal = document.getElementById('modal-ayuda-facil');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function cerrarAyudaFacil() {
+            const modal = document.getElementById('modal-ayuda-facil');
+            if (modal) modal.classList.add('hidden');
         }
 
         (async function initApp() {
