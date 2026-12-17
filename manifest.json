@@ -1,13 +1,18 @@
 {
+  "id": "./",
   "name": "GestorPro - Gestión Empresarial",
   "short_name": "GestorPro",
-  "description": "Administra ventas, fiados, caja multimoneda, inventario y equipo en tiempo real.",
-  "start_url": "./",
+  "description": "Administra ventas, fiados, caja multimoneda, inventario, equipo y catálogo digital por WhatsApp en tiempo real.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
-  "orientation": "any",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "./icono-192.png",
