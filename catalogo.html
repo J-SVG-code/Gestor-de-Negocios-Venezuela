@@ -690,6 +690,10 @@
                 const uTxt = unitShort(unit);
                 const suf = (unit === 'kg' || unit === 'lt') ? ` / ${uTxt}` : '';
                 const pair = getPricePair(p.precioVentaUsd);
+                const prevUsd = parseFloat(p.precioAnteriorUsd) || 0;
+                const hasOffer = prevUsd > (parseFloat(p.precioVentaUsd) || 0);
+                const offerPct = hasOffer ? Math.round((1 - ((parseFloat(p.precioVentaUsd) || 0) / prevUsd)) * 100) : 0;
+                const prevPair = hasOffer ? getPricePair(prevUsd) : null;
                 const imgSrc = p.imagenUrl || '';
                 const hasImg = imgSrc && (/^https?:\/\//i.test(imgSrc) || imgSrc.startsWith('data:image/'));
                 const pubDocId = (!hasImg && p.imagenPublicDocId) ? p.imagenPublicDocId : '';
@@ -725,11 +729,15 @@
                                 ${agotado
                                     ? `<span class="absolute top-2 left-2 text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">${esc(t('out_of_stock'))}</span>`
                                     : `<span class="absolute top-2 left-2 text-[10px] font-bold bg-white/90 text-emerald-700 px-2 py-0.5 rounded-full shadow">${esc(t('available'))}</span>`}
+                                ${(!agotado && hasOffer && offerPct > 0)
+                                    ? `<span class="absolute top-2 right-2 text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">-${offerPct}%</span>`
+                                    : ''}
                             </div>
                             <div class="p-3 space-y-1">
                                 ${p.categoria ? `<p class="text-[10px] font-bold text-blue-700 uppercase tracking-wide truncate">${esc(p.categoria)}</p>` : ''}
                                 <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${esc(p.nombre)}</h3>
                                 <div class="pt-0.5">
+                                    ${hasOffer && prevPair ? `<p class="text-[10px] font-bold text-slate-400 line-through">${esc(prevPair.primary)}${esc(suf)}</p>` : ''}
                                     <p class="text-sm font-black text-slate-900">${esc(pair.primary)}${esc(suf)}</p>
                                     ${pair.secondary ? `<p class="text-[11px] font-bold text-slate-500">${esc(pair.secondary)}${esc(suf)}</p>` : ''}
                                 </div>

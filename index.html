@@ -336,6 +336,9 @@
                 <button type="button" onclick="enviarTicketWhatsAppActual()" data-i18n="btn_send_wa" class="bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-emerald-700 transition">
                     📲 Enviar WhatsApp
                 </button>
+                <button type="button" onclick="imprimirTicketBluetooth()" data-i18n="btn_print_bt" class="col-span-2 bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold py-2 rounded-xl text-xs hover:bg-indigo-100 transition">
+                    📡 Imprimir en Tickera Bluetooth (58/80mm)
+                </button>
                 <button type="button" onclick="descargarTicketTxtActual()" data-i18n="btn_save_ticket" class="col-span-2 bg-blue-50 text-blue-900 border border-blue-200 font-bold py-2 rounded-xl text-xs hover:bg-blue-100 transition">
                     💾 Guardar Ticket en Dispositivo
                 </button>
@@ -499,6 +502,10 @@
                 <div>
                     <label data-i18n="lbl_supplier_phone" class="block text-[11px] font-bold text-slate-600 mb-1">Teléfono Proveedor</label>
                     <input type="tel" id="edit-prod-prov-tel" class="w-full p-2 text-xs border rounded-xl">
+                </div>
+                <div class="bg-rose-50/80 p-2.5 rounded-xl border border-rose-200">
+                    <label for="edit-prod-precio-anterior" data-i18n="lbl_prev_price_offer" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)</label>
+                    <input type="number" step="0.01" min="0" id="edit-prod-precio-anterior" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
                 </div>
                 <label class="flex items-center justify-between gap-2 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200 text-xs font-bold text-emerald-950 cursor-pointer">
                     <span data-i18n="cat_show_in_catalog">🌐 Mostrar en Catálogo Digital (WhatsApp)</span>
@@ -923,6 +930,9 @@
                 <p><b>4. Suscripción Independiente por Negocio:</b> Al terminar los 15 días de prueba, cada negocio paga su suscripción por separado en su fecha de vencimiento (al cumplir los 15 días) o antes. según su plan: <b>Plan 1 Individual ($6/mes, 1 teléfono - Solo Dueño, Catálogo Digital hasta 30 productos)</b>, <b>Plan 2 Negocio ($10/mes, Dueño + hasta 2 Empleados, Catálogo Digital ilimitado)</b> o <b>Plan 3 Empresa ($23/mes, Dueño + hasta 2 Socios + hasta 6 Empleados, Catálogo Digital ilimitado)</b>, más <b>$2/mes adicionales</b> por cada empleado extra sincronizado, al precio del Banco de Venezuela (BCV) del día del pago.</p>
                 <p><b>5. Vinculación por QR y Privacidad:</b> Al escanear un QR de socio o empleado, el usuario debe registrarse con correo y contraseña y esperar la aceptación del dueño del negocio. Solo el dueño puede eliminar los datos del negocio. Desde Ajustes puedes solicitar la eliminación completa de tus datos a <b>joelvysalazar0406@gmail.com</b>.</p>
                 <p><b>6. Eliminación por Impago de Suscripción:</b> Al pasarse 3 meses sin pagar la suscripción de la cuenta, la cuenta será eliminada por completo.</p>
+                <p data-i18n="terms_sec_7"><b>7. Catálogo Digital y Pedidos por WhatsApp:</b> Los clientes que visitan el catálogo público no necesitan iniciar sesión y solo ven los productos marcados como públicos (nombre, foto, categoría, precio, ofertas y disponibilidad). Los costos de compra, ganancias y datos internos nunca se exponen. El Plan 1 permite hasta 30 productos visibles simultáneamente (puedes quitar uno y activar otro cuando quieras); los Planes 2 y 3 tienen catálogo ilimitado.</p>
+                <p data-i18n="terms_sec_8"><b>8. Responsabilidad Comercial:</b> GestorPro facilita la gestión de pedidos, catálogo, alertas y resumen diario, pero cada negocio es responsable de sus precios, ofertas, tasa BCV, entrega de productos, cobros y cumplimiento fiscal o legal en su localidad.</p>
+                <p data-i18n="terms_sec_9"><b>9. Impresión y Alertas:</b> La impresión en tickera térmica Bluetooth depende de la compatibilidad del navegador y el dispositivo; como alternativa universal siempre está disponible la impresión estándar del sistema y el envío de comprobantes por WhatsApp.</p>
             </div>
             <div class="p-3 border-t">
                 <button type="button" onclick="aceptarYCerrarTerminos()" data-i18n="btn_accept_close" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">Entendido y Aceptar</button>
@@ -1526,6 +1536,10 @@
                         <div id="prev-origen-resumen" class="text-[11px] font-bold text-slate-700 pt-1 border-t border-blue-200"></div>
                     </div>
 
+                    <div class="bg-rose-50/80 border border-rose-200 px-3 py-2 rounded-xl">
+                        <label for="prod-precio-anterior" data-i18n="lbl_prev_price_offer" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)</label>
+                        <input type="number" step="0.01" min="0" id="prod-precio-anterior" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
+                    </div>
                     <label class="flex items-center justify-between gap-2 bg-emerald-50/80 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-950 cursor-pointer">
                         <span data-i18n="cat_show_in_catalog">🌐 Mostrar en Catálogo Digital (WhatsApp)</span>
                         <input type="checkbox" id="prod-mostrar-catalogo" class="w-4 h-4 rounded shrink-0">
@@ -1833,6 +1847,7 @@
                         <button type="button" onclick="compartirCatalogo()" data-i18n="cat_btn_share" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">📲 Compartir</button>
                         <button type="button" onclick="abrirVistaPreviaCatalogo()" data-i18n="cat_btn_preview" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-xs">👁️ Ver Catálogo</button>
                         <button type="button" onclick="descargarQRCatalogo()" data-i18n="cat_btn_download_qr" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold py-2 rounded-xl text-xs">⬇️ Descargar QR</button>
+                        <button type="button" onclick="enviarResumenDiarioWhatsApp()" data-i18n="btn_daily_summary_wa" class="col-span-2 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-extrabold py-2.5 rounded-xl text-xs">📊 Enviar Resumen Diario por WhatsApp</button>
                     </div>
                 </div>
             </div>
@@ -1842,7 +1857,10 @@
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h3 data-i18n="cat_orders_title" class="text-sm font-extrabold text-slate-900">📥 Pedidos del Catálogo</h3>
-                        <button type="button" onclick="refrescarPedidosCatalogoManual()" data-i18n="btn_refresh" class="text-[11px] bg-blue-50 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg">🔄 Actualizar</button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-cat-alert-toggle" onclick="toggleAlertasPedidosCatalogo()" class="text-[11px] bg-amber-50 text-amber-900 border border-amber-300 font-bold px-2.5 py-1 rounded-lg" title="Alertas de pedidos">🔔</button>
+                            <button type="button" onclick="refrescarPedidosCatalogoManual()" data-i18n="btn_refresh" class="text-[11px] bg-blue-50 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 rounded-lg">🔄 Actualizar</button>
+                        </div>
                     </div>
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
                         <button type="button" id="cat-tab-pendiente" onclick="setFiltroPedidosCatalogo('pendiente')" data-i18n="cat_tab_pending" class="px-3 py-1.5 rounded-full font-extrabold bg-amber-500 text-slate-950 shrink-0">Pendientes</button>
@@ -2977,6 +2995,7 @@
                     categoria: p.categoria || '',
                     unidadVenta: p.unidadVenta || 'unidad',
                     precioVentaUsd: parseFloat(p.precioVentaUsd) || 0,
+                    precioAnteriorUsd: parseFloat(p.precioAnteriorUsd) || 0,
                     precioMayorUsd: parseFloat(p.precioMayorUsd) || 0,
                     minimoMayor: parseInt(p.minimoMayor || 0, 10) || 0,
                     stock: Math.max(0, Math.round((parseFloat(p.stock) || 0) * 1000) / 1000),
@@ -3028,6 +3047,9 @@
                     if (data) pedidos.push({ id: d.id, ...data });
                 });
                 pedidos.sort((a, b) => (Number(b.createdAtMs || 0)) - (Number(a.createdAtMs || 0)));
+                if (typeof window.verificarNuevosPedidosParaAlerta === 'function') {
+                    window.verificarNuevosPedidosParaAlerta(pedidos);
+                }
                 if (typeof window.actualizarListaPedidosCatalogo === 'function') {
                     window.actualizarListaPedidosCatalogo(storeId, pedidos);
                 }
@@ -3557,6 +3579,19 @@
                 ph_category_example: "Ej. Víveres",
                 ph_margin_example: "Ej. 20",
                 cat_wa_ph: "Ej. 584121234567",
+                btn_print_bt: "📡 Imprimir en Tickera Bluetooth (58/80mm)",
+                lbl_prev_price_offer: "🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)",
+                ph_prev_price_offer: "Ej. 5.00",
+                btn_daily_summary_wa: "📊 Enviar Resumen Diario por WhatsApp",
+                terms_sec_7: "7. Catálogo Digital y Pedidos por WhatsApp: Los clientes que visitan el catálogo público no necesitan iniciar sesión y solo ven los productos marcados como públicos (nombre, foto, categoría, precio, ofertas y disponibilidad). Los costos de compra, ganancias y datos internos nunca se exponen. El Plan 1 permite hasta 30 productos visibles simultáneamente (puedes quitar uno y activar otro cuando quieras); los Planes 2 y 3 tienen catálogo ilimitado.",
+                terms_sec_8: "8. Responsabilidad Comercial: GestorPro facilita la gestión de pedidos, catálogo, alertas y resumen diario, pero cada negocio es responsable de sus precios, ofertas, tasa BCV, entrega de productos, cobros y cumplimiento fiscal o legal en su localidad.",
+                terms_sec_9: "9. Impresión y Alertas: La impresión en tickera térmica Bluetooth depende de la compatibilidad del navegador y el dispositivo; como alternativa universal siempre está disponible la impresión estándar del sistema y el envío de comprobantes por WhatsApp.",
+                msg_bt_not_supported: "Este navegador no soporta impresión Bluetooth directa. Usa el botón '🖨️ Imprimir Ticket' o abre GestorPro en Chrome para Android/PC.",
+                msg_bt_ok: "✅ Ticket enviado a la impresora Bluetooth.",
+                msg_bt_err: "No se pudo conectar a la impresora Bluetooth: ",
+                msg_alerts_on: "🔔 Alertas con sonido y notificaciones activadas para nuevos pedidos del catálogo.",
+                msg_alerts_off: "🔕 Alertas de pedidos silenciadas.",
+                msg_wa_img_done: "✅ Imagen de oferta lista para subir a tu Estado de WhatsApp.",
                 lbl_extra_emp: "Empleados Extra Adicionales (+$2/mes cada uno)",
                 hours_title: "🏪 Apertura, Cierre y Horario del Negocio",
                 hours_desc: "Cuando el negocio físico esté cerrado, ningún empleado o socio sin autorización podrá acceder a operar ni modificar datos.",
@@ -4055,6 +4090,19 @@
                 ph_category_example: "e.g. Groceries",
                 ph_margin_example: "e.g. 20",
                 cat_wa_ph: "e.g. 584121234567",
+                btn_print_bt: "📡 Print on Bluetooth Thermal (58/80mm)",
+                lbl_prev_price_offer: "🏷️ Previous / Strikethrough Price USD (Optional, for Deals)",
+                ph_prev_price_offer: "e.g. 5.00",
+                btn_daily_summary_wa: "📊 Send Daily Summary via WhatsApp",
+                terms_sec_7: "7. Digital Catalog & WhatsApp Orders: Customers visiting the public catalog do not need to log in and only see items marked public (name, photo, category, price, deals, and availability). Purchase costs, profits, and private data are never exposed. Plan 1 supports up to 30 visible items at a time (you can swap items anytime); Plans 2 and 3 include an unlimited catalog.",
+                terms_sec_8: "8. Business Responsibility: GestorPro provides order tracking, catalog, alerts, and daily summaries, but each business is responsible for its pricing, deals, exchange rate, deliveries, collections, and local tax/legal compliance.",
+                terms_sec_9: "9. Printing & Alerts: Direct Bluetooth thermal printing depends on browser and device compatibility; standard system printing and WhatsApp receipts are always available as universal alternatives.",
+                msg_bt_not_supported: "This browser does not support direct Bluetooth printing. Use '🖨️ Print Receipt' or open GestorPro in Chrome for Android/Desktop.",
+                msg_bt_ok: "✅ Receipt sent to Bluetooth printer.",
+                msg_bt_err: "Could not connect to Bluetooth printer: ",
+                msg_alerts_on: "🔔 Sound & notification alerts enabled for new catalog orders.",
+                msg_alerts_off: "🔕 Order alerts muted.",
+                msg_wa_img_done: "✅ Promo image ready to post on your WhatsApp Status.",
                 lbl_extra_emp: "Additional Extra Employees (+$2/mo each)",
                 hours_title: "🏪 Business Open, Close & Schedule",
                 hours_desc: "When the physical business is closed, no unauthorized employee or partner can operate or modify data.",
@@ -4553,6 +4601,19 @@
                 ph_category_example: "Ex. Mercearia",
                 ph_margin_example: "Ex. 20",
                 cat_wa_ph: "Ex. 584121234567",
+                btn_print_bt: "📡 Imprimir em Impressora Bluetooth (58/80mm)",
+                lbl_prev_price_offer: "🏷️ Preço Anterior / Riscado USD (Opcional, para Ofertas)",
+                ph_prev_price_offer: "Ex. 5.00",
+                btn_daily_summary_wa: "📊 Enviar Resumo Diário por WhatsApp",
+                terms_sec_7: "7. Catálogo Digital e Pedidos por WhatsApp: Clientes que acessam o catálogo público não precisam fazer login e veem apenas os produtos públicos (nome, foto, categoria, preço, ofertas e disponibilidade). Custos, lucros e dados internos nunca são expostos. O Plano 1 permite até 30 itens visíveis simultaneamente (você pode trocar quando quiser); os Planos 2 e 3 têm catálogo ilimitado.",
+                terms_sec_8: "8. Responsabilidade Comercial: O GestorPro facilita pedidos, catálogo, alertas e resumo diário, mas cada negócio é responsável por seus preços, ofertas, câmbio, entregas, cobranças e obrigações fiscais ou legais.",
+                terms_sec_9: "9. Impressão e Alertas: A impressão térmica Bluetooth depende da compatibilidade do navegador e do aparelho; a impressão padrão do sistema e o envio por WhatsApp continuam sempre disponíveis.",
+                msg_bt_not_supported: "Este navegador não suporta impressão Bluetooth direta. Use '🖨️ Imprimir Recibo' ou abra no Chrome para Android/PC.",
+                msg_bt_ok: "✅ Recibo enviado para a impressora Bluetooth.",
+                msg_bt_err: "Não foi possível conectar à impressora Bluetooth: ",
+                msg_alerts_on: "🔔 Alertas com som e notificações ativados para novos pedidos do catálogo.",
+                msg_alerts_off: "🔕 Alertas de pedidos silenciados.",
+                msg_wa_img_done: "✅ Imagem de oferta pronta para postar no Status do WhatsApp.",
                 lbl_extra_emp: "Funcionários Extras Adicionais (+$2/mês cada)",
                 hours_title: "🏪 Abertura, Fechamento e Horário do Negócio",
                 hours_desc: "Quando o negócio físico estiver fechado, nenhum funcionário ou sócio sem autorização poderá operar ou alterar dados.",
@@ -7666,6 +7727,7 @@
                     unidadVenta,
                     precioCompraUsd: costoUnitarioRealUsd,
                     precioVentaUsd,
+                    precioAnteriorUsd: Math.max(0, parseFloat((document.getElementById('prod-precio-anterior') || {}).value) || 0),
                     precioMayorUsd,
                     minimoMayor: precioMayorUsd > 0 ? (minimoMayor || 6) : 0,
                     unidadesPorBulto: modoBulto ? udsBulto : 1,
@@ -8014,10 +8076,11 @@
                                 <p class="text-xs font-extrabold text-slate-900 truncate">${p.nombre}${badgePeso}</p>
                                 <p class="text-[10px] font-mono text-slate-400">${p.barcode || (dInv.dyn_no_code || 'Sin código')} • Stock: <b class="text-slate-800">${formatearCantidadUnidad(p.stock, unidadP)}</b></p>
                                 ${preciosHtml}
-                                <div class="flex flex-wrap gap-1 mt-1"><button type="button" onclick="toggleProductoEnCatalogo('${p.id}')" class="text-[10px] px-2 py-0.5 rounded font-bold transition ${catToggleCls}">${catToggleTxt}</button>${catTxt}${mayorTxt}${bultoTxt}${cadTxt}${provTxt}</div>
+                                <div class="flex flex-wrap gap-1 mt-1"><button type="button" onclick="toggleProductoEnCatalogo('${p.id}')" class="text-[10px] px-2 py-0.5 rounded font-bold transition ${catToggleCls}">${catToggleTxt}</button>${(p.precioAnteriorUsd && p.precioAnteriorUsd > p.precioVentaUsd) ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-black">-${Math.round((1 - (p.precioVentaUsd / p.precioAnteriorUsd)) * 100)}% OFF</span>` : ''}${catTxt}${mayorTxt}${bultoTxt}${cadTxt}${provTxt}</div>
                             </div>
                         </div>
                         <div class="flex flex-col gap-1 shrink-0">
+                            <button type="button" onclick="generarImagenEstadoWA('${p.id}')" class="bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg text-[11px] font-bold" title="Imagen Estado WhatsApp">📲</button>
                             <button type="button" onclick="abrirModalEtiquetas('${p.id}')" class="bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg text-[11px] font-bold" title="Imprimir etiqueta">🏷️</button>
                             <button type="button" onclick="abrirModalEditarProducto('${p.id}')" class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">✏️</button>
                             <button type="button" onclick="eliminarProducto('${p.id}')" class="bg-red-50 text-red-600 px-2.5 py-1 rounded-lg text-[11px] font-bold">🗑️</button>
@@ -8049,6 +8112,7 @@
             if (document.getElementById('edit-prod-min-mayor')) document.getElementById('edit-prod-min-mayor').value = p.minimoMayor || '';
             if (document.getElementById('edit-prod-bulto')) document.getElementById('edit-prod-bulto').value = p.unidadesPorBulto || 1;
             if (document.getElementById('edit-prod-categoria')) document.getElementById('edit-prod-categoria').value = p.categoria || '';
+            if (document.getElementById('edit-prod-precio-anterior')) document.getElementById('edit-prod-precio-anterior').value = (p.precioAnteriorUsd && p.precioAnteriorUsd > 0) ? p.precioAnteriorUsd : '';
             if (document.getElementById('edit-prod-catalogo')) document.getElementById('edit-prod-catalogo').checked = Boolean(p.mostrarEnCatalogo);
             document.getElementById('modal-editar-producto').classList.remove('hidden');
         }
@@ -8081,6 +8145,7 @@
             if (document.getElementById('edit-prod-min-mayor')) p.minimoMayor = Math.max(0, parseInt(document.getElementById('edit-prod-min-mayor').value || 0, 10) || 0);
             if (document.getElementById('edit-prod-bulto')) p.unidadesPorBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto').value || 1, 10) || 1);
             if (document.getElementById('edit-prod-categoria')) p.categoria = document.getElementById('edit-prod-categoria').value.trim();
+            if (document.getElementById('edit-prod-precio-anterior')) p.precioAnteriorUsd = Math.max(0, parseFloat(document.getElementById('edit-prod-precio-anterior').value) || 0);
             if (document.getElementById('edit-prod-catalogo')) {
                 const wantsCat = document.getElementById('edit-prod-catalogo').checked;
                 if (wantsCat && !p.mostrarEnCatalogo && typeof puedeAgregarAlCatalogo === 'function') {
@@ -10692,7 +10757,9 @@
                     s6_t: '6. Tasa BCV, Capital Inicial y Ayuda',
                     s6_d: role === 'dueno'
                         ? 'En este cuadro de Ajustes actualizas la tasa del dólar (BCV). Recuerda que aquí abajo el "Capital Inicial" es solo un registro de con cuánto arrancaste, y arriba en el botón "❓" puedes repetir esta guía cuando quieras.'
-                        : 'En el botón "❓" de arriba puedes volver a ver esta guía cuando tengas alguna duda.'
+                        : 'En el botón "❓" de arriba puedes volver a ver esta guía cuando tengas alguna duda.',
+                    s7_t: '7. Catálogo Digital, Ofertas y Resumen Diario',
+                    s7_d: 'En "Catálogo Digital (WhatsApp)" publicas tus productos con link y QR (hasta 30 en Plan 1, ilimitado en Plan 2 y 3), activas ofertas con precio tachado, recibes pedidos con alerta sonora, generas imágenes para estados de WhatsApp y envías el resumen diario al dueño en un toque.'
                 },
                 en: {
                     stepOf: (a, b) => `Step ${a} of ${b}`,
@@ -10715,7 +10782,9 @@
                     s6_t: '6. Exchange Rate & Instant Help',
                     s6_d: role === 'dueno'
                         ? 'Here in Settings you update your USD exchange rate. Remember "Initial Capital" below is just a reference note, and you can tap "❓" at the top anytime to replay this guide.'
-                        : 'Tap the "❓" button at the top anytime to replay this guide.'
+                        : 'Tap the "❓" button at the top anytime to replay this guide.',
+                    s7_t: '7. Digital Catalog, Deals & Daily Summary',
+                    s7_d: 'In "Digital Catalog (WhatsApp)" you publish items via link & QR (up to 30 on Plan 1, unlimited on Plans 2 & 3), set strikethrough deals, get sound alerts for new orders, create WhatsApp Status promo images, and send a daily owner summary in one tap.'
                 },
                 pt: {
                     stepOf: (a, b) => `Passo ${a} de ${b}`,
@@ -10738,7 +10807,9 @@
                     s6_t: '6. Taxa de Câmbio e Ajuda',
                     s6_d: role === 'dueno'
                         ? 'Aqui nos Ajustes você atualiza a taxa do dólar. Lembre-se que o "Capital Inicial" abaixo é apenas um registro informativo, e no botão "❓" acima você pode rever este guia.'
-                        : 'Toque no botão "❓" acima sempre que quiser rever este guia.'
+                        : 'Toque no botão "❓" acima sempre que quiser rever este guia.',
+                    s7_t: '7. Catálogo Digital, Ofertas e Resumo Diário',
+                    s7_d: 'Em "Catálogo Digital (WhatsApp)" você publica produtos com link e QR (até 30 no Plano 1, ilimitado nos Planos 2 e 3), ativa ofertas com preço riscado, recebe alertas sonoros de novos pedidos, gera imagens para Status do WhatsApp e envia o resumo diário ao dono em um toque.'
                 }
             }[lang];
 
@@ -10798,6 +10869,16 @@
                 sec: (role === 'dueno' || perms.ajustes) ? 'ajustes' : (perms.inicio ? 'inicio' : null),
                 targetSelector: (role === 'dueno' || perms.ajustes) ? '#input-tasa-usd' : '#btn-ayuda-header'
             });
+
+            if (role === 'dueno' || role === 'socio' || perms.catalogo) {
+                pasos.push({
+                    icon: '🌐',
+                    titulo: textos.s7_t,
+                    desc: textos.s7_d,
+                    sec: 'catalogo',
+                    targetSelector: '#cat-share-url'
+                });
+            }
 
             return { pasos, textos };
         }
@@ -11946,6 +12027,341 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             }
             return { ok: true, limite, actuales };
         }
+
+
+        // === IMPRESIÓN TÉRMICA BLUETOOTH (58mm/80mm ESC/POS) ===
+        async function imprimirTicketBluetooth() {
+            const lang = localStorage.getItem('gp_lang') || 'es';
+            const d = (typeof I18N !== 'undefined' && I18N[lang]) ? I18N[lang] : {};
+            const st = obtenerTiendaActiva();
+            if (!st || !currentTicketVentaId) return;
+            const v = (st.ventas || []).find(item => item.id === currentTicketVentaId);
+            if (!v) return;
+            if (!navigator.bluetooth) {
+                alert(d.msg_bt_not_supported || "Este navegador no soporta impresión Bluetooth directa. Usa '🖨️ Imprimir Ticket'.");
+                return;
+            }
+            try {
+                const txt = construirTextoTicketVenta(v, st)
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\n\n\n';
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [
+                        '000018f0-0000-1000-8000-00805f9b34fb',
+                        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+                        '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+                    ]
+                });
+                const server = await device.gatt.connect();
+                const services = await server.getPrimaryServices();
+                let writeChar = null;
+                for (const svc of services) {
+                    const chars = await svc.getCharacteristics();
+                    for (const ch of chars) {
+                        if (ch.properties.write || ch.properties.writeWithoutResponse) {
+                            writeChar = ch;
+                            break;
+                        }
+                    }
+                    if (writeChar) break;
+                }
+                if (!writeChar) throw new Error('Característica de impresión no encontrada');
+                const encoder = new TextEncoder();
+                const initCmd = new Uint8Array([0x1B, 0x40]); // ESC @
+                const dataBytes = encoder.encode(txt);
+                const cutCmd = new Uint8Array([0x1D, 0x56, 0x41, 0x10]); // partial cut
+                const full = new Uint8Array(initCmd.length + dataBytes.length + cutCmd.length);
+                full.set(initCmd, 0);
+                full.set(dataBytes, initCmd.length);
+                full.set(cutCmd, initCmd.length + dataBytes.length);
+                const chunk = 100;
+                for (let i = 0; i < full.length; i += chunk) {
+                    const slice = full.slice(i, i + chunk);
+                    if (writeChar.properties.writeWithoutResponse) {
+                        await writeChar.writeValueWithoutResponse(slice);
+                    } else {
+                        await writeChar.writeValue(slice);
+                    }
+                }
+                alert(d.msg_bt_ok || '✅ Ticket enviado a la impresora Bluetooth.');
+            } catch (err) {
+                if (err && err.name === 'NotFoundError') return;
+                alert((d.msg_bt_err || 'No se pudo conectar a la impresora Bluetooth: ') + (err && err.message ? err.message : err));
+            }
+        }
+
+        // === ALERTAS SONORAS Y NOTIFICACIONES PARA PEDIDOS DEL CATÁLOGO ===
+        let _knownCatalogOrderIds = new Set();
+        let _catalogAlertsInitDone = false;
+
+        function alertasPedidosActivas() {
+            return localStorage.getItem('gp_cat_alerts') !== '0';
+        }
+
+        function actualizarIconoAlertasCatalogo() {
+            const btn = document.getElementById('btn-cat-alert-toggle');
+            if (!btn) return;
+            const on = alertasPedidosActivas();
+            btn.innerText = on ? '🔔' : '🔕';
+            btn.className = on
+                ? 'text-[11px] bg-amber-50 text-amber-900 border border-amber-300 font-bold px-2.5 py-1 rounded-lg'
+                : 'text-[11px] bg-slate-100 text-slate-600 border border-slate-300 font-bold px-2.5 py-1 rounded-lg';
+        }
+
+        function reproducirCampanaPedido() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.14);
+                    osc.stop(ctx.currentTime + idx * 0.14 + 0.38);
+                });
+            } catch (_) {}
+        }
+
+        function toggleAlertasPedidosCatalogo() {
+            const lang = localStorage.getItem('gp_lang') || 'es';
+            const d = (typeof I18N !== 'undefined' && I18N[lang]) ? I18N[lang] : {};
+            const next = !alertasPedidosActivas();
+            localStorage.setItem('gp_cat_alerts', next ? '1' : '0');
+            actualizarIconoAlertasCatalogo();
+            if (next) {
+                reproducirCampanaPedido();
+                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                    try { Notification.requestPermission().catch(() => {}); } catch (_) {}
+                }
+                alert(d.msg_alerts_on || '🔔 Alertas activadas.');
+            } else {
+                alert(d.msg_alerts_off || '🔕 Alertas silenciadas.');
+            }
+        }
+
+        function verificarNuevosPedidosParaAlerta(pedidos) {
+            if (!Array.isArray(pedidos)) return;
+            if (!_catalogAlertsInitDone) {
+                pedidos.forEach(p => { if (p && p.id) _knownCatalogOrderIds.add(p.id); });
+                _catalogAlertsInitDone = true;
+                return;
+            }
+            const nuevos = pedidos.filter(p => p && p.id && p.estado === 'pendiente' && !_knownCatalogOrderIds.has(p.id));
+            pedidos.forEach(p => { if (p && p.id) _knownCatalogOrderIds.add(p.id); });
+            if (!nuevos.length || !alertasPedidosActivas()) return;
+            reproducirCampanaPedido();
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                const p0 = nuevos[0];
+                const cli = (p0.cliente && p0.cliente.nombre) ? p0.cliente.nombre : 'Cliente';
+                try {
+                    new Notification(`GestorPro • #${p0.idCorto || 'C'}`, {
+                        body: `Nuevo pedido de ${cli} (${nuevos.length} pendiente(s))`
+                    });
+                } catch (_) {}
+            }
+        }
+
+        // === RESUMEN DIARIO POR WHATSAPP PARA EL DUEÑO ===
+        function enviarResumenDiarioWhatsApp() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const lang = localStorage.getItem('gp_lang') || 'es';
+            const hoyIso = new Date().toISOString().slice(0, 10);
+            const ventasHoy = (st.ventas || []).filter(v => {
+                const f = v.fecha ? String(v.fecha).slice(0, 10) : (v.creadoEn ? new Date(v.creadoEn).toISOString().slice(0, 10) : '');
+                return f === hoyIso && !v.anulada;
+            });
+            const totalUsd = ventasHoy.reduce((acc, v) => acc + (parseFloat(v.totalUsd) || 0), 0);
+            const ganUsd = ventasHoy.reduce((acc, v) => acc + (parseFloat(v.gananciaUsd) || 0), 0);
+            const porMetodo = {};
+            ventasHoy.forEach(v => {
+                if (Array.isArray(v.pagos) && v.pagos.length) {
+                    v.pagos.forEach(pg => {
+                        const k = pg.metodo || v.metodoPago || 'otro';
+                        porMetodo[k] = (porMetodo[k] || 0) + (parseFloat(pg.montoUsd) || 0);
+                    });
+                } else {
+                    const k = v.metodoPago || v.tipo || 'contado';
+                    porMetodo[k] = (porMetodo[k] || 0) + (parseFloat(v.totalUsd) || 0);
+                }
+            });
+            const deudasHoy = (st.deudas || []).filter(d => {
+                const f = d.creadoEn ? new Date(d.creadoEn).toISOString().slice(0, 10) : (d.fecha ? String(d.fecha).slice(0, 10) : '');
+                return f === hoyIso && (parseFloat(d.pendienteUsd) || 0) > 0;
+            });
+            const fiadosHoyUsd = deudasHoy.reduce((acc, d) => acc + (parseFloat(d.pendienteUsd) || 0), 0);
+            const stockBajo = (st.inventario || []).filter(p => (parseFloat(p.stock) || 0) <= 5).length;
+            const metLines = Object.entries(porMetodo).map(([k, val]) => `  • ${k}: ${formatearUsd(val)}`).join('\n') || '  • -';
+
+            let msg = '';
+            if (lang === 'en') {
+                msg = `📊 *Daily Summary - ${st.nombre}*\n📅 ${hoyIso}\n\n`
+                    + `• Sales: ${ventasHoy.length}\n`
+                    + `• Total: ${formatearUsd(totalUsd)} (${formatearLocal(totalUsd, st)})\n`
+                    + `• Est. Profit: ${formatearUsd(ganUsd)}\n`
+                    + `• New Credit: ${deudasHoy.length} (${formatearUsd(fiadosHoyUsd)})\n`
+                    + `• Low Stock (≤5): ${stockBajo} item(s)\n\n`
+                    + `*By method:*\n${metLines}`;
+            } else if (lang === 'pt') {
+                msg = `📊 *Resumo Diário - ${st.nombre}*\n📅 ${hoyIso}\n\n`
+                    + `• Vendas: ${ventasHoy.length}\n`
+                    + `• Total: ${formatearUsd(totalUsd)} (${formatearLocal(totalUsd, st)})\n`
+                    + `• Lucro Est.: ${formatearUsd(ganUsd)}\n`
+                    + `• Novos Fiados: ${deudasHoy.length} (${formatearUsd(fiadosHoyUsd)})\n`
+                    + `• Estoque Baixo (≤5): ${stockBajo} item(ns)\n\n`
+                    + `*Por método:*\n${metLines}`;
+            } else {
+                msg = `📊 *Resumen Diario - ${st.nombre}*\n📅 ${hoyIso}\n\n`
+                    + `• Ventas del día: ${ventasHoy.length}\n`
+                    + `• Total vendido: ${formatearUsd(totalUsd)} (${formatearLocal(totalUsd, st)})\n`
+                    + `• Ganancia estimada: ${formatearUsd(ganUsd)}\n`
+                    + `• Fiados nuevos: ${deudasHoy.length} (${formatearUsd(fiadosHoyUsd)})\n`
+                    + `• Stock bajo (≤5): ${stockBajo} producto(s)\n\n`
+                    + `*Por método de pago:*\n${metLines}`;
+            }
+            const waNum = String(((st.catalogoConfig || {}).whatsapp) || '').replace(/\D/g, '');
+            const url = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        // === GENERADOR DE IMAGEN DE OFERTA PARA ESTADO DE WHATSAPP (1080x1920) ===
+        async function generarImagenEstadoWA(prodId) {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const p = (st.inventario || []).find(item => item.id === prodId);
+            if (!p) return;
+            const lang = localStorage.getItem('gp_lang') || 'es';
+            const d = (typeof I18N !== 'undefined' && I18N[lang]) ? I18N[lang] : {};
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1920;
+            const ctx = canvas.getContext('2d');
+
+            // Background gradient
+            const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+            grad.addColorStop(0, '#0f172a');
+            grad.addColorStop(0.5, '#1e3a8a');
+            grad.addColorStop(1, '#064e3b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1080, 1920);
+
+            // White card
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(70, 220, 940, 1380, 48);
+            ctx.fill();
+
+            // Store Name header
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = 'bold 46px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText((st.nombre || 'GestorPro').slice(0, 28), 540, 145);
+
+            // Badge if discount
+            const hasOffer = p.precioAnteriorUsd && p.precioAnteriorUsd > p.precioVentaUsd;
+            if (hasOffer) {
+                const pct = Math.round((1 - (p.precioVentaUsd / p.precioAnteriorUsd)) * 100);
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.roundRect(350, 270, 380, 86, 43);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 44px system-ui, sans-serif';
+                ctx.fillText(`🔥 -${pct}% OFF`, 540, 329);
+            }
+
+            // Product image or fallback icon
+            let imgSrc = p.imagenUrl || (p.imagen && String(p.imagen).startsWith('data:image/') ? p.imagen : '');
+            if (!imgSrc && p.imagenDocId && typeof window.cargarImagenProductoSubNube === 'function') {
+                try { imgSrc = await window.cargarImagenProductoSubNube(st.storeId, p.imagenDocId); } catch (_) {}
+            }
+            if (imgSrc) {
+                try {
+                    const im = new Image();
+                    im.crossOrigin = 'anonymous';
+                    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = imgSrc; });
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.roundRect(190, 390, 700, 620, 32);
+                    ctx.clip();
+                    const scale = Math.max(700 / im.width, 620 / im.height);
+                    const dw = im.width * scale, dh = im.height * scale;
+                    ctx.drawImage(im, 540 - dw / 2, 700 - dh / 2, dw, dh);
+                    ctx.restore();
+                } catch (_) {
+                    ctx.font = '220px system-ui, sans-serif';
+                    ctx.fillText('🛍️', 540, 760);
+                }
+            } else {
+                ctx.font = '220px system-ui, sans-serif';
+                ctx.fillText('🛍️', 540, 760);
+            }
+
+            // Product name
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 58px system-ui, sans-serif';
+            const nombreTxt = (p.nombre || '').slice(0, 26);
+            ctx.fillText(nombreTxt, 540, 1110);
+
+            // Strikethrough old price
+            if (hasOffer) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '700 44px system-ui, sans-serif';
+                const oldTxt = `${lang === 'en' ? 'Before' : (lang === 'pt' ? 'Antes' : 'Antes')}: ${formatearUsd(p.precioAnteriorUsd)}`;
+                ctx.fillText(oldTxt, 540, 1190);
+                const w = ctx.measureText(oldTxt).width;
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(540 - w / 2, 1176);
+                ctx.lineTo(540 + w / 2, 1176);
+                ctx.stroke();
+            }
+
+            // Current price USD & local
+            ctx.fillStyle = '#047857';
+            ctx.font = '900 108px system-ui, sans-serif';
+            ctx.fillText(formatearUsd(p.precioVentaUsd), 540, 1320);
+
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '800 56px system-ui, sans-serif';
+            ctx.fillText(formatearLocal(p.precioVentaUsd, st), 540, 1405);
+
+            // CTA footer
+            ctx.fillStyle = '#475569';
+            ctx.font = '700 36px system-ui, sans-serif';
+            ctx.fillText(lang === 'en' ? 'Order now on WhatsApp!' : (lang === 'pt' ? 'Peça agora pelo WhatsApp!' : '¡Pídelo por WhatsApp!'), 540, 1525);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '700 34px system-ui, sans-serif';
+            ctx.fillText('GestorPro • Catálogo Digital', 540, 1730);
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const fileName = `oferta-${(p.nombre || 'producto').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: p.nombre || 'Oferta' });
+                        return;
+                    } catch (_) {}
+                }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = fileName;
+                a.click();
+                alert(d.msg_wa_img_done || '✅ Imagen lista para subir a tu Estado de WhatsApp.');
+            }, 'image/png');
+        }
+
+        window.verificarNuevosPedidosParaAlerta = verificarNuevosPedidosParaAlerta;
 
         function toggleProductoEnCatalogo(prodId) {
             const st = obtenerTiendaActiva();
