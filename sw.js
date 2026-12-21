@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestorpro-cache-v20';
+const CACHE_NAME = 'gestorpro-cache-v24';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -32,20 +32,27 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Navegación HTML: Network-first para evitar versiones desactualizadas en GitHub Pages, con respaldo offline
+  // Nunca cachear llamadas a la API de IA / Vercel ni Firestore en vivo
+  if (url.hostname.includes('vercel.app') || url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com')) {
+    return;
+  }
+
+  // Navegación HTML (index.html, catalogo.html): Stale-while-revalidate para apertura instantánea con o sin internet
   if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        try {
-          const networkResponse = await fetch(event.request);
-          if (networkResponse && networkResponse.ok) {
-            cache.put(event.request, networkResponse.clone());
-          }
-          return networkResponse;
-        } catch (_) {
-          const cached = await cache.match(event.request, { ignoreSearch: true });
-          return cached || (await cache.match('./index.html'));
-        }
+        const cached = await cache.match(event.request, { ignoreSearch: true })
+          || (url.pathname.includes('catalogo') ? await cache.match('./catalogo.html') : await cache.match('./index.html'));
+        const networkPromise = fetch(event.request)
+          .then((response) => {
+            if (response && response.ok) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => null);
+
+        return cached || (await networkPromise) || new Response('Sin conexión', { status: 503 });
       })
     );
     return;
@@ -71,21 +78,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Librerías externas CDN (Chart.js, html5-qrcode, Tailwind)
-  if (url.hostname.includes('cdn.') || url.hostname.includes('unpkg.com')) {
+  // Librerías externas CDN + Firebase JS SDK (www.gstatic.com): Cache-first + actualización en segundo plano
+  if (
+    url.hostname.includes('cdn.') ||
+    url.hostname.includes('unpkg.com') ||
+    url.hostname === 'www.gstatic.com'
+  ) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(event.request);
-        if (cached) return cached;
-        try {
-          const response = await fetch(event.request);
-          if (response && response.ok) {
-            cache.put(event.request, response.clone());
-          }
-          return response;
-        } catch (_) {
-          return new Response('', { status: 408 });
-        }
+        const networkPromise = fetch(event.request)
+          .then((response) => {
+            if (response && response.ok) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => null);
+
+        return cached || (await networkPromise) || new Response('', { status: 408 });
       })
     );
   }

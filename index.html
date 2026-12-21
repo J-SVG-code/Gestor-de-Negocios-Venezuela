@@ -687,7 +687,7 @@
                     <div class="absolute inset-0 rounded-full border border-blue-200/60 animate-pulse"></div>
                     <div class="absolute inset-6 rounded-full border border-amber-300/60"></div>
                     <div class="bg-white p-5 rounded-3xl shadow-xl border border-slate-100 flex flex-col items-center">
-                        <img src="./icono-192.png" alt="GestorPro" class="w-20 h-20 object-contain rounded-2xl">
+                        <img decoding="async" src="./icono-192.png" alt="GestorPro" class="w-20 h-20 object-contain rounded-2xl">
                         <span class="mt-2 font-extrabold text-blue-950 tracking-tight text-sm">GESTOR PRO</span>
                     </div>
                 </div>
@@ -956,6 +956,159 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL ESCÁNER DE FACTURAS CON IA ==================== -->
+    <div id="modal-escaner-factura" class="fixed inset-0 bg-slate-900/80 z-[72] flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+                        <span>📄</span>
+                        <span>Escáner de Facturas con IA</span>
+                    </h3>
+                    <p id="fact-ia-subtitulo" class="text-[11px] text-blue-100 truncate">Sube o toma foto de tu factura para cargar productos al inventario.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="fact-ia-cuota-pill" class="text-[10px] font-extrabold bg-white/20 text-white px-2.5 py-1 rounded-full">-- / -- este mes</span>
+                    <button type="button" onclick="cerrarEscanerFacturaIA()" class="text-white/90 hover:text-white bg-white/15 hover:bg-white/25 text-xs font-bold px-2.5 py-1 rounded-lg">✕</button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <!-- Estado 1: Selección de imagen -->
+                <div id="fact-ia-step-upload" class="space-y-3">
+                    <div class="border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-2xl p-5 text-center space-y-3">
+                        <div class="text-3xl">📸</div>
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-800">Toma una foto o elige la imagen de la factura</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Funciona mejor con buena luz, la factura plana y sin reflejos. La imagen se comprime automáticamente antes de enviarse.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
+                                <span>📷</span>
+                                <span>Tomar foto</span>
+                                <input id="fact-ia-input-cam" type="file" accept="image/*" capture="environment" class="hidden" onchange="onSeleccionarFotoFacturaIA(this)">
+                            </label>
+                            <label class="cursor-pointer bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow-sm">
+                                <span>🖼️</span>
+                                <span>Elegir de galería</span>
+                                <input id="fact-ia-input-gal" type="file" accept="image/*" class="hidden" onchange="onSeleccionarFotoFacturaIA(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="fact-ia-preview-wrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row items-center gap-3">
+                        <img decoding="async" id="fact-ia-preview-img" src="" alt="Vista previa de factura" class="w-28 h-28 object-cover rounded-lg border border-slate-300 shrink-0">
+                        <div class="flex-1 text-center sm:text-left space-y-1">
+                            <p class="text-xs font-bold text-slate-800">Factura lista para analizar</p>
+                            <p id="fact-ia-preview-meta" class="text-[11px] text-slate-500">Imagen optimizada</p>
+                            <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                                <button type="button" onclick="analizarFacturaIA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl">
+                                    ✨ Analizar con IA
+                                </button>
+                                <button type="button" onclick="reiniciarEscanerFacturaIA()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">
+                                    Cambiar foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado 2: Analizando -->
+                <div id="fact-ia-step-loading" class="hidden py-10 text-center space-y-3">
+                    <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto"></div>
+                    <p class="text-sm font-extrabold text-slate-800">Leyendo productos de la factura...</p>
+                    <p class="text-xs text-slate-500">Detectando cantidades, bultos, costos y moneda (USD / Bs. BCV).</p>
+                </div>
+
+                <!-- Estado 3: Revisión editable -->
+                <div id="fact-ia-step-review" class="hidden space-y-3">
+                    <!-- Metadata de la factura -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Proveedor</label>
+                            <input id="fact-ia-proveedor" type="text" placeholder="Nombre del proveedor" class="w-full mt-0.5 px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 font-semibold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">N.º Factura / Nota</label>
+                            <input id="fact-ia-numero" type="text" placeholder="Opcional" class="w-full mt-0.5 px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Tasa BCV usada</label>
+                            <p id="fact-ia-tasa-label" class="mt-1.5 font-extrabold text-blue-700">-- Bs./USD</p>
+                        </div>
+                    </div>
+
+                    <!-- Advertencias IA -->
+                    <div id="fact-ia-warnings" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2.5 text-[11px] space-y-1"></div>
+
+                    <!-- Tabla editable -->
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold text-slate-800">Revisa y ajusta los productos antes de guardar</p>
+                        <button type="button" onclick="agregarFilaVaciaFacturaIA()" class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                            + Agregar fila
+                        </button>
+                    </div>
+                    <div id="fact-ia-items-list" class="space-y-2.5"></div>
+
+                    <!-- Opción de registro en Caja -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
+                        <label class="flex items-center gap-2 font-bold text-emerald-950 cursor-pointer">
+                            <input id="fact-ia-registrar-caja" type="checkbox" checked onchange="toggleOrigenCajaFacturaIA()" class="w-4 h-4 accent-emerald-600 rounded">
+                            <span>Registrar gasto de esta compra en Caja / Cuentas por Pagar</span>
+                        </label>
+                        <div id="fact-ia-caja-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600">Origen del pago</label>
+                                <select id="fact-ia-origen-pago" class="w-full mt-0.5 px-2.5 py-2 border border-emerald-300 rounded-lg bg-white text-slate-900 font-bold outline-none">
+                                    <option value="efectivo_local">💵 Efectivo Moneda Local (Caja Local)</option>
+                                    <option value="efectivo_usd">💲 Efectivo en Dólares (Caja USD)</option>
+                                    <option value="banco">🏦 Cuenta de Banco</option>
+                                    <option value="fiado_proveedor">⏳ Fiado / Crédito con Proveedor</option>
+                                </select>
+                            </div>
+                            <div class="bg-white border border-emerald-200 rounded-lg p-2 space-y-0.5 text-[11px]">
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Exento (0%):</span>
+                                    <span id="fact-ia-sub-exento" class="font-semibold">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Base gravada:</span>
+                                    <span id="fact-ia-sub-base" class="font-semibold">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-amber-800">
+                                    <span>IVA total:</span>
+                                    <span id="fact-ia-sub-iva" class="font-bold">$0.00</span>
+                                </div>
+                                <div class="flex justify-between border-t border-slate-200 pt-1 text-emerald-800 font-extrabold text-xs">
+                                    <span>Total exacto:</span>
+                                    <span id="fact-ia-total-usd">$0.00</span>
+                                </div>
+                                <div class="text-right text-[10px] font-semibold text-slate-500" id="fact-ia-total-bs">Bs. 0,00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div id="fact-ia-footer-review" class="hidden border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="reiniciarEscanerFacturaIA()" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                    ← Escanear otra
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="cerrarEscanerFacturaIA()" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="button" id="fact-ia-btn-guardar" onclick="guardarProductosFacturaIA()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm">
+                        ✅ Guardar en Inventario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MENÚ LATERAL ==================== -->
     <div id="drawer-overlay" onclick="toggleMenuLateral(false)" class="fixed inset-0 bg-slate-900/60 z-50 hidden transition-opacity"></div>
     <aside id="side-drawer" class="fixed top-0 right-0 bottom-0 w-72 bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
@@ -1007,7 +1160,7 @@
     <header id="app-header" class="bg-blue-900 text-white px-4 py-3 shadow-md sticky top-0 z-40 hidden">
         <div class="max-w-6xl mx-auto flex justify-between items-center gap-2 min-w-0">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-                <img src="./icono-192.png" alt="GP" class="w-9 h-9 rounded-xl bg-white p-0.5 object-contain shrink-0 shadow">
+                <img decoding="async" src="./icono-192.png" alt="GP" class="w-9 h-9 rounded-xl bg-white p-0.5 object-contain shrink-0 shadow">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1 flex-wrap">
                         <h1 class="text-sm font-extrabold truncate">GestorPro</h1>
@@ -1293,11 +1446,18 @@
                 💡 <b>Paso a paso:</b> Escribe el nombre del producto, cuánto te costó, a cómo lo vendes y cuántos tienes. Si quedan 15 o menos, te avisaremos.
             </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-                <div class="flex justify-between items-center">
+                <div class="flex flex-wrap justify-between items-center gap-2">
                     <h2 data-i18n="reg_prod_title" class="text-sm font-extrabold text-slate-800">📦 Registrar Producto</h2>
-                    <button type="button" onclick="abrirEscanerQR('barcode-inv')" data-i18n="btn_scan_barcode" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
-                        📷 Escanear Barra
-                    </button>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="abrirEscanerFacturaIA()" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <span>📄</span>
+                            <span>Escanear Factura</span>
+                            <span id="badge-cuota-facturas-inv" class="bg-white/20 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">--/--</span>
+                        </button>
+                        <button type="button" onclick="abrirEscanerQR('barcode-inv')" data-i18n="btn_scan_barcode" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                            📷 Escanear Barra
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-xs">
@@ -1342,11 +1502,6 @@
                                 <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                                 <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                             </select>
-                            <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 Fecha Límite de Pago al Proveedor (Opcional)</label>
-                            <input type="date" id="prod-prov-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
-                        </div>
-                    </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 Fecha Límite de Pago al Proveedor (Opcional)</label>
                             <input type="date" id="prod-prov-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
@@ -1518,7 +1673,7 @@
                                 </label>
                             </div>
                             <div id="prod-img-preview-box" class="hidden flex items-center gap-3 pt-1">
-                                <img id="prod-img-preview" src="" class="w-14 h-14 object-cover rounded-xl border">
+                                <img decoding="async" id="prod-img-preview" src="" class="w-14 h-14 object-cover rounded-xl border">
                                 <button type="button" onclick="limpiarImagenProducto()" data-i18n="btn_remove_photo" class="text-xs text-red-600 font-bold">✕ Quitar imagen</button>
                             </div>
                         </div>
@@ -1798,7 +1953,7 @@
                         <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center gap-3">
                             <div id="cat-logo-preview-wrap" class="w-14 h-14 rounded-2xl bg-blue-900 text-white flex items-center justify-center font-black text-base overflow-hidden shrink-0 border border-slate-200">
                                 <span id="cat-logo-preview-initials">GP</span>
-                                <img id="cat-logo-preview-img" src="" alt="Logo" class="w-full h-full object-cover hidden">
+                                <img decoding="async" id="cat-logo-preview-img" src="" alt="Logo" class="w-full h-full object-cover hidden">
                             </div>
                             <div class="flex-1 min-w-0 space-y-1.5">
                                 <p data-i18n="cat_logo_lbl" class="text-[11px] font-bold text-slate-700">Logo del negocio (Opcional)</p>
@@ -2108,7 +2263,7 @@
                 <div id="sub-qr-container" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-center">
                     <p data-i18n="qr_image_label" class="text-[11px] font-extrabold text-slate-700">📱 Código QR de Pago Móvil</p>
                     <div id="sub-qr-preview-box" class="flex justify-center">
-                        <img id="sub-qr-img" src="./qr-pago-movil.jpg" alt="Código QR Pago Móvil" class="w-44 h-44 object-contain rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                        <img decoding="async" id="sub-qr-img" src="./qr-pago-movil.jpg" alt="Código QR Pago Móvil" class="w-44 h-44 object-contain rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
                     </div>
                 </div>
 
@@ -2169,12 +2324,13 @@
                         <p data-i18n="hint_ref_full" class="text-[10px] text-slate-500 mt-1">Coloca el número completo del comprobante (no solo los últimos 4 dígitos).</p>
                     </div>
 
-                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 flex items-center justify-between gap-2 text-xs opacity-90">
                         <div class="min-w-0">
-                            <p data-i18n="invite_earn_title" class="font-extrabold text-blue-950">🎁 Invita a otro negocio y gana 50% dto.</p>
-                            <p id="sub-invite-code-lbl" class="text-[10px] font-mono text-blue-800 truncate">--</p>
+                            <p data-i18n="invite_earn_title" class="font-extrabold text-slate-700">🔒 Programa de Referidos y Descuentos</p>
+                            <p class="text-[10px] font-semibold text-amber-700 mt-0.5">Disponible próximamente</p>
+                            <p id="sub-invite-code-lbl" class="hidden text-[10px] font-mono text-slate-500 truncate">--</p>
                         </div>
-                        <button type="button" onclick="copiarLinkInvitacion()" data-i18n="btn_copy_invite" class="px-3 py-2 bg-blue-900 text-white rounded-xl text-[11px] font-bold shrink-0 hover:bg-blue-800">📋 Copiar Link</button>
+                        <button type="button" onclick="copiarLinkInvitacion()" data-i18n="btn_copy_invite" class="px-3 py-2 bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-[11px] font-bold shrink-0 hover:bg-slate-300">🔒 Próximamente</button>
                     </div>
 
                     <div id="sub-envio-acciones" class="space-y-2 pt-2">
@@ -3241,6 +3397,43 @@
             } catch (e) {}
         };
 
+        window.obtenerUsoFacturasIANube = async function(storeId, monthKey) {
+            if (!auth.currentUser || !storeId || !monthKey) return { ok: false, count: 0 };
+            try {
+                const ref = doc(db, "stores", storeId, "ai_usage", monthKey);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) return { ok: true, count: 0 };
+                const data = snap.data() || {};
+                return { ok: true, count: Math.max(0, parseInt(data.count, 10) || 0) };
+            } catch (err) {
+                return { ok: false, error: err };
+            }
+        };
+
+        window.incrementarUsoFacturasIANube = async function(storeId, monthKey) {
+            if (!auth.currentUser || !storeId || !monthKey) return { ok: false, reason: 'no_auth' };
+            try {
+                const ref = doc(db, "stores", storeId, "ai_usage", monthKey);
+                const snap = await getDoc(ref);
+                const actual = snap.exists() ? (parseInt((snap.data() || {}).count, 10) || 0) : 0;
+                const nuevo = actual + 1;
+                await setDoc(ref, {
+                    storeId: storeId,
+                    month: monthKey,
+                    count: nuevo,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: auth.currentUser.uid
+                });
+                return { ok: true, count: nuevo };
+            } catch (err) {
+                const code = (err && err.code) || '';
+                if (code === 'permission-denied') {
+                    return { ok: false, reason: 'limit_or_denied', error: err };
+                }
+                return { ok: false, reason: 'network_or_error', error: err };
+            }
+        };
+
         window.procesarColaPendienteNube = async function() {
             const uid = window.obtenerUidActual();
             if (!navigator.onLine || !uid) return;
@@ -3765,8 +3958,8 @@
                 lbl_ref_number_full: "Número de Referencia COMPLETO del Pago Móvil *",
                 ph_ref_full: "Ingresa todos los dígitos (Ej. 001234567890)",
                 hint_ref_full: "Coloca el número completo del comprobante (no solo los últimos 4 dígitos).",
-                invite_earn_title: "🎁 Invita a otro negocio y gana 50% dto.",
-                btn_copy_invite: "📋 Copiar Link",
+                invite_earn_title: "🔒 Programa de Referidos y Descuentos",
+                btn_copy_invite: "🔒 Próximamente",
                 dyn_invite_copied: "Enlace de invitación copiado. Cuando ese negocio pague su primer mes, recibirás 50% de descuento en tu siguiente mes.",
                 dyn_bank_phone_req: "Selecciona el banco de origen, escribe el teléfono pagador y el número de referencia completo (mínimo 6 dígitos).",
                 dyn_disc_applied: "50% dto. aplicado",
@@ -4276,8 +4469,8 @@
                 lbl_ref_number_full: "FULL Pago Móvil Reference Number *",
                 ph_ref_full: "Enter all digits (e.g. 001234567890)",
                 hint_ref_full: "Enter the full receipt number (not just the last 4 digits).",
-                invite_earn_title: "🎁 Invite a business & earn 50% off",
-                btn_copy_invite: "📋 Copy Link",
+                invite_earn_title: "🔒 Referral & Discount Program",
+                btn_copy_invite: "🔒 Coming Soon",
                 dyn_invite_copied: "Invite link copied! When that business pays its first month, you'll get 50% off your next month.",
                 dyn_bank_phone_req: "Select the origin bank, enter the payer phone number, and the full reference number (at least 6 digits).",
                 dyn_disc_applied: "50% off applied",
@@ -4787,8 +4980,8 @@
                 lbl_ref_number_full: "Número de Referência COMPLETO do Pago Móvil *",
                 ph_ref_full: "Digite todos os dígitos (Ex. 001234567890)",
                 hint_ref_full: "Informe o número completo do comprovante (não apenas os últimos 4 dígitos).",
-                invite_earn_title: "🎁 Indique outro negócio e ganhe 50% off",
-                btn_copy_invite: "📋 Copiar Link",
+                invite_earn_title: "🔒 Programa de Indicações e Descontos",
+                btn_copy_invite: "🔒 Em breve",
                 dyn_invite_copied: "Link de convite copiado! Quando esse negócio pagar o primeiro mês, você ganha 50% de desconto no mês seguinte.",
                 dyn_bank_phone_req: "Selecione o banco de origem, informe o telefone pagador e o número de referência completo (mínimo 6 dígitos).",
                 dyn_disc_applied: "50% off aplicado",
@@ -8043,7 +8236,7 @@
                 }
                 const imgValida = typeof window.esImagenDataUrlValida === 'function' && window.esImagenDataUrlValida(imgSrc);
                 const thumb = imgValida
-                    ? `<img id="inv-img-${p.id}" src="${imgSrc}" alt="${p.nombre}" loading="lazy" class="w-12 h-12 rounded-xl object-cover border shrink-0">`
+                    ? `<img decoding="async" id="inv-img-${p.id}" src="${imgSrc}" alt="${p.nombre}" loading="lazy" class="w-12 h-12 rounded-xl object-cover border shrink-0">`
                     : `<div id="inv-thumb-${p.id}" class="w-12 h-12 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center text-lg font-black shrink-0">📦</div>`;
                 if (!imgValida && p.imagenDocId && typeof window.cargarImagenProductoSubNube === 'function') {
                     window.cargarImagenProductoSubNube(st.storeId, p.id).then(loaded => {
@@ -8051,7 +8244,7 @@
                             p.imagen = loaded;
                             const boxEl = document.getElementById(`inv-thumb-${p.id}`);
                             if (boxEl) {
-                                boxEl.outerHTML = `<img id="inv-img-${p.id}" src="${loaded}" alt="${p.nombre}" class="w-12 h-12 rounded-xl object-cover border shrink-0">`;
+                                boxEl.outerHTML = `<img decoding="async" id="inv-img-${p.id}" src="${loaded}" alt="${p.nombre}" class="w-12 h-12 rounded-xl object-cover border shrink-0">`;
                             }
                         }
                     });
@@ -9610,7 +9803,7 @@
             const encoded = encodeURIComponent(payload);
             const qrUrl = `https://quickchart.io/qr?size=210&text=${encoded}`;
             document.getElementById('qr-image-box').innerHTML =
-                `<img src="${qrUrl}" alt="QR Vinculación" class="w-48 h-48 rounded-xl border bg-white p-2 shadow-sm" onerror="this.style.display='none'">`;
+                `<img decoding="async" src="${qrUrl}" alt="QR Vinculación" class="w-48 h-48 rounded-xl border bg-white p-2 shadow-sm" onerror="this.style.display='none'">`;
             document.getElementById('qr-text-code').innerText = payload;
 
             const cfg = obtenerConfigPlanNegocio(st);
@@ -9853,16 +10046,23 @@
         }
 
         function copiarLinkInvitacion() {
-            const st = obtenerTiendaActiva();
-            if (!st) return;
-            const dict = I18N[currentLang] || I18N.es;
-            const baseUrl = window.location.origin + window.location.pathname;
-            const link = `${baseUrl}?ref=${encodeURIComponent(st.storeId)}`;
-            navigator.clipboard.writeText(link).then(() => {
-                mostrarAviso(dict.dyn_invite_copied || 'Enlace de invitación copiado.', 'Invitación');
-            }).catch(() => {
-                mostrarAviso(`${link}`, 'Link');
-            });
+            const lang = (typeof appLang !== 'undefined' && appLang) ? appLang : 'es';
+            if (lang === 'en') {
+                return mostrarAviso(
+                    'We are finalizing our referral and benefits program so it works seamlessly. This feature will be available soon in Gestor Pro.',
+                    'Coming Soon'
+                );
+            }
+            if (lang === 'pt') {
+                return mostrarAviso(
+                    'Estamos preparando nosso programa de indicações e benefícios para oferecer a melhor experiência. Em breve estará disponível no Gestor Pro.',
+                    'Em breve'
+                );
+            }
+            return mostrarAviso(
+                'Estamos preparando nuestro programa de referidos y beneficios para que funcione de la mejor manera. Muy pronto estará disponible en Gestor Pro.',
+                'Próximamente'
+            );
         }
 
         function actualizarResumenPlanSuscripcion() {
@@ -12798,7 +12998,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             const qrBox = document.getElementById('cat-qr-box');
             if (qrBox) {
                 const qrUrl = `https://quickchart.io/qr?size=210&text=${encodeURIComponent(url)}`;
-                qrBox.innerHTML = `<img src="${qrUrl}" alt="QR Catálogo" class="w-44 h-44 rounded-xl border bg-white p-2 shadow-sm" onerror="this.style.display='none'">`;
+                qrBox.innerHTML = `<img decoding="async" src="${qrUrl}" alt="QR Catálogo" class="w-44 h-44 rounded-xl border bg-white p-2 shadow-sm" onerror="this.style.display='none'">`;
             }
 
             renderPedidosCatalogo();
@@ -12842,6 +13042,796 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 irPasoAuth('welcome');
             }
         })();
+    </script>
+
+    <!-- ==================== LÓGICA ESCÁNER DE FACTURAS CON IA ==================== -->
+    <script>
+        // Pega aquí la URL de tu función serverless de Vercel una vez desplegada:
+        // Ejemplo: window.GP_INVOICE_API_URL = 'https://tu-proyecto.vercel.app/api/escanear-factura';
+        window.GP_INVOICE_API_URL = 'https://gestor-pro-api-mauve.vercel.app/api/escanear-factura';
+
+        const GP_CUOTA_FACTURAS_POR_PLAN = {
+            plan1: 15,
+            plan2: 60,
+            plan3: 150
+        };
+
+        const gpFacturaIAState = {
+            imageDataUrl: '',
+            imageMeta: '',
+            items: [],
+            esDemo: false,
+            usoActual: 0,
+            limiteMes: 15
+        };
+
+        function gpObtenerMesActualClave() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function gpObtenerLimiteFacturasIA(st) {
+            try {
+                const cfg = (typeof obtenerConfigPlanNegocio === 'function') ? obtenerConfigPlanNegocio(st) : { planId: 'plan1' };
+                return GP_CUOTA_FACTURAS_POR_PLAN[cfg.planId] || 15;
+            } catch {
+                return 15;
+            }
+        }
+
+        function gpClaveLocalUsoIA(storeId, monthKey) {
+            return `gp_ai_invoice_usage_${storeId || 'local'}_${monthKey}`;
+        }
+
+        function gpLeerUsoLocalIA(storeId, monthKey) {
+            try {
+                return Math.max(0, parseInt(localStorage.getItem(gpClaveLocalUsoIA(storeId, monthKey)) || '0', 10) || 0);
+            } catch {
+                return 0;
+            }
+        }
+
+        function gpGuardarUsoLocalIA(storeId, monthKey, count) {
+            try {
+                localStorage.setItem(gpClaveLocalUsoIA(storeId, monthKey), String(Math.max(0, count)));
+            } catch {}
+        }
+
+        function gpActualizarBadgesCuotaFacturaIA() {
+            const limite = gpFacturaIAState.limiteMes || 15;
+            const restantes = Math.max(0, limite - (gpFacturaIAState.usoActual || 0));
+            const bInv = document.getElementById('badge-cuota-facturas-inv');
+            if (bInv) bInv.textContent = `${restantes}/${limite}`;
+            const pill = document.getElementById('fact-ia-cuota-pill');
+            if (pill) pill.textContent = `${restantes}/${limite} restantes`;
+        }
+
+        async function gpRefrescarCuotaFacturaIA() {
+            const st = obtenerTiendaActiva();
+            const limite = gpObtenerLimiteFacturasIA(st);
+            gpFacturaIAState.limiteMes = limite;
+            const monthKey = gpObtenerMesActualClave();
+            const storeId = (st && st.storeId) || '';
+            let uso = gpLeerUsoLocalIA(storeId, monthKey);
+            if (storeId && typeof window.obtenerUsoFacturasIANube === 'function') {
+                const res = await window.obtenerUsoFacturasIANube(storeId, monthKey);
+                if (res && res.ok) {
+                    uso = res.count;
+                    gpGuardarUsoLocalIA(storeId, monthKey, uso);
+                }
+            }
+            gpFacturaIAState.usoActual = uso;
+            gpActualizarBadgesCuotaFacturaIA();
+        }
+
+        function gpMostrarPasoFacturaIA(paso) {
+            const up = document.getElementById('fact-ia-step-upload');
+            const ld = document.getElementById('fact-ia-step-loading');
+            const rv = document.getElementById('fact-ia-step-review');
+            const ft = document.getElementById('fact-ia-footer-review');
+            if (up) up.classList.toggle('hidden', paso !== 'upload');
+            if (ld) ld.classList.toggle('hidden', paso !== 'loading');
+            if (rv) rv.classList.toggle('hidden', paso !== 'review');
+            if (ft) ft.classList.toggle('hidden', paso !== 'review');
+        }
+
+        window.abrirEscanerFacturaIA = async function() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (typeof verificarBloqueoNegocioActivo === 'function' && verificarBloqueoNegocioActivo()) return;
+            if (typeof verificarBloqueoPorHorarioOCierre === 'function' && verificarBloqueoPorHorarioOCierre()) return;
+
+            if (typeof obtenerPermisosEfectivosUsuario === 'function') {
+                const perms = obtenerPermisosEfectivosUsuario(st);
+                if (typeof deviceSession !== 'undefined' && deviceSession.role !== 'dueno' && !perms.inventario) {
+                    return mostrarAviso('No tienes permiso para modificar el inventario.', 'Acceso Restringido');
+                }
+            }
+
+            const modal = document.getElementById('modal-escaner-factura');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+
+            reiniciarEscanerFacturaIA();
+            await gpRefrescarCuotaFacturaIA();
+        };
+
+        window.cerrarEscanerFacturaIA = function() {
+            const modal = document.getElementById('modal-escaner-factura');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.reiniciarEscanerFacturaIA = function() {
+            gpFacturaIAState.imageDataUrl = '';
+            gpFacturaIAState.imageMeta = '';
+            gpFacturaIAState.items = [];
+            gpFacturaIAState.esDemo = false;
+            const prevWrap = document.getElementById('fact-ia-preview-wrap');
+            if (prevWrap) prevWrap.classList.add('hidden');
+            const c1 = document.getElementById('fact-ia-input-cam');
+            const c2 = document.getElementById('fact-ia-input-gal');
+            if (c1) c1.value = '';
+            if (c2) c2.value = '';
+            gpMostrarPasoFacturaIA('upload');
+        };
+
+        function gpComprimirImagenFactura(file, maxDim = 1400, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('El archivo no es una imagen válida.'));
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+                        resolve({ dataUrl, width: w, height: h, approxKb });
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.onSeleccionarFotoFacturaIA = async function(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            try {
+                const comp = await gpComprimirImagenFactura(file, 1400, 0.78);
+                gpFacturaIAState.imageDataUrl = comp.dataUrl;
+                gpFacturaIAState.imageMeta = `${comp.width}×${comp.height}px · ~${comp.approxKb} KB`;
+                const imgEl = document.getElementById('fact-ia-preview-img');
+                const metaEl = document.getElementById('fact-ia-preview-meta');
+                const wrap = document.getElementById('fact-ia-preview-wrap');
+                if (imgEl) imgEl.src = comp.dataUrl;
+                if (metaEl) metaEl.textContent = `Optimizada: ${gpFacturaIAState.imageMeta}`;
+                if (wrap) wrap.classList.remove('hidden');
+            } catch (err) {
+                mostrarAviso(err.message || 'No se pudo procesar la imagen.', 'Error de Imagen');
+            }
+        };
+
+        window.analizarFacturaIA = async function() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (!gpFacturaIAState.imageDataUrl) {
+                return mostrarAviso('Primero toma una foto o selecciona la imagen de la factura.', 'Falta Imagen');
+            }
+
+            const apiUrl = (window.GP_INVOICE_API_URL || '').trim();
+            if (!apiUrl) {
+                return mostrarAviso(
+                    'No se encontró la URL del servidor de IA. Verifica la configuración e intenta de nuevo.',
+                    'Servidor no configurado'
+                );
+            }
+
+            await gpRefrescarCuotaFacturaIA();
+            if (gpFacturaIAState.usoActual >= gpFacturaIAState.limiteMes) {
+                return mostrarAviso(
+                    `Ya usaste tus ${gpFacturaIAState.limiteMes} facturas con IA de este mes. Sube de plan para ampliar tu cupo mensual.`,
+                    'Cuota Mensual Alcanzada'
+                );
+            }
+
+            gpMostrarPasoFacturaIA('loading');
+            try {
+                const tasa = obtenerTasaActual(st);
+                const resp = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        imageDataUrl: gpFacturaIAState.imageDataUrl,
+                        tasaBcv: tasa
+                    })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || !data.ok) {
+                    gpMostrarPasoFacturaIA('upload');
+                    return mostrarAviso(data.error || 'No se pudo analizar la factura. Intenta con una foto más clara.', 'Error de Lectura');
+                }
+
+                // Incrementar cuota solo tras análisis exitoso
+                const monthKey = gpObtenerMesActualClave();
+                const storeId = (st && st.storeId) || '';
+                if (storeId && typeof window.incrementarUsoFacturasIANube === 'function') {
+                    const inc = await window.incrementarUsoFacturasIANube(storeId, monthKey);
+                    if (inc && inc.ok) {
+                        gpFacturaIAState.usoActual = inc.count;
+                        gpGuardarUsoLocalIA(storeId, monthKey, inc.count);
+                    } else if (inc && inc.reason === 'limit_or_denied') {
+                        gpMostrarPasoFacturaIA('upload');
+                        return mostrarAviso('Alcanzaste el límite mensual de facturas IA permitido para tu plan.', 'Cuota Alcanzada');
+                    } else {
+                        gpFacturaIAState.usoActual += 1;
+                        gpGuardarUsoLocalIA(storeId, monthKey, gpFacturaIAState.usoActual);
+                    }
+                } else {
+                    gpFacturaIAState.usoActual += 1;
+                    gpGuardarUsoLocalIA(storeId, monthKey, gpFacturaIAState.usoActual);
+                }
+                gpActualizarBadgesCuotaFacturaIA();
+
+                gpFacturaIAState.esDemo = false;
+                gpCargarDatosRevisionFacturaIA(data);
+            } catch (err) {
+                gpMostrarPasoFacturaIA('upload');
+                mostrarAviso('No se pudo conectar con el servidor de IA. Revisa tu conexión e intenta de nuevo.', 'Sin Conexión');
+            }
+        };
+
+        function gpBuscarDuplicadoInventarioIA(st, nombre) {
+            if (!st || !Array.isArray(st.inventario) || !nombre) return null;
+            const norm = nombre.trim().toLowerCase();
+            return st.inventario.find(p => p && p.nombre && p.nombre.trim().toLowerCase() === norm) || null;
+        }
+
+        function gpEscHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function gpCalcularDetalleLineaIA(item, tasa) {
+            const safeTasa = tasa > 0 ? tasa : 1;
+            const cant = Math.max(0, parseFloat(item.cantidad) || 0);
+            const esBulto = item.modo === 'bulto';
+            const udsBulto = esBulto ? Math.max(1, parseInt(item.unidadesPorBulto, 10) || 1) : 1;
+            const totalUnidades = esBulto ? (cant * udsBulto) : cant;
+
+            const costoRaw = Math.max(0, parseFloat(item.costo) || 0);
+            const costoLineaInputUsd = (item.monedaCosto === 'VES' ? (costoRaw / safeTasa) : costoRaw) * cant;
+
+            const aplicaIva = Boolean(item.aplicaIva && Number(item.ivaPct) > 0);
+            const ivaPct = aplicaIva ? Math.max(0, Number(item.ivaPct) || 16) : 0;
+            const factorIva = 1 + (ivaPct / 100);
+
+            let baseUsd = costoLineaInputUsd;
+            let ivaUsd = 0;
+            let totalConIvaUsd = costoLineaInputUsd;
+
+            if (aplicaIva) {
+                if (item.costoIncluyeIva) {
+                    totalConIvaUsd = costoLineaInputUsd;
+                    baseUsd = totalConIvaUsd / factorIva;
+                    ivaUsd = totalConIvaUsd - baseUsd;
+                } else {
+                    baseUsd = costoLineaInputUsd;
+                    ivaUsd = baseUsd * (ivaPct / 100);
+                    totalConIvaUsd = baseUsd + ivaUsd;
+                }
+            }
+
+            const costoUnitRealUsd = totalUnidades > 0 ? (totalConIvaUsd / totalUnidades) : 0;
+            const ventaUsd = Math.max(0, parseFloat(item.precioVentaUsd) || 0);
+            const gananciaPctReal = (costoUnitRealUsd > 0 && ventaUsd > 0)
+                ? (((ventaUsd - costoUnitRealUsd) / costoUnitRealUsd) * 100)
+                : 0;
+
+            return {
+                totalUnidades,
+                aplicaIva,
+                ivaPct,
+                baseUsd,
+                ivaUsd,
+                totalConIvaUsd,
+                costoUnitRealUsd,
+                gananciaPctReal
+            };
+        }
+
+        function gpCargarDatosRevisionFacturaIA(data) {
+            const st = obtenerTiendaActiva();
+            const tasa = st ? obtenerTasaActual(st) : 1;
+
+            const provEl = document.getElementById('fact-ia-proveedor');
+            const numEl = document.getElementById('fact-ia-numero');
+            const tasaEl = document.getElementById('fact-ia-tasa-label');
+            if (provEl) provEl.value = data.proveedor || '';
+            if (numEl) numEl.value = data.numeroFactura || '';
+            if (tasaEl) tasaEl.textContent = `${tasa.toFixed(2)} Bs./USD`;
+
+            const warnEl = document.getElementById('fact-ia-warnings');
+            const warns = Array.isArray(data.advertencias) ? data.advertencias.filter(Boolean) : [];
+            if (warnEl) {
+                if (warns.length > 0) {
+                    warnEl.innerHTML = warns.map(w => `<p>• ${gpEscHtml(w)}</p>`).join('');
+                    warnEl.classList.remove('hidden');
+                } else {
+                    warnEl.innerHTML = '';
+                    warnEl.classList.add('hidden');
+                }
+            }
+
+            gpFacturaIAState.items = (Array.isArray(data.productos) ? data.productos : []).map((p, idx) => {
+                const modo = ['unidad', 'bulto', 'kg', 'lt'].includes(p.modo) ? p.modo : 'unidad';
+                const monedaCosto = p.monedaCosto === 'VES' ? 'VES' : 'USD';
+                const udsBulto = modo === 'bulto' ? (Number(p.unidadesPorBulto) > 0 ? Math.round(Number(p.unidadesPorBulto)) : '') : 1;
+                const cantidad = Math.max(0.01, Number(p.cantidad) || 1);
+                const costo = Math.max(0, Number(p.costoUnitario) || 0);
+                const aplicaIva = Boolean(p.aplicaIva && Number(p.ivaPct) > 0);
+                const ivaPct = aplicaIva ? Math.max(0, Number(p.ivaPct) || 16) : 0;
+                const costoIncluyeIva = Boolean(p.costoIncluyeIva);
+
+                const tmpItem = {
+                    cantidad,
+                    modo,
+                    unidadesPorBulto: udsBulto || 1,
+                    costo,
+                    monedaCosto,
+                    aplicaIva,
+                    ivaPct,
+                    costoIncluyeIva,
+                    precioVentaUsd: 0
+                };
+                const det = gpCalcularDetalleLineaIA(tmpItem, tasa);
+                const margenPct = 30;
+                const ventaSug = Number(p.sugerenciaPrecioVenta) > 0
+                    ? Number(p.sugerenciaPrecioVenta)
+                    : (det.costoUnitRealUsd > 0 ? Number((det.costoUnitRealUsd * (1 + margenPct / 100)).toFixed(2)) : 0);
+
+                return {
+                    id: 'FI-' + Date.now() + '-' + idx,
+                    incluir: true,
+                    nombre: (p.nombre || '').trim(),
+                    cantidad,
+                    modo,
+                    unidadesPorBulto: udsBulto,
+                    costo,
+                    monedaCosto,
+                    aplicaIva,
+                    ivaPct,
+                    costoIncluyeIva,
+                    margenPct: (det.costoUnitRealUsd > 0 && ventaSug > 0)
+                        ? Number((((ventaSug - det.costoUnitRealUsd) / det.costoUnitRealUsd) * 100).toFixed(1))
+                        : margenPct,
+                    precioVentaUsd: ventaSug
+                };
+            });
+
+            if (gpFacturaIAState.items.length === 0) {
+                agregarFilaVaciaFacturaIA(false);
+            }
+
+            gpRenderizarItemsFacturaIA();
+            gpMostrarPasoFacturaIA('review');
+        }
+
+        window.agregarFilaVaciaFacturaIA = function(rerender = true) {
+            gpFacturaIAState.items.push({
+                id: 'FI-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                incluir: true,
+                nombre: '',
+                cantidad: 1,
+                modo: 'unidad',
+                unidadesPorBulto: 1,
+                costo: 0,
+                monedaCosto: 'USD',
+                aplicaIva: false,
+                ivaPct: 0,
+                costoIncluyeIva: false,
+                margenPct: 30,
+                precioVentaUsd: 0
+            });
+            if (rerender) gpRenderizarItemsFacturaIA();
+        };
+
+        window.eliminarFilaFacturaIA = function(idx) {
+            gpFacturaIAState.items.splice(idx, 1);
+            gpRenderizarItemsFacturaIA();
+        };
+
+        window.actualizarCampoItemFacturaIA = function(idx, campo, valor) {
+            const item = gpFacturaIAState.items[idx];
+            if (!item) return;
+            const st = obtenerTiendaActiva();
+            const tasa = st ? obtenerTasaActual(st) : 1;
+
+            if (campo === 'incluir') {
+                item.incluir = Boolean(valor);
+            } else if (campo === 'costoIncluyeIva') {
+                item.costoIncluyeIva = Boolean(valor);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
+                    item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                }
+                gpRenderizarItemsFacturaIA();
+                return;
+            } else if (campo === 'ivaSelect') {
+                const pct = parseFloat(valor) || 0;
+                item.aplicaIva = pct > 0;
+                item.ivaPct = pct;
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
+                    item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                }
+                gpRenderizarItemsFacturaIA();
+                return;
+            } else if (campo === 'nombre' || campo === 'modo' || campo === 'monedaCosto') {
+                item[campo] = valor;
+                if (campo === 'modo') {
+                    if (valor === 'bulto' && (!item.unidadesPorBulto || item.unidadesPorBulto <= 1)) {
+                        item.unidadesPorBulto = '';
+                    } else if (valor !== 'bulto') {
+                        item.unidadesPorBulto = 1;
+                    }
+                }
+                if (campo === 'monedaCosto') {
+                    const det = gpCalcularDetalleLineaIA(item, tasa);
+                    if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
+                        item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    }
+                }
+                gpRenderizarItemsFacturaIA();
+                return;
+            } else if (campo === 'unidadesPorBulto') {
+                item.unidadesPorBulto = valor === '' ? '' : Math.max(1, parseInt(valor, 10) || 0);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
+                    item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                }
+                gpRenderizarItemsFacturaIA();
+                return;
+            } else if (campo === 'margenPct') {
+                item.margenPct = Math.max(0, parseFloat(valor) || 0);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.costoUnitRealUsd > 0) {
+                    item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                }
+                const ventaInput = document.getElementById(`fact-ia-venta-${idx}`);
+                if (ventaInput) ventaInput.value = item.precioVentaUsd;
+            } else if (campo === 'precioVentaUsd') {
+                item.precioVentaUsd = Math.max(0, parseFloat(valor) || 0);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.costoUnitRealUsd > 0) {
+                    item.margenPct = Number((((item.precioVentaUsd - det.costoUnitRealUsd) / det.costoUnitRealUsd) * 100).toFixed(1));
+                    const mInput = document.getElementById(`fact-ia-margen-${idx}`);
+                    if (mInput) mInput.value = item.margenPct;
+                }
+            } else {
+                item[campo] = Math.max(0, parseFloat(valor) || 0);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (campo === 'costo' && det.costoUnitRealUsd > 0 && item.margenPct > 0) {
+                    item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    const ventaInput = document.getElementById(`fact-ia-venta-${idx}`);
+                    if (ventaInput) ventaInput.value = item.precioVentaUsd;
+                }
+                const realEl = document.getElementById(`fact-ia-real-${idx}`);
+                if (realEl) {
+                    realEl.textContent = `Costo exacto/ud (c/IVA): ${typeof formatearUsd === 'function' ? formatearUsd(det.costoUnitRealUsd) : '$' + det.costoUnitRealUsd.toFixed(2)} · IVA: ${typeof formatearUsd === 'function' ? formatearUsd(det.ivaUsd) : '$' + det.ivaUsd.toFixed(2)}`;
+                }
+                const subEl = document.getElementById(`fact-ia-sub-${idx}`);
+                if (subEl) {
+                    subEl.textContent = `Total línea: ${typeof formatearUsd === 'function' ? formatearUsd(det.totalConIvaUsd) : '$' + det.totalConIvaUsd.toFixed(2)}`;
+                }
+            }
+            gpActualizarTotalesFacturaIA();
+        };
+
+        window.toggleOrigenCajaFacturaIA = function() {
+            const chk = document.getElementById('fact-ia-registrar-caja');
+            const wrap = document.getElementById('fact-ia-caja-wrap');
+            if (wrap) wrap.classList.toggle('opacity-50', !(chk && chk.checked));
+        };
+
+        function gpCalcularLineaUsd(item, tasa) {
+            return gpCalcularDetalleLineaIA(item, tasa).totalConIvaUsd;
+        }
+
+        function gpActualizarTotalesFacturaIA() {
+            const st = obtenerTiendaActiva();
+            const tasa = st ? obtenerTasaActual(st) : 1;
+            let exentoUsd = 0;
+            let baseGravadaUsd = 0;
+            let ivaTotalUsd = 0;
+            let totalUsd = 0;
+
+            gpFacturaIAState.items.forEach(item => {
+                if (!item.incluir) return;
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                if (det.aplicaIva) {
+                    baseGravadaUsd += det.baseUsd;
+                    ivaTotalUsd += det.ivaUsd;
+                } else {
+                    exentoUsd += det.baseUsd;
+                }
+                totalUsd += det.totalConIvaUsd;
+            });
+
+            const fmtU = (v) => (typeof formatearUsd === 'function') ? formatearUsd(v) : `$${v.toFixed(2)}`;
+            const elEx = document.getElementById('fact-ia-sub-exento');
+            const elBs = document.getElementById('fact-ia-sub-base');
+            const elIv = document.getElementById('fact-ia-sub-iva');
+            const totUsdEl = document.getElementById('fact-ia-total-usd');
+            const totBsEl = document.getElementById('fact-ia-total-bs');
+
+            if (elEx) elEx.textContent = fmtU(exentoUsd);
+            if (elBs) elBs.textContent = fmtU(baseGravadaUsd);
+            if (elIv) elIv.textContent = fmtU(ivaTotalUsd);
+            if (totUsdEl) totUsdEl.textContent = fmtU(totalUsd);
+            if (totBsEl) totBsEl.textContent = (typeof formatearLocal === 'function') ? formatearLocal(totalUsd, st) : `Bs. ${(totalUsd * tasa).toFixed(2)}`;
+        }
+
+        function gpRenderizarItemsFacturaIA() {
+            const cont = document.getElementById('fact-ia-items-list');
+            if (!cont) return;
+            const st = obtenerTiendaActiva();
+            const tasa = st ? obtenerTasaActual(st) : 1;
+            const fmtU = (v) => (typeof formatearUsd === 'function') ? formatearUsd(v) : `$${v.toFixed(2)}`;
+
+            if (gpFacturaIAState.items.length === 0) {
+                cont.innerHTML = '<div class="text-center text-xs text-slate-500 py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">No hay productos en la lista. Pulsa "+ Agregar fila".</div>';
+                gpActualizarTotalesFacturaIA();
+                return;
+            }
+
+            cont.innerHTML = gpFacturaIAState.items.map((item, idx) => {
+                const dup = gpBuscarDuplicadoInventarioIA(st, item.nombre);
+                const faltaBulto = item.modo === 'bulto' && (!item.unidadesPorBulto || Number(item.unidadesPorBulto) < 1);
+                const det = gpCalcularDetalleLineaIA(item, tasa);
+                const badgeDup = dup
+                    ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">Ya existe · sumar (${dup.stock || 0})</span>`
+                    : `<span class="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full">Nuevo</span>`;
+                const badgeIva = det.aplicaIva
+                    ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">Gravado IVA ${det.ivaPct}%</span>`
+                    : `<span class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full">Exento 0%</span>`;
+
+                return `
+                    <div class="border ${faltaBulto ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} rounded-xl p-3 space-y-2 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-1 min-w-0">
+                                <input type="checkbox" ${item.incluir ? 'checked' : ''} onchange="actualizarCampoItemFacturaIA(${idx}, 'incluir', this.checked)" class="w-4 h-4 accent-indigo-600 shrink-0">
+                                <input type="text" value="${gpEscHtml(item.nombre)}" placeholder="Nombre del producto" onchange="actualizarCampoItemFacturaIA(${idx}, 'nombre', this.value)" class="flex-1 min-w-0 px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-900 bg-white outline-none">
+                            </div>
+                            <button type="button" onclick="eliminarFilaFacturaIA(${idx})" class="text-red-500 hover:text-red-700 font-bold px-1.5 py-0.5 rounded-lg hover:bg-red-50 shrink-0" title="Quitar">✕</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 pl-6">
+                            <div class="flex items-center gap-1.5 flex-wrap">${badgeDup}${badgeIva}</div>
+                            <span id="fact-ia-sub-${idx}" class="text-[11px] font-extrabold text-slate-700">Total línea: ${fmtU(det.totalConIvaUsd)}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 pl-6">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500">Modo</label>
+                                <select onchange="actualizarCampoItemFacturaIA(${idx}, 'modo', this.value)" class="w-full mt-0.5 px-1.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 font-semibold outline-none">
+                                    <option value="unidad" ${item.modo === 'unidad' ? 'selected' : ''}>Unidad</option>
+                                    <option value="bulto" ${item.modo === 'bulto' ? 'selected' : ''}>Bulto / Caja</option>
+                                    <option value="kg" ${item.modo === 'kg' ? 'selected' : ''}>Kg</option>
+                                    <option value="lt" ${item.modo === 'lt' ? 'selected' : ''}>Litro</option>
+                                </select>
+                            </div>
+                            <div class="${item.modo === 'bulto' ? '' : 'opacity-40 pointer-events-none'}">
+                                <label class="block text-[10px] font-bold ${faltaBulto ? 'text-amber-700' : 'text-slate-500'}">Uds/bulto ${faltaBulto ? '*' : ''}</label>
+                                <input type="number" min="1" step="1" value="${item.modo === 'bulto' ? gpEscHtml(item.unidadesPorBulto) : 1}" placeholder="Ej: 24" onchange="actualizarCampoItemFacturaIA(${idx}, 'unidadesPorBulto', this.value)" class="w-full mt-0.5 px-2 py-1.5 border ${faltaBulto ? 'border-amber-500 bg-amber-50' : 'border-slate-300 bg-white'} rounded-lg text-slate-900 font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500">Cant. (${item.modo === 'bulto' ? 'bultos' : item.modo})</label>
+                                <input type="number" min="0.01" step="any" value="${gpEscHtml(item.cantidad)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'cantidad', this.value)" class="w-full mt-0.5 px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500">Costo/${item.modo === 'bulto' ? 'bulto' : 'ud'}</label>
+                                <div class="flex gap-1 mt-0.5">
+                                    <input type="number" min="0" step="any" value="${gpEscHtml(item.costo)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'costo', this.value)" class="w-full min-w-0 px-1.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 font-bold outline-none">
+                                    <select onchange="actualizarCampoItemFacturaIA(${idx}, 'monedaCosto', this.value)" class="px-1 py-1.5 border border-slate-300 rounded-lg bg-slate-50 text-slate-900 text-[10px] font-extrabold outline-none">
+                                        <option value="USD" ${item.monedaCosto === 'USD' ? 'selected' : ''}>USD</option>
+                                        <option value="VES" ${item.monedaCosto === 'VES' ? 'selected' : ''}>Bs.</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-amber-800">IVA</label>
+                                <select onchange="actualizarCampoItemFacturaIA(${idx}, 'ivaSelect', this.value)" class="w-full mt-0.5 px-1.5 py-1.5 border border-amber-300 rounded-lg bg-amber-50/60 text-slate-900 font-bold outline-none">
+                                    <option value="0" ${!det.aplicaIva ? 'selected' : ''}>Exento (0%)</option>
+                                    <option value="16" ${det.aplicaIva && det.ivaPct === 16 ? 'selected' : ''}>IVA 16%</option>
+                                    <option value="8" ${det.aplicaIva && det.ivaPct === 8 ? 'selected' : ''}>IVA 8%</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-emerald-700">Ganancia % / Venta $</label>
+                                <div class="flex gap-1 mt-0.5">
+                                    <input id="fact-ia-margen-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.margenPct)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'margenPct', this.value)" class="w-12 px-1 py-1.5 border border-emerald-300 rounded-lg bg-white text-slate-900 font-bold outline-none" title="% ganancia sobre costo con IVA">
+                                    <input id="fact-ia-venta-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.precioVentaUsd)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'precioVentaUsd', this.value)" class="w-full min-w-0 px-1.5 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/40 text-slate-900 font-bold outline-none" title="Precio de venta USD por unidad">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pl-6 pt-0.5">
+                            <span id="fact-ia-real-${idx}" class="text-[11px] font-bold text-indigo-700">Costo exacto/ud (c/IVA): ${fmtU(det.costoUnitRealUsd)} · IVA: ${fmtU(det.ivaUsd)}</span>
+                            ${det.aplicaIva ? `<label class="inline-flex items-center gap-1 text-[10px] text-slate-600 cursor-pointer"><input type="checkbox" ${item.costoIncluyeIva ? 'checked' : ''} onchange="actualizarCampoItemFacturaIA(${idx}, 'costoIncluyeIva', this.checked)" class="accent-amber-600"> Costo ya incluye IVA</label>` : ''}
+                        </div>
+                        ${faltaBulto ? '<p class="pl-6 text-[10px] font-bold text-amber-800">⚠️ Indica cuántas unidades trae este bulto/caja antes de guardar.</p>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            gpActualizarTotalesFacturaIA();
+        }
+
+        window.guardarProductosFacturaIA = function() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            const tasa = obtenerTasaActual(st);
+            const seleccionados = gpFacturaIAState.items.filter(it => it.incluir && (it.nombre || '').trim());
+
+            if (seleccionados.length === 0) {
+                return mostrarAviso('Selecciona al menos un producto con nombre válido para guardar.', 'Sin Productos');
+            }
+
+            const falta = seleccionados.find(it => it.modo === 'bulto' && (!it.unidadesPorBulto || Number(it.unidadesPorBulto) < 1));
+            if (falta) {
+                gpRenderizarItemsFacturaIA();
+                return mostrarAviso(`Indica cuántas unidades trae el bulto de "${falta.nombre}".`, 'Dato Faltante');
+            }
+
+            const proveedor = (document.getElementById('fact-ia-proveedor') && document.getElementById('fact-ia-proveedor').value.trim()) || '';
+            const numFactura = (document.getElementById('fact-ia-numero') && document.getElementById('fact-ia-numero').value.trim()) || '';
+            const registrarCaja = Boolean(document.getElementById('fact-ia-registrar-caja') && document.getElementById('fact-ia-registrar-caja').checked);
+            const origenPago = (document.getElementById('fact-ia-origen-pago') && document.getElementById('fact-ia-origen-pago').value) || 'efectivo_local';
+
+            if (registrarCaja && origenPago === 'fiado_proveedor' && !proveedor) {
+                return mostrarAviso('Para registrar la factura como fiada a proveedor, escribe el nombre del proveedor.', 'Proveedor Requerido');
+            }
+
+            let totalCompraUsd = 0;
+            let totalIvaUsd = 0;
+            seleccionados.forEach(it => {
+                const det = gpCalcularDetalleLineaIA(it, tasa);
+                totalCompraUsd += det.totalConIvaUsd;
+                totalIvaUsd += det.ivaUsd;
+            });
+
+            if (registrarCaja && totalCompraUsd > 0) {
+                if (!st.finanzas) st.finanzas = [];
+                if (origenPago === 'fiado_proveedor') {
+                    if (!st.deudasProveedores) st.deudasProveedores = [];
+                    st.deudasProveedores.unshift({
+                        id: 'PROV-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
+                        proveedor: proveedor,
+                        telefono: '',
+                        producto: `Factura ${numFactura ? '#' + numFactura + ' · ' : ''}${seleccionados.length} producto(s) (IVA incl. $${totalIvaUsd.toFixed(2)})`,
+                        montoTotalUsd: totalCompraUsd,
+                        pendienteUsd: totalCompraUsd,
+                        fechaPago: '',
+                        fecha: Date.now(),
+                        abonos: []
+                    });
+                } else {
+                    if (typeof obtenerSaldoCuentaUsd === 'function') {
+                        const disp = obtenerSaldoCuentaUsd(st, origenPago);
+                        if (totalCompraUsd > disp + 0.0001) {
+                            return mostrarAviso(
+                                `Saldo insuficiente en la cuenta seleccionada (${formatearUsd(disp)} disponibles vs ${formatearUsd(totalCompraUsd)} requeridos). Desmarca "Registrar gasto en Caja" o elige otra cuenta / Fiado con Proveedor.`,
+                                'Saldo Insuficiente'
+                            );
+                        }
+                    }
+                    ajustarSaldoCuentaUsd(st, origenPago, -totalCompraUsd);
+                    st.finanzas.unshift({
+                        id: 'FIN-' + Date.now(),
+                        tipo: 'compra_stock',
+                        cuenta: origenPago,
+                        montoUsd: totalCompraUsd,
+                        descripcion: `Factura IA ${numFactura ? '#' + numFactura + ' ' : ''}(${seleccionados.length} prod. · IVA $${totalIvaUsd.toFixed(2)})${proveedor ? ' - ' + proveedor : ''}`,
+                        fecha: Date.now()
+                    });
+                }
+            }
+
+            if (!Array.isArray(st.inventario)) st.inventario = [];
+            let nuevos = 0;
+            let actualizados = 0;
+
+            seleccionados.forEach((it, idx) => {
+                const nombre = it.nombre.trim();
+                const esBulto = it.modo === 'bulto';
+                const udsBulto = esBulto ? Math.max(1, parseInt(it.unidadesPorBulto, 10) || 1) : 1;
+                const det = gpCalcularDetalleLineaIA(it, tasa);
+                const stockRed = (typeof redondearCantidad === 'function') ? redondearCantidad(det.totalUnidades) : det.totalUnidades;
+                const costoLineaUsd = det.totalConIvaUsd; // incluye IVA exacto
+                const costoUnitUsd = det.costoUnitRealUsd; // costo unitario real con IVA
+                const ventaUsd = Math.max(0, parseFloat(it.precioVentaUsd) || 0);
+                const unidadVenta = (it.modo === 'kg' || it.modo === 'lt') ? it.modo : 'unidad';
+
+                const existente = gpBuscarDuplicadoInventarioIA(st, nombre);
+                if (existente) {
+                    const stockAnt = (typeof redondearCantidad === 'function') ? (redondearCantidad(existente.stock) || 0) : (parseFloat(existente.stock) || 0);
+                    const valAnt = (parseFloat(existente.precioCompraUsd) || 0) * stockAnt;
+                    const nuevoStock = (typeof redondearCantidad === 'function') ? redondearCantidad(stockAnt + stockRed) : (stockAnt + stockRed);
+                    existente.stock = nuevoStock;
+                    if (nuevoStock > 0) existente.precioCompraUsd = (valAnt + costoLineaUsd) / nuevoStock;
+                    if (ventaUsd > 0) existente.precioVentaUsd = ventaUsd;
+                    if (esBulto && udsBulto > 1) existente.unidadesPorBulto = udsBulto;
+                    if (proveedor) existente.proveedor = proveedor;
+                    existente.aplicaIva = det.aplicaIva;
+                    existente.ivaPct = det.ivaPct;
+                    existente.origenUltimoPago = registrarCaja ? origenPago : (existente.origenUltimoPago || '');
+                    actualizados++;
+                } else {
+                    st.inventario.unshift({
+                        id: 'PROD-' + Date.now() + '-' + idx + Math.random().toString(36).substring(2, 4).toUpperCase(),
+                        barcode: '',
+                        nombre,
+                        unidadVenta,
+                        precioCompraUsd: costoUnitUsd,
+                        precioVentaUsd: ventaUsd,
+                        precioAnteriorUsd: 0,
+                        precioMayorUsd: 0,
+                        minimoMayor: 0,
+                        unidadesPorBulto: esBulto ? udsBulto : 1,
+                        categoria: '',
+                        favoritoPos: false,
+                        mostrarEnCatalogo: false,
+                        stock: stockRed,
+                        caducidad: '',
+                        proveedor,
+                        provTel: '',
+                        imagen: '',
+                        aplicaIva: det.aplicaIva,
+                        ivaPct: det.ivaPct,
+                        origenPago: registrarCaja ? origenPago : 'externo',
+                        creadoEn: Date.now()
+                    });
+                    nuevos++;
+                }
+            });
+
+            guardarTodo({ syncCloud: true, syncUser: false });
+            cerrarEscanerFacturaIA();
+            mostrarAviso(
+                `Factura procesada: ${nuevos} nuevo(s), ${actualizados} actualizado(s). Costo total exacto: ${formatearUsd(totalCompraUsd)} (IVA: ${formatearUsd(totalIvaUsd)}).`,
+                'Inventario Actualizado'
+            );
+        };
+
+        // Inicializar badge al cargar la app
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                if (typeof gpRefrescarCuotaFacturaIA === 'function') gpRefrescarCuotaFacturaIA();
+            }, 1200);
+        });
     </script>
 </body>
 </html>
