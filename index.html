@@ -423,7 +423,7 @@
 
     <!-- ==================== MODAL EDITAR PRODUCTO ==================== -->
     <div id="modal-editar-producto" class="fixed inset-0 bg-slate-900/70 z-[75] flex items-center justify-center p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 space-y-3 my-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl border border-slate-100 space-y-3 my-auto">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 data-i18n="edit_prod_title" class="text-sm font-extrabold text-slate-900">✏️ Editar Producto</h3>
                 <button type="button" onclick="cerrarModalEditarProducto()" class="text-slate-500 font-bold px-2">✕</button>
@@ -433,7 +433,10 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label data-i18n="lbl_barcode" class="block text-[11px] font-bold text-slate-600 mb-1">Código de Barras</label>
-                        <input type="text" id="edit-prod-barcode" class="w-full p-2 text-xs border rounded-xl font-mono">
+                        <div class="flex gap-1">
+                            <input type="text" id="edit-prod-barcode" class="w-full min-w-0 p-2 text-xs border rounded-xl font-mono" placeholder="Opcional">
+                            <button type="button" onclick="abrirEscanerQR('barcode-edit')" class="px-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold shrink-0 hover:bg-slate-800" title="Escanear código de barras">📷</button>
+                        </div>
                     </div>
                     <div>
                         <label data-i18n="lbl_name_req" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre *</label>
@@ -510,6 +513,23 @@
                 <div class="bg-rose-50/80 p-2.5 rounded-xl border border-rose-200">
                     <label for="edit-prod-precio-anterior" data-i18n="lbl_prev_price_offer" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)</label>
                     <input type="number" step="0.01" min="0" id="edit-prod-precio-anterior" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <p data-i18n="lbl_prod_photo" class="text-[11px] font-bold text-slate-700">🖼️ Imagen del Producto (Opcional)</p>
+                    <div class="flex gap-2">
+                        <label class="flex-1 bg-blue-600 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
+                            <span data-i18n="btn_take_photo">📸 Tomar Foto</span>
+                            <input id="edit-prod-img-camera" type="file" accept="image/*" capture="environment" onchange="procesarImagenProductoEditar(event)" class="hidden">
+                        </label>
+                        <label class="flex-1 bg-slate-800 text-white text-center py-2 rounded-xl text-xs font-bold cursor-pointer">
+                            <span data-i18n="btn_gallery">🖼️ Galería</span>
+                            <input id="edit-prod-img-gallery" type="file" accept="image/*" onchange="procesarImagenProductoEditar(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="edit-prod-img-preview-box" class="hidden flex items-center gap-3 pt-1">
+                        <img decoding="async" id="edit-prod-img-preview" src="" class="w-14 h-14 object-cover rounded-xl border">
+                        <button type="button" onclick="limpiarImagenProductoEditar()" data-i18n="btn_remove_photo" class="text-xs text-red-600 font-bold">✕ Quitar imagen</button>
+                    </div>
                 </div>
                 <label class="flex items-center justify-between gap-2 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200 text-xs font-bold text-emerald-950 cursor-pointer">
                     <span data-i18n="cat_show_in_catalog">🌐 Mostrar en Catálogo Digital (WhatsApp)</span>
@@ -945,7 +965,7 @@
     </div>
 
     <!-- ==================== MODAL ESCÁNER QR / CÓDIGO DE BARRAS ==================== -->
-    <div id="modal-escaner" class="fixed inset-0 bg-slate-900/90 z-[70] flex flex-col items-center justify-center p-4 hidden">
+    <div id="modal-escaner" class="fixed inset-0 bg-slate-900/90 z-[90] flex flex-col items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl">
             <div class="flex justify-between items-center">
                 <h3 data-i18n="scanner_title" class="text-sm font-bold text-slate-800">📷 Escáner de Cámara</h3>
@@ -962,7 +982,7 @@
             <!-- Header -->
             <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
-                    <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+                    <h3 id="fact-ia-titulo" class="text-sm font-extrabold flex items-center gap-1.5">
                         <span>📄</span>
                         <span>Escáner de Facturas con IA</span>
                     </h3>
@@ -1094,7 +1114,7 @@
 
             <!-- Footer -->
             <div id="fact-ia-footer-review" class="hidden border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <button type="button" onclick="reiniciarEscanerFacturaIA()" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <button id="fact-ia-btn-volver" type="button" onclick="reiniciarEscanerFacturaIA()" class="text-xs font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300 bg-white">
                     ← Escanear otra
                 </button>
                 <div class="flex items-center gap-2">
@@ -1449,6 +1469,10 @@
                 <div class="flex flex-wrap justify-between items-center gap-2">
                     <h2 data-i18n="reg_prod_title" class="text-sm font-extrabold text-slate-800">📦 Registrar Producto</h2>
                     <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="abrirCargaMultipleManual()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <span>➕</span>
+                            <span>Agregar Varios</span>
+                        </button>
                         <button type="button" onclick="abrirEscanerFacturaIA()" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
                             <span>📄</span>
                             <span>Escanear Factura</span>
@@ -1502,6 +1526,7 @@
                                 <option value="efectivo_usd" data-i18n="pm_usd">💲 Efectivo en Dólares (USD)</option>
                                 <option value="banco" data-i18n="lbl_bank">🏦 Cuenta de Banco</option>
                             </select>
+                        </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">📅 Fecha Límite de Pago al Proveedor (Opcional)</label>
                             <input type="date" id="prod-prov-fecha-pago" class="w-full p-2 text-xs border rounded-xl bg-white font-bold">
@@ -5879,6 +5904,8 @@
             return `${dias}d ${pad(horas)}h ${pad(mins)}m ${pad(segs)}s`;
         }
 
+        let usuarioEnPantallaPagoBloqueado = false;
+
         function actualizarConteoRegresivoUI() {
             const st = obtenerTiendaActiva();
             if (!st) return;
@@ -5888,7 +5915,7 @@
             const elSub = document.getElementById('sub-countdown-bloqueo');
             if (elHome) elHome.innerText = texto;
             if (elSub) elSub.innerText = texto;
-            if (ref.msRestantes <= 0) {
+            if (ref.msRestantes <= 0 && !usuarioEnPantallaPagoBloqueado) {
                 verificarBloqueoNegocioActivo();
             }
         }
@@ -5958,12 +5985,31 @@
                     btn.classList.remove('hidden');
                 }
             });
+            ['inicio', 'inventario', 'ventas', 'caja', 'ajustes'].forEach((id) => {
+                const topBtn = document.getElementById('top-nav-' + id);
+                if (topBtn) topBtn.classList.toggle('hidden', !habilitado);
+                const mBtn = document.getElementById('mnav-' + id);
+                if (mBtn) mBtn.classList.toggle('hidden', !habilitado);
+            });
             if (habilitado && typeof aplicarPermisosRolUI === 'function') {
                 aplicarPermisosRolUI();
             }
         }
 
         function mostrarSoloSeccionSuscripcion() {
+            const authScreen = document.getElementById('auth-screen');
+            const appHeader = document.getElementById('app-header');
+            const appMain = document.getElementById('app-main');
+            const mbn = document.getElementById('mobile-bottom-nav');
+            if (authScreen) authScreen.classList.add('hidden');
+            if (appHeader) appHeader.classList.remove('hidden');
+            if (appMain) appMain.classList.remove('hidden');
+            if (mbn) mbn.classList.remove('hidden');
+
+            if (typeof toggleMenuLateral === 'function') {
+                try { toggleMenuLateral(false); } catch (_) {}
+            }
+
             document.querySelectorAll('.app-section').forEach((sec) => {
                 if (sec.id !== 'sec-suscripcion') sec.classList.add('hidden');
             });
@@ -5981,6 +6027,11 @@
             }
             if (typeof renderSuscripcion === 'function') {
                 renderSuscripcion();
+            }
+            try {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (_) {
+                window.scrollTo(0, 0);
             }
         }
 
@@ -6014,16 +6065,24 @@
                             `Cuenta inhabilitada por administración.${motivoExtra} Fecha de ingreso: ${new Date(Number(st.createdAt || Date.now())).toLocaleDateString()} • Bloqueo: ${refFechas.vencStr}.`;
                     }
                 }
-                mostrarSoloSeccionSuscripcion();
-                if (modal) modal.classList.remove('hidden');
+                const secSus = document.getElementById('sec-suscripcion');
+                const yaEnSuscripcion = usuarioEnPantallaPagoBloqueado && secSus && !secSus.classList.contains('hidden');
+                if (!yaEnSuscripcion) {
+                    mostrarSoloSeccionSuscripcion();
+                    if (modal) modal.classList.remove('hidden');
+                } else {
+                    if (modal) modal.classList.add('hidden');
+                }
                 return true;
             }
+            usuarioEnPantallaPagoBloqueado = false;
             if (modal) modal.classList.add('hidden');
             verificarBloqueoPorHorarioOCierre();
             return false;
         }
 
         function irASuscripcionDesdeBloqueo() {
+            usuarioEnPantallaPagoBloqueado = true;
             const modal = document.getElementById('modal-bloqueo-negocio');
             if (modal) modal.classList.add('hidden');
             mostrarSoloSeccionSuscripcion();
@@ -7167,6 +7226,7 @@
         }
 
         async function cerrarSesion() {
+            usuarioEnPantallaPagoBloqueado = false;
             document.getElementById('modal-bloqueo-negocio').classList.add('hidden');
             document.getElementById('modal-negocio-cerrado-horario').classList.add('hidden');
             if (typeof window.detenerListenersNube === 'function') {
@@ -7345,7 +7405,10 @@
             const perms = obtenerPermisosEfectivosUsuario(st);
             const role = deviceSession.role || 'dueno';
 
-            if (verificarBloqueoNegocioActivo() && secId !== 'suscripcion') {
+            if (verificarBloqueoNegocioActivo()) {
+                usuarioEnPantallaPagoBloqueado = true;
+                const modalBloq = document.getElementById('modal-bloqueo-negocio');
+                if (modalBloq) modalBloq.classList.add('hidden');
                 return mostrarSoloSeccionSuscripcion();
             }
 
@@ -7549,34 +7612,73 @@
         }
 
         let imagenProductoTemporal = '';
+        let imagenProductoEditarTemporal = '';
+
+        function comprimirImagenProductoFile(file, maxW = 320, quality = 0.65) {
+            return new Promise((resolve, reject) => {
+                if (!file) return resolve('');
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const scale = img.width > maxW ? (maxW / img.width) : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
 
         function procesarImagenProducto(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxW = 320;
-                    const scale = img.width > maxW ? (maxW / img.width) : 1;
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    imagenProductoTemporal = canvas.toDataURL('image/jpeg', 0.65);
-                    document.getElementById('prod-img-preview').src = imagenProductoTemporal;
-                    document.getElementById('prod-img-preview-box').classList.remove('hidden');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+            comprimirImagenProductoFile(file, 320, 0.65).then(dataUrl => {
+                if (!dataUrl) return;
+                imagenProductoTemporal = dataUrl;
+                document.getElementById('prod-img-preview').src = imagenProductoTemporal;
+                document.getElementById('prod-img-preview-box').classList.remove('hidden');
+            }).catch(() => {});
         }
 
         function limpiarImagenProducto() {
             imagenProductoTemporal = '';
             document.getElementById('prod-img-preview').src = '';
             document.getElementById('prod-img-preview-box').classList.add('hidden');
+        }
+
+        function procesarImagenProductoEditar(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            comprimirImagenProductoFile(file, 320, 0.65).then(dataUrl => {
+                if (!dataUrl) return;
+                imagenProductoEditarTemporal = dataUrl;
+                const imgEl = document.getElementById('edit-prod-img-preview');
+                const boxEl = document.getElementById('edit-prod-img-preview-box');
+                if (imgEl) imgEl.src = dataUrl;
+                if (boxEl) boxEl.classList.remove('hidden');
+            }).catch(() => {}).finally(() => {
+                try { event.target.value = ''; } catch (_) {}
+            });
+        }
+
+        function limpiarImagenProductoEditar() {
+            imagenProductoEditarTemporal = '__REMOVE__';
+            const imgEl = document.getElementById('edit-prod-img-preview');
+            const boxEl = document.getElementById('edit-prod-img-preview-box');
+            const camEl = document.getElementById('edit-prod-img-camera');
+            const galEl = document.getElementById('edit-prod-img-gallery');
+            if (imgEl) imgEl.src = '';
+            if (boxEl) boxEl.classList.add('hidden');
+            if (camEl) camEl.value = '';
+            if (galEl) galEl.value = '';
         }
 
         function agregarCampoGastoExtra() {
@@ -8311,6 +8413,41 @@
             if (document.getElementById('edit-prod-categoria')) document.getElementById('edit-prod-categoria').value = p.categoria || '';
             if (document.getElementById('edit-prod-precio-anterior')) document.getElementById('edit-prod-precio-anterior').value = (p.precioAnteriorUsd && p.precioAnteriorUsd > 0) ? p.precioAnteriorUsd : '';
             if (document.getElementById('edit-prod-catalogo')) document.getElementById('edit-prod-catalogo').checked = Boolean(p.mostrarEnCatalogo);
+            imagenProductoEditarTemporal = '';
+            const camEl = document.getElementById('edit-prod-img-camera');
+            const galEl = document.getElementById('edit-prod-img-gallery');
+            const previewEl = document.getElementById('edit-prod-img-preview');
+            const previewBox = document.getElementById('edit-prod-img-preview-box');
+            if (camEl) camEl.value = '';
+            if (galEl) galEl.value = '';
+            let imgActual = p.imagenUrl || p.imagen || '';
+            if (!imgActual && p.imagenDocId) {
+                try { imgActual = localStorage.getItem(`gp_pimg_${st.storeId}_${p.id}`) || ''; } catch (_) {}
+            }
+            const imgValida = typeof window.esImagenDataUrlValida === 'function' ? window.esImagenDataUrlValida(imgActual) : Boolean(imgActual);
+            if (previewEl && previewBox) {
+                if (imgValida) {
+                    previewEl.src = imgActual;
+                    previewBox.classList.remove('hidden');
+                } else {
+                    previewEl.src = '';
+                    previewBox.classList.add('hidden');
+                    if (p.imagenDocId && typeof window.cargarImagenProductoSubNube === 'function') {
+                        const prodIdActual = p.id;
+                        window.cargarImagenProductoSubNube(st.storeId, prodIdActual).then(loaded => {
+                            const idEnModal = document.getElementById('edit-prod-id')?.value;
+                            if (loaded && idEnModal === prodIdActual && imagenProductoEditarTemporal === '') {
+                                const pEl = document.getElementById('edit-prod-img-preview');
+                                const bEl = document.getElementById('edit-prod-img-preview-box');
+                                if (pEl && bEl) {
+                                    pEl.src = loaded;
+                                    bEl.classList.remove('hidden');
+                                }
+                            }
+                        });
+                    }
+                }
+            }
             document.getElementById('modal-editar-producto').classList.remove('hidden');
         }
 
@@ -8358,6 +8495,23 @@
                     p.mostrarEnCatalogo = wantsCat;
                 }
             }
+
+            if (imagenProductoEditarTemporal === '__REMOVE__') {
+                p.imagen = '';
+                delete p.imagenUrl;
+                delete p.imagenDocId;
+                delete p.imagenStorage;
+                if (typeof window.eliminarImagenProductoNube === 'function') {
+                    window.eliminarImagenProductoNube(st.storeId, p.id);
+                }
+            } else if (imagenProductoEditarTemporal && String(imagenProductoEditarTemporal).startsWith('data:image/')) {
+                p.imagen = imagenProductoEditarTemporal;
+                delete p.imagenUrl;
+                delete p.imagenDocId;
+                delete p.imagenStorage;
+                try { localStorage.setItem(`gp_pimg_${st.storeId}_${p.id}`, imagenProductoEditarTemporal); } catch (_) {}
+            }
+            imagenProductoEditarTemporal = '';
 
             cerrarModalEditarProducto();
             guardarTodo({ syncCloud: true, syncUser: false });
@@ -9857,6 +10011,26 @@
             if (qrScanMode === 'barcode-inv') {
                 document.getElementById('prod-barcode').value = limpio;
                 mostrarAviso(`Código escaneado: ${limpio}`, 'Código de Barras');
+                return;
+            }
+
+            if (qrScanMode === 'barcode-edit') {
+                const editInput = document.getElementById('edit-prod-barcode');
+                if (editInput) editInput.value = limpio;
+                mostrarAviso(`Código asignado: ${limpio}`, 'Código de Barras');
+                return;
+            }
+
+            if (qrScanMode === 'barcode-batch') {
+                const idx = typeof window.gpBarcodeBatchIdx === 'number' ? window.gpBarcodeBatchIdx : -1;
+                if (idx >= 0 && typeof gpFacturaIAState !== 'undefined' && gpFacturaIAState.items && gpFacturaIAState.items[idx]) {
+                    gpFacturaIAState.items[idx].barcode = limpio;
+                    if (typeof gpRenderizarItemsFacturaIA === 'function') {
+                        gpRenderizarItemsFacturaIA();
+                    }
+                    mostrarAviso(`Código asignado: ${limpio}`, 'Código de Barras');
+                }
+                window.gpBarcodeBatchIdx = -1;
                 return;
             }
 
@@ -13150,12 +13324,82 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 }
             }
 
+            gpFacturaIAState.modoManual = false;
+            const tit = document.getElementById('fact-ia-titulo');
+            const sub = document.getElementById('fact-ia-subtitulo');
+            const pill = document.getElementById('fact-ia-cuota-pill');
+            const btnVolver = document.getElementById('fact-ia-btn-volver');
+            if (tit) tit.innerHTML = '<span>📄</span><span>Escáner de Facturas con IA</span>';
+            if (sub) sub.textContent = 'Sube o toma foto de tu factura para cargar productos al inventario.';
+            if (pill) pill.classList.remove('hidden');
+            if (btnVolver) btnVolver.classList.remove('hidden');
+
             const modal = document.getElementById('modal-escaner-factura');
             if (!modal) return;
             modal.classList.remove('hidden');
 
             reiniciarEscanerFacturaIA();
             await gpRefrescarCuotaFacturaIA();
+        };
+
+        window.abrirCargaMultipleManual = function() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (typeof verificarBloqueoNegocioActivo === 'function' && verificarBloqueoNegocioActivo()) return;
+            if (typeof verificarBloqueoPorHorarioOCierre === 'function' && verificarBloqueoPorHorarioOCierre()) return;
+
+            if (typeof obtenerPermisosEfectivosUsuario === 'function') {
+                const perms = obtenerPermisosEfectivosUsuario(st);
+                if (typeof deviceSession !== 'undefined' && deviceSession.role !== 'dueno' && !perms.inventario) {
+                    return mostrarAviso('No tienes permiso para modificar el inventario.', 'Acceso Restringido');
+                }
+            }
+
+            gpFacturaIAState.modoManual = true;
+            gpFacturaIAState.imageDataUrl = '';
+            gpFacturaIAState.imageMeta = '';
+            gpFacturaIAState.items = [];
+            gpFacturaIAState.esDemo = false;
+
+            const tit = document.getElementById('fact-ia-titulo');
+            const sub = document.getElementById('fact-ia-subtitulo');
+            const pill = document.getElementById('fact-ia-cuota-pill');
+            const btnVolver = document.getElementById('fact-ia-btn-volver');
+            const provEl = document.getElementById('fact-ia-proveedor');
+            const numEl = document.getElementById('fact-ia-numero');
+            const warnEl = document.getElementById('fact-ia-warnings');
+            const tasaEl = document.getElementById('fact-ia-tasa-label');
+            const chkCaja = document.getElementById('fact-ia-registrar-caja');
+
+            if (tit) tit.innerHTML = '<span>📦</span><span>Agregar Varios Productos (Manual)</span>';
+            if (sub) sub.textContent = 'Agrega múltiples productos con código de barras, precio y foto en un solo paso.';
+            if (pill) pill.classList.add('hidden');
+            if (btnVolver) btnVolver.classList.add('hidden');
+            if (provEl) provEl.value = '';
+            if (numEl) numEl.value = '';
+            if (warnEl) { warnEl.innerHTML = ''; warnEl.classList.add('hidden'); }
+            const tasa = obtenerTasaActual(st);
+            if (tasaEl) tasaEl.textContent = `${tasa.toFixed(2)} Bs./USD`;
+            if (chkCaja) {
+                chkCaja.checked = false;
+                if (typeof toggleOrigenCajaFacturaIA === 'function') toggleOrigenCajaFacturaIA();
+            }
+
+            agregarFilaVaciaFacturaIA(false);
+            agregarFilaVaciaFacturaIA(false);
+
+            const modal = document.getElementById('modal-escaner-factura');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+
+            gpRenderizarItemsFacturaIA();
+            gpMostrarPasoFacturaIA('review');
+        };
+
+        window.gpBarcodeBatchIdx = -1;
+        window.escanearBarcodeItemFacturaIA = function(idx) {
+            window.gpBarcodeBatchIdx = idx;
+            abrirEscanerQR('barcode-batch');
         };
 
         window.cerrarEscanerFacturaIA = function() {
@@ -13416,6 +13660,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     id: 'FI-' + Date.now() + '-' + idx,
                     incluir: true,
                     nombre: (p.nombre || '').trim(),
+                    barcode: (p.barcode || p.codigoBarras || p.codigo || '').toString().trim(),
                     cantidad,
                     modo,
                     unidadesPorBulto: udsBulto,
@@ -13427,7 +13672,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     margenPct: (det.costoUnitRealUsd > 0 && ventaSug > 0)
                         ? Number((((ventaSug - det.costoUnitRealUsd) / det.costoUnitRealUsd) * 100).toFixed(1))
                         : margenPct,
-                    precioVentaUsd: ventaSug
+                    precioVentaUsd: ventaSug,
+                    imagen: ''
                 };
             });
 
@@ -13444,6 +13690,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 id: 'FI-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 incluir: true,
                 nombre: '',
+                barcode: '',
                 cantidad: 1,
                 modo: 'unidad',
                 unidadesPorBulto: 1,
@@ -13453,13 +13700,34 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 ivaPct: 0,
                 costoIncluyeIva: false,
                 margenPct: 30,
-                precioVentaUsd: 0
+                precioVentaUsd: 0,
+                imagen: ''
             });
             if (rerender) gpRenderizarItemsFacturaIA();
         };
 
         window.eliminarFilaFacturaIA = function(idx) {
             gpFacturaIAState.items.splice(idx, 1);
+            gpRenderizarItemsFacturaIA();
+        };
+
+        window.seleccionarFotoItemFacturaIA = function(idx, input) {
+            const item = gpFacturaIAState.items[idx];
+            const file = input && input.files && input.files[0];
+            if (!item || !file) return;
+            comprimirImagenProductoFile(file, 320, 0.65).then(dataUrl => {
+                if (!dataUrl) return;
+                item.imagen = dataUrl;
+                gpRenderizarItemsFacturaIA();
+            }).catch(() => {}).finally(() => {
+                try { if (input) input.value = ''; } catch (_) {}
+            });
+        };
+
+        window.quitarFotoItemFacturaIA = function(idx) {
+            const item = gpFacturaIAState.items[idx];
+            if (!item) return;
+            item.imagen = '';
             gpRenderizarItemsFacturaIA();
         };
 
@@ -13471,6 +13739,9 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
 
             if (campo === 'incluir') {
                 item.incluir = Boolean(valor);
+            } else if (campo === 'barcode') {
+                item.barcode = String(valor || '').trim();
+                return;
             } else if (campo === 'costoIncluyeIva') {
                 item.costoIncluyeIva = Boolean(valor);
                 const det = gpCalcularDetalleLineaIA(item, tasa);
@@ -13608,7 +13879,10 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             }
 
             cont.innerHTML = gpFacturaIAState.items.map((item, idx) => {
-                const dup = gpBuscarDuplicadoInventarioIA(st, item.nombre);
+                const bcLim = (item.barcode || '').trim().toLowerCase();
+                const dup = (bcLim && Array.isArray(st?.inventario))
+                    ? (st.inventario.find(p => p.barcode && String(p.barcode).trim().toLowerCase() === bcLim) || gpBuscarDuplicadoInventarioIA(st, item.nombre))
+                    : gpBuscarDuplicadoInventarioIA(st, item.nombre);
                 const faltaBulto = item.modo === 'bulto' && (!item.unidadesPorBulto || Number(item.unidadesPorBulto) < 1);
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 const badgeDup = dup
@@ -13682,6 +13956,26 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                             <span id="fact-ia-real-${idx}" class="text-[11px] font-bold text-indigo-700">Costo exacto/ud (c/IVA): ${fmtU(det.costoUnitRealUsd)} · IVA: ${fmtU(det.ivaUsd)}</span>
                             ${det.aplicaIva ? `<label class="inline-flex items-center gap-1 text-[10px] text-slate-600 cursor-pointer"><input type="checkbox" ${item.costoIncluyeIva ? 'checked' : ''} onchange="actualizarCampoItemFacturaIA(${idx}, 'costoIncluyeIva', this.checked)" class="accent-amber-600"> Costo ya incluye IVA</label>` : ''}
                         </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pl-6 pt-1 border-t border-slate-100">
+                            <div class="flex items-center gap-1 min-w-[155px] flex-1 max-w-[230px]">
+                                <input id="fact-ia-barcode-${idx}" type="text" value="${gpEscHtml(item.barcode || '')}" placeholder="Código de barras" oninput="actualizarCampoItemFacturaIA(${idx}, 'barcode', this.value)" class="w-full min-w-0 px-2 py-1 border border-slate-300 rounded-lg bg-white text-slate-900 text-[11px] font-mono outline-none">
+                                <button type="button" onclick="escanearBarcodeItemFacturaIA(${idx})" class="px-2 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold shrink-0 hover:bg-slate-800" title="Escanear código de barras">📷</button>
+                            </div>
+                            ${item.imagen
+                                ? `<img src="${item.imagen}" alt="Foto" class="w-9 h-9 rounded-lg object-cover border border-slate-300 shrink-0">`
+                                : `<span class="text-[10px] text-slate-500 font-semibold">Sin foto</span>`
+                            }
+                            <label class="px-2 py-1 bg-blue-600 text-white rounded-lg text-[10px] font-bold cursor-pointer hover:bg-blue-700">
+                                📸 Foto
+                                <input type="file" accept="image/*" capture="environment" onchange="seleccionarFotoItemFacturaIA(${idx}, this)" class="hidden">
+                            </label>
+                            <label class="px-2 py-1 bg-slate-800 text-white rounded-lg text-[10px] font-bold cursor-pointer hover:bg-slate-900">
+                                🖼️ Galería
+                                <input type="file" accept="image/*" onchange="seleccionarFotoItemFacturaIA(${idx}, this)" class="hidden">
+                            </label>
+                            ${item.imagen ? `<button type="button" onclick="quitarFotoItemFacturaIA(${idx})" class="text-[10px] font-bold text-red-600 hover:text-red-800">✕ Quitar</button>` : ''}
+                        </div>
                         ${faltaBulto ? '<p class="pl-6 text-[10px] font-bold text-amber-800">⚠️ Indica cuántas unidades trae este bulto/caja antes de guardar.</p>' : ''}
                     </div>
                 `;
@@ -13693,6 +13987,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
         window.guardarProductosFacturaIA = function() {
             const st = obtenerTiendaActiva();
             if (!st) return;
+            if (typeof verificarBloqueoNegocioActivo === 'function' && verificarBloqueoNegocioActivo()) return;
+            if (typeof verificarBloqueoPorHorarioOCierre === 'function' && verificarBloqueoPorHorarioOCierre()) return;
             const tasa = obtenerTasaActual(st);
             const seleccionados = gpFacturaIAState.items.filter(it => it.incluir && (it.nombre || '').trim());
 
@@ -13775,7 +14071,10 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 const ventaUsd = Math.max(0, parseFloat(it.precioVentaUsd) || 0);
                 const unidadVenta = (it.modo === 'kg' || it.modo === 'lt') ? it.modo : 'unidad';
 
-                const existente = gpBuscarDuplicadoInventarioIA(st, nombre);
+                const barcodeLim = (it.barcode || '').trim();
+                const existente = (barcodeLim && Array.isArray(st.inventario)
+                    ? st.inventario.find(p => p.barcode && String(p.barcode).trim().toLowerCase() === barcodeLim.toLowerCase())
+                    : null) || gpBuscarDuplicadoInventarioIA(st, nombre);
                 if (existente) {
                     const stockAnt = (typeof redondearCantidad === 'function') ? (redondearCantidad(existente.stock) || 0) : (parseFloat(existente.stock) || 0);
                     const valAnt = (parseFloat(existente.precioCompraUsd) || 0) * stockAnt;
@@ -13785,14 +14084,22 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     if (ventaUsd > 0) existente.precioVentaUsd = ventaUsd;
                     if (esBulto && udsBulto > 1) existente.unidadesPorBulto = udsBulto;
                     if (proveedor) existente.proveedor = proveedor;
+                    if (barcodeLim) existente.barcode = barcodeLim;
                     existente.aplicaIva = det.aplicaIva;
                     existente.ivaPct = det.ivaPct;
                     existente.origenUltimoPago = registrarCaja ? origenPago : (existente.origenUltimoPago || '');
+                    if (it.imagen && String(it.imagen).startsWith('data:image/')) {
+                        existente.imagen = it.imagen;
+                        delete existente.imagenUrl;
+                        delete existente.imagenDocId;
+                        delete existente.imagenStorage;
+                        try { localStorage.setItem(`gp_pimg_${st.storeId}_${existente.id}`, it.imagen); } catch (_) {}
+                    }
                     actualizados++;
                 } else {
                     st.inventario.unshift({
                         id: 'PROD-' + Date.now() + '-' + idx + Math.random().toString(36).substring(2, 4).toUpperCase(),
-                        barcode: '',
+                        barcode: barcodeLim,
                         nombre,
                         unidadVenta,
                         precioCompraUsd: costoUnitUsd,
@@ -13808,7 +14115,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                         caducidad: '',
                         proveedor,
                         provTel: '',
-                        imagen: '',
+                        imagen: it.imagen || '',
                         aplicaIva: det.aplicaIva,
                         ivaPct: det.ivaPct,
                         origenPago: registrarCaja ? origenPago : 'externo',
@@ -13820,8 +14127,9 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
 
             guardarTodo({ syncCloud: true, syncUser: false });
             cerrarEscanerFacturaIA();
+            const prefijoMsg = gpFacturaIAState.modoManual ? 'Carga múltiple guardada' : 'Factura procesada';
             mostrarAviso(
-                `Factura procesada: ${nuevos} nuevo(s), ${actualizados} actualizado(s). Costo total exacto: ${formatearUsd(totalCompraUsd)} (IVA: ${formatearUsd(totalIvaUsd)}).`,
+                `${prefijoMsg}: ${nuevos} nuevo(s), ${actualizados} actualizado(s). Costo total exacto: ${formatearUsd(totalCompraUsd)} (IVA: ${formatearUsd(totalIvaUsd)}).`,
                 'Inventario Actualizado'
             );
         };
