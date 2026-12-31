@@ -451,18 +451,64 @@
                         <option value="lt" data-i18n="unit_lt">🧴 Por Litro / Medida (L / ml)</option>
                     </select>
                 </div>
+                <div class="flex items-center justify-between bg-blue-50 border border-blue-200 px-2.5 py-2 rounded-xl text-xs gap-2">
+                    <span class="font-bold text-blue-950">Moneda de edición:</span>
+                    <select id="edit-prod-moneda-input" onchange="onCambioMonedaEditar()" class="bg-white border border-blue-300 rounded-lg px-2 py-1 font-bold text-blue-900 outline-none">
+                        <option value="usd">Dólar (USD)</option>
+                        <option value="local">Moneda Local (Bs.)</option>
+                    </select>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Compra (USD) *</label>
-                        <input type="number" step="0.01" id="edit-prod-compra" required oninput="recalcularVentaDesdeMargenEditar()" class="w-full p-2 text-xs border rounded-xl">
+                        <label id="lbl-edit-prod-compra" class="block text-[11px] font-bold text-slate-600 mb-1">Compra Unit. (USD) *</label>
+                        <input type="number" step="0.0001" min="0" id="edit-prod-compra" required oninput="onCambioCostoUnitarioEditar()" class="w-full p-2 text-xs border rounded-xl">
                     </div>
                     <div>
-                        <label data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Venta (USD) *</label>
-                        <input type="number" step="0.01" id="edit-prod-venta" required oninput="actualizarMargenDesdeVentaEditar()" class="w-full p-2 text-xs border rounded-xl">
+                        <label id="lbl-edit-prod-venta" class="block text-[11px] font-bold text-slate-600 mb-1">Venta (USD) *</label>
+                        <input type="number" step="0.01" min="0" id="edit-prod-venta" required oninput="actualizarMargenDesdeVentaEditar()" class="w-full p-2 text-xs border rounded-xl">
                     </div>
                     <div>
-                        <label data-i18n="lbl_stock_req" class="block text-[11px] font-bold text-slate-600 mb-1">Stock *</label>
-                        <input type="number" step="0.001" min="0" id="edit-prod-stock" required class="w-full p-2 text-xs border rounded-xl">
+                        <label data-i18n="lbl_stock_req" class="block text-[11px] font-bold text-slate-600 mb-1">Stock (Uds) *</label>
+                        <input type="number" step="0.001" min="0" id="edit-prod-stock" required oninput="onCambioStockEditar()" class="w-full p-2 text-xs border rounded-xl">
+                    </div>
+                </div>
+                <div id="edit-prod-preview-bs" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-slate-700 leading-snug"></div>
+                <div class="bg-blue-50/80 border border-blue-200 p-2.5 rounded-xl space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-blue-950 cursor-pointer">
+                            <input type="checkbox" id="edit-prod-modo-bulto" onchange="toggleModoBultoEditar()" class="w-3.5 h-3.5 rounded">
+                            <span>📦 Corregir por Bulto / Caja</span>
+                        </label>
+                        <span id="edit-prod-bulto-hint" class="text-[10px] font-bold text-blue-700"></span>
+                    </div>
+                    <div id="edit-prod-bulto-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+                        <div>
+                            <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Cantidad de Bultos</label>
+                            <input type="number" step="0.001" min="0" id="edit-prod-bultos-cant" oninput="recalcularDesdeBultoEditar()" class="w-full p-2 text-xs border border-blue-200 rounded-xl bg-white font-bold" placeholder="Ej. 2">
+                        </div>
+                        <div>
+                            <label id="lbl-edit-prod-compra-bulto" class="block text-[10px] font-bold text-blue-900 mb-0.5">Costo por Bulto (USD)</label>
+                            <input type="number" step="0.01" min="0" id="edit-prod-compra-bulto" oninput="recalcularDesdeBultoEditar()" class="w-full p-2 text-xs border border-blue-200 rounded-xl bg-white font-bold" placeholder="Ej. 24.00">
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-blue-200/70 space-y-1.5">
+                        <label class="flex items-start gap-1.5 text-[11px] font-bold text-slate-800 cursor-pointer">
+                            <input type="checkbox" id="edit-prod-sync-finanzas" checked onchange="actualizarResumenEdicionCompra()" class="w-3.5 h-3.5 rounded mt-0.5 shrink-0">
+                            <span>🔄 Actualizar automáticamente gastos, caja y deuda de proveedor al guardar</span>
+                        </label>
+                        <div id="edit-prod-origen-box" class="grid grid-cols-1 gap-1.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Origen del Pago de Compra</label>
+                                <select id="edit-prod-origen-pago" onchange="actualizarResumenEdicionCompra()" class="w-full p-2 text-xs border border-slate-300 rounded-xl bg-white font-bold text-slate-800">
+                                    <option value="efectivo_local">💵 Efectivo (Bs / Moneda Local)</option>
+                                    <option value="efectivo_usd">💲 Efectivo USD</option>
+                                    <option value="banco">🏦 Banco / Pago Móvil / Transferencia</option>
+                                    <option value="fiado_proveedor">🤝 Fiado / Crédito con Proveedor</option>
+                                    <option value="externo">📦 Sin descuento en caja (Externo / Inventario previo)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="edit-prod-resumen-sync" class="text-[10px] font-semibold text-blue-950 bg-white/85 border border-blue-100 rounded-lg px-2 py-1.5 leading-snug"></div>
                     </div>
                 </div>
                 <div class="bg-emerald-50/80 border border-emerald-200 p-2 rounded-xl flex flex-wrap items-center justify-between gap-2">
@@ -480,8 +526,8 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2 bg-indigo-50/70 p-2.5 rounded-xl border border-indigo-200">
                     <div>
-                        <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Precio al Mayor (USD)</label>
-                        <input type="number" step="0.01" min="0" id="edit-prod-mayor" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="0.00 (Opcional)">
+                        <label id="lbl-edit-prod-mayor" class="block text-[10px] font-bold text-indigo-950 mb-0.5">Precio al Mayor (USD)</label>
+                        <input type="number" step="0.01" min="0" id="edit-prod-mayor" oninput="actualizarPreviewEditarProducto()" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="0.00 (Opcional)">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Mínimo uds p/ Mayor</label>
@@ -489,7 +535,7 @@
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Uds por Bulto/Caja</label>
-                        <input type="number" step="1" min="1" id="edit-prod-bulto" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="1">
+                        <input type="number" step="1" min="1" id="edit-prod-bulto" oninput="recalcularDesdeBultoEditar(true)" class="w-full p-2 text-xs border rounded-xl bg-white" placeholder="1">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-indigo-950 mb-0.5">Categoría</label>
@@ -511,8 +557,8 @@
                     <input type="tel" id="edit-prod-prov-tel" class="w-full p-2 text-xs border rounded-xl">
                 </div>
                 <div class="bg-rose-50/80 p-2.5 rounded-xl border border-rose-200">
-                    <label for="edit-prod-precio-anterior" data-i18n="lbl_prev_price_offer" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)</label>
-                    <input type="number" step="0.01" min="0" id="edit-prod-precio-anterior" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
+                    <label for="edit-prod-precio-anterior" id="lbl-edit-prod-precio-anterior" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado (USD, Opcional para Ofertas)</label>
+                    <input type="number" step="0.01" min="0" id="edit-prod-precio-anterior" oninput="actualizarPreviewEditarProducto()" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                     <p data-i18n="lbl_prod_photo" class="text-[11px] font-bold text-slate-700">🖼️ Imagen del Producto (Opcional)</p>
@@ -896,25 +942,17 @@
             <div class="space-y-4">
                 <button type="button" onclick="cancelarCodigoCambioDispositivo()" class="text-slate-700 font-bold text-lg">←</button>
                 <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-2">
-                    <div class="text-2xl">🔐</div>
-                    <h2 data-i18n="dev_code_title" class="text-lg font-extrabold text-slate-900">Verificación de Nuevo Dispositivo</h2>
+                    <div class="text-2xl">📱</div>
+                    <h2 data-i18n="dev_code_title" class="text-lg font-extrabold text-slate-900">Cuenta Abierta en Otro Dispositivo</h2>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Esta cuenta ya está abierta en otro dispositivo. Enviamos un código de confirmación de 6 dígitos a
-                        <b id="device-code-email" class="text-slate-900"></b> para confirmar que eres tú y desvincular el dispositivo anterior.
+                        La cuenta <b id="device-code-email" class="text-slate-900"></b> ya tiene una sesión activa en otro dispositivo.
+                        Si continúas aquí, se cerrará automáticamente la sesión en el equipo anterior.
                     </p>
                 </div>
-                <div>
-                    <label data-i18n="dev_code_lbl" class="block text-xs font-bold text-slate-700 mb-1">Código de Confirmación (6 dígitos)</label>
-                    <input type="text" id="device-code-input" inputmode="numeric" maxlength="6" placeholder="000000"
-                        class="w-full p-3.5 text-center text-xl font-black tracking-[0.35em] border-2 border-slate-300 rounded-xl bg-white">
-                </div>
-                <button type="button" onclick="reenviarCodigoCambioDispositivo()" data-i18n="dev_code_resend" class="text-xs font-bold text-blue-700 underline">
-                    🔄 Reenviar código al correo
-                </button>
             </div>
             <div class="space-y-2 mt-6">
                 <button type="button" onclick="verificarCodigoCambioDispositivo()" data-i18n="dev_code_verify" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-sm shadow-md">
-                    ✅ Verificar y Abrir Cuenta Aquí
+                    ✅ Cerrar Sesión Anterior y Abrir Aquí
                 </button>
                 <button type="button" onclick="cancelarCodigoCambioDispositivo()" data-i18n="btn_cancel" class="w-full bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl text-xs">
                     Cancelar
@@ -1486,9 +1524,9 @@
 
                 <div class="flex items-center justify-between bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-xs">
                     <span data-i18n="lbl_reg_currency" class="font-bold text-blue-950">Moneda de registro:</span>
-                    <select id="prod-moneda-input" onchange="calcularPreviewProducto()" class="bg-white border border-blue-300 rounded-lg px-2 py-1 font-bold text-blue-900 outline-none">
-                        <option value="local" data-i18n="opt_local_rate">Moneda Local (Tasa activa)</option>
-                        <option value="usd" data-i18n="opt_usd_to_local">Dólar (Convertir a Local)</option>
+                    <select id="prod-moneda-input" onchange="actualizarLabelsMonedaProducto(); calcularPreviewProducto();" class="bg-white border border-blue-300 rounded-lg px-2 py-1 font-bold text-blue-900 outline-none">
+                        <option value="local" data-i18n="opt_local_rate">Moneda Local (Bs.)</option>
+                        <option value="usd" data-i18n="opt_usd_to_local">Dólar (USD)</option>
                     </select>
                 </div>
 
@@ -1577,11 +1615,11 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label id="lbl-prod-compra-dyn" data-i18n="lbl_buy_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Compra *</label>
-                            <input type="number" step="0.01" id="prod-compra" required oninput="onCambioCompraOBultoProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
+                            <input type="number" step="0.01" min="0" id="prod-compra" required oninput="onCambioCompraOBultoProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
                             <label id="lbl-prod-venta-dyn" data-i18n="lbl_sell_req" class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta *</label>
-                            <input type="number" step="0.01" id="prod-venta" required oninput="actualizarMargenDesdeVentaProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
+                            <input type="number" step="0.01" min="0" id="prod-venta" required oninput="actualizarMargenDesdeVentaProducto()" class="w-full p-2.5 text-xs border rounded-xl" placeholder="0.00">
                         </div>
                         <div>
                             <label id="lbl-prod-stock-dyn" data-i18n="lbl_qty_req" class="block text-[11px] font-bold text-slate-600 mb-1">Cantidad *</label>
@@ -1718,10 +1756,11 @@
                         <div class="flex justify-between"><span data-i18n="prev_est_sale">Venta Estimada:</span> <span id="prev-vent" class="font-bold text-emerald-700">Bs. 0.00</span></div>
                         <div class="flex justify-between font-extrabold text-indigo-800 border-t border-blue-200 pt-1"><span data-i18n="prev_est_profit">Ganancia Estimada:</span> <span id="prev-gan">Bs. 0.00</span></div>
                         <div id="prev-origen-resumen" class="text-[11px] font-bold text-slate-700 pt-1 border-t border-blue-200"></div>
+                        <div id="prev-alerta-precio" class="hidden text-[11px] font-extrabold text-amber-950 bg-amber-100 border border-amber-300 rounded-lg px-2.5 py-1.5 mt-1"></div>
                     </div>
 
                     <div class="bg-rose-50/80 border border-rose-200 px-3 py-2 rounded-xl">
-                        <label for="prod-precio-anterior" data-i18n="lbl_prev_price_offer" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado USD (Opcional, para Ofertas)</label>
+                        <label for="prod-precio-anterior" id="lbl-prod-precio-anterior-dyn" class="block text-[11px] font-bold text-rose-900 mb-1">🏷️ Precio Anterior / Tachado (Opcional, en moneda de registro)</label>
                         <input type="number" step="0.01" min="0" id="prod-precio-anterior" data-i18n-placeholder="ph_prev_price_offer" class="w-full p-2 text-xs border border-rose-200 rounded-xl bg-white font-bold" placeholder="Ej. 5.00">
                     </div>
                     <label class="flex items-center justify-between gap-2 bg-emerald-50/80 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-950 cursor-pointer">
@@ -2442,6 +2481,28 @@
                     </div>
                 </div>
 
+                <div id="owner-saldos-reales-box" class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-2.5">
+                    <h2 class="text-xs font-extrabold text-emerald-950">💵 Saldos Reales en tus Cuentas (Ajuste Directo)</h2>
+                    <p class="text-[11px] bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1.5 rounded-xl font-semibold">
+                        Registra aquí el dinero real que tienes hoy en efectivo y en el banco para cuadrar tu negocio fácilmente, sin tener que entrar a Caja → Inyectar Dinero.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label for="input-saldo-real-local" class="block text-[10px] font-bold text-slate-600 mb-1">💵 Efectivo Bs.</label>
+                            <input type="number" step="0.01" min="0" id="input-saldo-real-local" class="w-full p-2 text-xs border border-slate-300 rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label for="input-saldo-real-usd" class="block text-[10px] font-bold text-slate-600 mb-1">💲 Efectivo USD</label>
+                            <input type="number" step="0.01" min="0" id="input-saldo-real-usd" class="w-full p-2 text-xs border border-slate-300 rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label for="input-saldo-real-banco" class="block text-[10px] font-bold text-slate-600 mb-1">🏦 Banco / P. Móvil (Bs.)</label>
+                            <input type="number" step="0.01" min="0" id="input-saldo-real-banco" class="w-full p-2 text-xs border border-slate-300 rounded-xl font-bold" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button type="button" onclick="guardarSaldosRealesCuentas()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl text-xs font-bold transition">Guardar Saldos Reales</button>
+                </div>
+
                 <div id="owner-capital-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
                     <h2 data-i18n="init_cap_title" class="text-xs font-extrabold text-slate-800">💰 Capital Inicial del Negocio (Solo Dueño)</h2>
                     <p class="text-[11px] bg-slate-50 text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-xl font-semibold">
@@ -2450,8 +2511,8 @@
                     <div class="grid grid-cols-3 gap-2">
                         <input type="number" step="0.01" id="input-capital-negocio" data-i18n-placeholder="ph_cap_ex" class="col-span-2 p-2.5 text-xs border rounded-xl" placeholder="Ej. 1000.00">
                         <select id="input-capital-moneda" class="p-2 text-xs border rounded-xl bg-white font-bold">
+                            <option value="usd" selected>USD</option>
                             <option value="local" data-i18n="lbl_local_short">Local</option>
-                            <option value="usd">USD</option>
                         </select>
                     </div>
                     <button type="button" onclick="guardarCapitalInicial()" data-i18n="btn_save_init_cap" class="w-full bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold">Guardar Capital Inicial</button>
@@ -2478,13 +2539,56 @@
                 </div>
 
                 <div id="owner-comision-box" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
-                    <h2 data-i18n="bank_fees_title" class="text-xs font-extrabold text-slate-800">🏦 Comisiones Bancarias (%)</h2>
-                    <p data-i18n="bank_fees_desc" class="text-[11px] text-slate-500">Configura una sola vez lo que cobra tu banco por Punto de Venta (al cobrar) y por Pago Móvil o Transferencia (al enviar).</p>
-                    <div class="grid grid-cols-3 gap-2">
+                    <h2 data-i18n="bank_fees_title" class="text-xs font-extrabold text-slate-800">🏦 Comisiones Bancarias y Punto de Venta</h2>
+                    <p data-i18n="bank_fees_desc" class="text-[11px] text-slate-500">Elige si tu Punto de Venta cobra <b>% por cada venta</b>, o un <b>monto fijo semanal o mensual</b> que el banco descuenta de tu cuenta.</p>
+                    <div>
+                        <label for="input-comision-pos-modo" class="block text-[10px] font-bold text-slate-600 mb-1">💳 Modalidad de cobro del Punto de Venta (POS)</label>
+                        <select id="input-comision-pos-modo" onchange="toggleModoComisionPosUI()" class="w-full p-2 text-xs border rounded-xl bg-white font-bold text-slate-800">
+                            <option value="porcentaje">Porcentaje (%) por cada venta con tarjeta</option>
+                            <option value="semanal">Monto fijo semanal (descuento de banco)</option>
+                            <option value="mensual">Monto fijo mensual (descuento de banco)</option>
+                        </select>
+                    </div>
+                    <div id="pos-pct-box" class="grid grid-cols-1 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-600 mb-1">💳 POS (%)</label>
+                            <label class="block text-[10px] font-bold text-slate-600 mb-1">💳 Comisión POS por venta (%)</label>
                             <input type="number" step="0.01" min="0" max="20" id="input-comision-pos-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
                         </div>
+                    </div>
+                    <div id="pos-fijo-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-2">
+                                <label for="input-comision-pos-monto" class="block text-[10px] font-bold text-indigo-950 mb-1">Monto fijo del POS</label>
+                                <input type="number" step="0.01" min="0" id="input-comision-pos-monto" class="w-full p-2 text-xs border border-indigo-300 rounded-xl bg-white font-bold" placeholder="0.00">
+                            </div>
+                            <div>
+                                <label for="input-comision-pos-moneda" class="block text-[10px] font-bold text-indigo-950 mb-1">Moneda</label>
+                                <select id="input-comision-pos-moneda" class="w-full p-2 text-xs border border-indigo-300 rounded-xl bg-white font-bold">
+                                    <option value="local">Bs.</option>
+                                    <option value="usd">USD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="pos-dia-semana-wrap" class="hidden">
+                            <label for="input-comision-pos-dia-semana" class="block text-[10px] font-bold text-indigo-950 mb-1">Día semanal de cobro</label>
+                            <select id="input-comision-pos-dia-semana" class="w-full p-2 text-xs border border-indigo-300 rounded-xl bg-white font-bold">
+                                <option value="1">Lunes</option>
+                                <option value="2">Martes</option>
+                                <option value="3">Miércoles</option>
+                                <option value="4">Jueves</option>
+                                <option value="5">Viernes</option>
+                                <option value="6">Sábado</option>
+                                <option value="0">Domingo</option>
+                            </select>
+                        </div>
+                        <div id="pos-dia-mes-wrap" class="hidden">
+                            <label for="input-comision-pos-dia-mes" class="block text-[10px] font-bold text-indigo-950 mb-1">Día del mes de cobro (1 - 28)</label>
+                            <input type="number" min="1" max="28" step="1" id="input-comision-pos-dia-mes" class="w-full p-2 text-xs border border-indigo-300 rounded-xl bg-white font-bold" placeholder="Ej. 1 o 15">
+                        </div>
+                        <p id="pos-cobro-estado" class="text-[10px] font-bold text-indigo-900"></p>
+                        <button type="button" onclick="registrarCobroPosFijoManual()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white py-1.5 rounded-lg text-[11px] font-bold">Registrar cobro del POS ahora</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-600 mb-1">📲 P. Móvil (%)</label>
                             <input type="number" step="0.01" min="0" max="20" id="input-comision-pm-pct" class="w-full p-2 text-xs border rounded-xl font-bold" placeholder="0.00">
@@ -2794,6 +2898,17 @@
                 await setDoc(doc(db, "users", uid), {
                     activeSessionToken: sessionToken,
                     activeDeviceId: deviceId || '',
+                    activeSessionAt: serverTimestamp()
+                }, { merge: true });
+            } catch (_) {}
+        };
+
+        window.liberarSesionUnicaNube = async function(uid) {
+            if (!navigator.onLine || !uid) return;
+            try {
+                await setDoc(doc(db, "users", uid), {
+                    activeSessionToken: '',
+                    activeDeviceId: '',
                     activeSessionAt: serverTimestamp()
                 }, { merge: true });
             } catch (_) {}
@@ -3602,8 +3717,8 @@
                 reg_prod_title: "📦 Registrar Producto",
                 btn_scan_barcode: "📷 Escanear Barra",
                 lbl_reg_currency: "Moneda de registro:",
-                opt_local_rate: "Moneda Local (Tasa activa)",
-                opt_usd_to_local: "Dólar",
+                opt_local_rate: "Moneda Local (Bs.)",
+                opt_usd_to_local: "Dólar (USD)",
                 lbl_barcode: "Código de Barras",
                 lbl_name_req: "Nombre *",
                 lbl_buy_req: "Precio Compra *",
@@ -3930,10 +4045,10 @@
                 vr_lbl_curr: "Moneda",
                 vr_lbl_qty: "Cantidad",
                 btn_quick_sale: "⚡ Rápida",
-                dev_code_title: "Verificación de Nuevo Dispositivo",
+                dev_code_title: "Cuenta Abierta en Otro Dispositivo",
                 dev_code_lbl: "Código de Confirmación (6 dígitos)",
                 dev_code_resend: "🔄 Reenviar código al correo",
-                dev_code_verify: "✅ Verificar y Abrir Cuenta Aquí",
+                dev_code_verify: "✅ Cerrar Sesión Anterior y Abrir Aquí",
                 eq_title: "⚖️ Punto de Equilibrio e Indicadores",
                 eq_avg_ticket: "Ticket promedio:",
                 eq_fixed_exp: "Gastos fijos (periodo):",
@@ -4113,8 +4228,8 @@
                 reg_prod_title: "📦 Register Product",
                 btn_scan_barcode: "📷 Scan Barcode",
                 lbl_reg_currency: "Entry currency:",
-                opt_local_rate: "Local Currency (Active rate)",
-                opt_usd_to_local: "Dólar",
+                opt_local_rate: "Local Currency (Bs.)",
+                opt_usd_to_local: "Dollar (USD)",
                 lbl_barcode: "Barcode",
                 lbl_name_req: "Name *",
                 lbl_buy_req: "Buy Price *",
@@ -4441,10 +4556,10 @@
                 vr_lbl_curr: "Currency",
                 vr_lbl_qty: "Quantity",
                 btn_quick_sale: "⚡ Quick",
-                dev_code_title: "New Device Verification",
+                dev_code_title: "Account Open on Another Device",
                 dev_code_lbl: "Confirmation Code (6 digits)",
                 dev_code_resend: "🔄 Resend code by email",
-                dev_code_verify: "✅ Verify and Open Account Here",
+                dev_code_verify: "✅ Sign Out Previous Device & Open Here",
                 eq_title: "⚖️ Break-Even & Key Metrics",
                 eq_avg_ticket: "Avg. ticket:",
                 eq_fixed_exp: "Fixed expenses (period):",
@@ -4624,8 +4739,8 @@
                 reg_prod_title: "📦 Cadastrar Produto",
                 btn_scan_barcode: "📷 Ler Código",
                 lbl_reg_currency: "Moeda de registro:",
-                opt_local_rate: "Moeda Local (Taxa ativa)",
-                opt_usd_to_local: "Dólar",
+                opt_local_rate: "Moeda Local (Bs.)",
+                opt_usd_to_local: "Dólar (USD)",
                 lbl_barcode: "Código de Barras",
                 lbl_name_req: "Nome *",
                 lbl_buy_req: "Preço Compra *",
@@ -4952,10 +5067,10 @@
                 vr_lbl_curr: "Moeda",
                 vr_lbl_qty: "Quantidade",
                 btn_quick_sale: "⚡ Rápida",
-                dev_code_title: "Verificação de Novo Dispositivo",
+                dev_code_title: "Conta Aberta em Outro Dispositivo",
                 dev_code_lbl: "Código de Confirmação (6 dígitos)",
                 dev_code_resend: "🔄 Reenviar código por e-mail",
-                dev_code_verify: "✅ Verificar e Entrar Aqui",
+                dev_code_verify: "✅ Encerrar Sessão Anterior e Entrar Aqui",
                 eq_title: "⚖️ Ponto de Equilíbrio e Indicadores",
                 eq_avg_ticket: "Ticket médio:",
                 eq_fixed_exp: "Despesas fixas (período):",
@@ -5302,11 +5417,20 @@
         });
 
         let currentUser = JSON.parse(localStorage.getItem('gp_user')) || null;
-        let deviceSession = JSON.parse(localStorage.getItem('gp_device_session')) || {
-            deviceId: 'dev_' + Math.random().toString(36).substring(2, 10),
-            role: 'dueno',
-            sessionToken: ''
-        };
+        let deviceSession = (() => {
+            try {
+                const raw = localStorage.getItem('gp_device_session');
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed === 'object' && parsed.deviceId) return parsed;
+            } catch (_) {}
+            const fresh = {
+                deviceId: 'dev_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36),
+                role: 'dueno',
+                sessionToken: ''
+            };
+            try { localStorage.setItem('gp_device_session', JSON.stringify(fresh)); } catch (_) {}
+            return fresh;
+        })();
         let cerrandoPorSesionUnica = false;
 
         function generarSessionToken() {
@@ -5315,6 +5439,9 @@
 
         async function reclamarSesionUnicaLocalYNube(uid) {
             if (!uid) return;
+            if (!deviceSession.deviceId) {
+                deviceSession.deviceId = 'dev_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+            }
             deviceSession.sessionToken = generarSessionToken();
             localStorage.setItem('gp_device_session', JSON.stringify(deviceSession));
             if (typeof window.reclamarSesionUnicaNube === 'function') {
@@ -6283,7 +6410,10 @@
         function guardarTodo(opts = { syncCloud: true, syncUser: false }) {
             if (opts && opts.syncUser) perfilUsuarioPendienteNube = true;
             const stActual = obtenerTiendaActiva();
-            if (stActual) limpiarCacheYDatosInexistentes(stActual);
+            if (stActual) {
+                limpiarCacheYDatosInexistentes(stActual);
+                if (typeof verificarCobroPosPeriodico === 'function') verificarCobroPosPeriodico(stActual);
+            }
 
             if (currentUser && deviceSession.role === 'dueno') {
                 currentUser.storeIds = stores.map(s => s.storeId || s.id).filter(Boolean);
@@ -7135,20 +7265,13 @@
                 );
 
                 if (otroDispositivoActivo) {
-                    const codigo6 = String(Math.floor(100000 + Math.random() * 900000));
                     window.pendingDeviceSwitch = {
                         uid,
                         email,
-                        code: codigo6,
                         expiresAt: Date.now() + (10 * 60 * 1000)
                     };
-                    if (typeof window.enviarCodigoCambioDispositivoNube === 'function') {
-                        await window.enviarCodigoCambioDispositivoNube(email, codigo6, deviceSession.deviceId);
-                    }
                     const emailEl = document.getElementById('device-code-email');
-                    const inputEl = document.getElementById('device-code-input');
                     if (emailEl) emailEl.innerText = email;
-                    if (inputEl) inputEl.value = '';
                     irPasoAuth('device-code');
                     return;
                 }
@@ -7163,37 +7286,21 @@
 
         async function verificarCodigoCambioDispositivo() {
             const p = window.pendingDeviceSwitch;
-            const ingresado = (document.getElementById('device-code-input')?.value || '').trim();
-            if (!p) {
+            if (!p || Date.now() > p.expiresAt) {
+                window.pendingDeviceSwitch = null;
                 irPasoAuth('login');
-                return mostrarAviso('La solicitud de verificación expiró. Inicia sesión nuevamente.', 'Verificación');
-            }
-            if (Date.now() > p.expiresAt) {
-                return mostrarAviso('El código venció (10 minutos). Presiona "Reenviar código al correo" para recibir uno nuevo.', 'Código Vencido');
-            }
-            if (!ingresado || ingresado !== p.code) {
-                return mostrarAviso('El código ingresado no es correcto. Revisa tu correo electrónico e inténtalo de nuevo.', 'Código Incorrecto');
+                return mostrarAviso('La solicitud expiró. Inicia sesión nuevamente.', 'Cambio de Dispositivo');
             }
             const uid = p.uid;
             window.pendingDeviceSwitch = null;
             await reclamarSesionUnicaLocalYNube(uid);
             guardarTodo({ syncCloud: true, syncUser: true });
             await entrarAppPrincipal();
-            mostrarAviso('Dispositivo verificado. Se cerró la sesión en el equipo anterior.', 'Sesión Iniciada');
+            mostrarAviso('Se cerró la sesión en el dispositivo anterior y se abrió tu cuenta aquí.', 'Sesión Iniciada');
         }
 
         async function reenviarCodigoCambioDispositivo() {
-            const p = window.pendingDeviceSwitch;
-            if (!p) return irPasoAuth('login');
-            if (!navigator.onLine) {
-                return mostrarAviso('Conéctate a internet para reenviar el código.', 'Sin Conexión');
-            }
-            p.code = String(Math.floor(100000 + Math.random() * 900000));
-            p.expiresAt = Date.now() + (10 * 60 * 1000);
-            if (typeof window.enviarCodigoCambioDispositivoNube === 'function') {
-                await window.enviarCodigoCambioDispositivoNube(p.email, p.code, deviceSession.deviceId);
-            }
-            mostrarAviso(`Enviamos un nuevo código de 6 dígitos a ${p.email}.`, 'Código Reenviado');
+            return verificarCodigoCambioDispositivo();
         }
 
         async function cancelarCodigoCambioDispositivo() {
@@ -7231,6 +7338,10 @@
             document.getElementById('modal-negocio-cerrado-horario').classList.add('hidden');
             if (typeof window.detenerListenersNube === 'function') {
                 window.detenerListenersNube();
+            }
+            const uidParaLiberar = currentUser && currentUser.uid ? currentUser.uid : '';
+            if (uidParaLiberar && !cerrandoPorSesionUnica && typeof window.liberarSesionUnicaNube === 'function') {
+                await window.liberarSesionUnicaNube(uidParaLiberar);
             }
             if (typeof window.cerrarSesionFirebaseAuth === 'function') {
                 await window.cerrarSesionFirebaseAuth();
@@ -7365,7 +7476,7 @@
 
             const esDueno = role === 'dueno';
             const esDuenoOSocio = role === 'dueno' || role === 'socio';
-            ['owner-fx-box', 'owner-capital-box', 'owner-iva-box', 'owner-stores-box', 'owner-schedule-config'].forEach(id => {
+            ['owner-fx-box', 'owner-saldos-reales-box', 'owner-capital-box', 'owner-iva-box', 'owner-comision-box', 'owner-stores-box', 'owner-schedule-config'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('hidden', !esDuenoOSocio);
             });
@@ -7526,15 +7637,27 @@
             guardarTodo({ syncCloud: false, syncUser: true });
         }
 
-        function guardarTasaUsd() {
+        function guardarTasaUsd(silencioso = false) {
             const st = obtenerTiendaActiva();
             if (!st) return;
             if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') return mostrarAviso('Solo el Dueño o Socio puede cambiar la tasa de cambio.', 'Permiso Requerido');
-            const tasa = parseFloat(document.getElementById('input-tasa-usd').value);
-            if (!tasa || tasa <= 0) return mostrarAviso('Ingresa una tasa válida mayor a 0.', 'Tasa de Cambio');
+            const tasaRaw = String((document.getElementById('input-tasa-usd') && document.getElementById('input-tasa-usd').value) || '').replace(',', '.');
+            const tasa = parseFloat(tasaRaw);
+            if (!isFinite(tasa) || tasa <= 0) return mostrarAviso('Ingresa una tasa válida mayor a 0.', 'Tasa de Cambio');
             st.tasaUsdLocal = tasa;
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso(`Tasa actualizada: 1 USD = ${tasa.toFixed(2)} en moneda local.`, 'Tasa Guardada');
+            if (typeof actualizarLabelsMonedaProducto === 'function') actualizarLabelsMonedaProducto();
+            if (typeof calcularPreviewProducto === 'function') calcularPreviewProducto();
+            if (typeof actualizarPreviewEditarProducto === 'function') actualizarPreviewEditarProducto();
+            if (typeof actualizarResumenEdicionCompra === 'function') actualizarResumenEdicionCompra();
+            const tasaFactEl = document.getElementById('fact-ia-tasa-label');
+            if (tasaFactEl) tasaFactEl.textContent = `${tasa.toFixed(2)} Bs./USD`;
+            if (typeof gpFacturaIAState !== 'undefined' && Array.isArray(gpFacturaIAState.items) && gpFacturaIAState.items.length > 0 && typeof gpRenderizarItemsFacturaIA === 'function') {
+                gpRenderizarItemsFacturaIA();
+            }
+            if (!silencioso) {
+                mostrarAviso(`Tasa actualizada: 1 USD = ${tasa.toFixed(2)} Bs. Todos los precios en bolívares fueron recalculados manteniendo tu margen en dólares.`, 'Tasa Guardada');
+            }
         }
 
         function guardarCapitalInicial() {
@@ -7783,18 +7906,47 @@
             if (ventaEl && compra > 0 && !isNaN(pct) && pct >= 0) {
                 ventaEl.value = (compra * (1 + (pct / 100))).toFixed(2);
             }
+            if (typeof actualizarPreviewEditarProducto === 'function') actualizarPreviewEditarProducto();
         }
 
         function actualizarMargenDesdeVentaEditar() {
             const compra = parseFloat(document.getElementById('edit-prod-compra')?.value) || 0;
             const venta = parseFloat(document.getElementById('edit-prod-venta')?.value) || 0;
             const margenEl = document.getElementById('edit-prod-margen-pct');
-            if (!margenEl) return;
-            if (compra > 0 && venta > 0) {
-                const pct = ((venta - compra) / compra) * 100;
-                margenEl.value = pct >= 0 ? pct.toFixed(1) : '';
-            } else {
-                margenEl.value = '';
+            if (margenEl) {
+                if (compra > 0 && venta > 0) {
+                    const pct = ((venta - compra) / compra) * 100;
+                    margenEl.value = pct >= 0 ? pct.toFixed(1) : '';
+                } else {
+                    margenEl.value = '';
+                }
+            }
+            if (typeof actualizarPreviewEditarProducto === 'function') actualizarPreviewEditarProducto();
+        }
+
+        function actualizarLabelsMonedaProducto() {
+            const monedaEl = document.getElementById('prod-moneda-input');
+            const moneda = monedaEl ? monedaEl.value : 'local';
+            const tag = moneda === 'usd' ? '(USD)' : '(Bs.)';
+            const modoBulto = document.getElementById('prod-modo-bulto') && document.getElementById('prod-modo-bulto').checked;
+            const u = (document.getElementById('prod-unidad') && document.getElementById('prod-unidad').value) || 'unidad';
+            const lBuy = document.getElementById('lbl-prod-compra-dyn');
+            const lSell = document.getElementById('lbl-prod-venta-dyn');
+            const lPrev = document.getElementById('lbl-prod-precio-anterior-dyn');
+            if (lBuy) {
+                if (modoBulto) lBuy.innerText = `Costo por Bulto ${tag} *`;
+                else if (u === 'kg') lBuy.innerText = `Compra / Kg ${tag} *`;
+                else if (u === 'lt') lBuy.innerText = `Compra / L ${tag} *`;
+                else lBuy.innerText = `Precio Compra ${tag} *`;
+            }
+            if (lSell) {
+                if (modoBulto) lSell.innerText = `Venta por Unidad ${tag} *`;
+                else if (u === 'kg') lSell.innerText = `Venta / Kg ${tag} *`;
+                else if (u === 'lt') lSell.innerText = `Venta / L ${tag} *`;
+                else lSell.innerText = `Precio Venta ${tag} *`;
+            }
+            if (lPrev) {
+                lPrev.innerText = `🏷️ Precio Anterior / Tachado ${tag} (Opcional, para Ofertas)`;
             }
         }
 
@@ -7849,6 +8001,27 @@
                     resumenOrigenEl.innerText = `Se descontará de ${etiquetas[origen] || origen}: ${formatearUsd(invTotalUsd)} (${formatearLocal(invTotalUsd, st)})`;
                 }
             }
+
+            const alertaEl = document.getElementById('prev-alerta-precio');
+            if (alertaEl) {
+                const alertas = [];
+                if (moneda === 'local' && tasa <= 1.0001) {
+                    alertas.push('⚠️ Tasa BCV actual es Bs. 1,00. Si ingresas montos en Bs. se guardarán como dólares. Configura la tasa BCV real primero.');
+                }
+                if (compraUsd > 0 && ventaUsd > 0) {
+                    const margenPctReal = ((ventaUsd - compraUsd) / compraUsd) * 100;
+                    if (margenPctReal > 300) {
+                        alertas.push(`⚠️ Margen muy alto (${margenPctReal.toFixed(0)}%). Verifica que no hayas escrito un precio en Bs. como USD o el precio del bulto completo como unitario.`);
+                    }
+                }
+                if (alertas.length > 0) {
+                    alertaEl.innerHTML = alertas.join('<br>');
+                    alertaEl.classList.remove('hidden');
+                } else {
+                    alertaEl.innerHTML = '';
+                    alertaEl.classList.add('hidden');
+                }
+            }
         }
 
         function obtenerSaldoCuentaUsd(st, cuenta) {
@@ -7869,6 +8042,286 @@
             } else {
                 st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (deltaUsd * tasa);
             }
+        }
+
+        function obtenerCuentaDesdeMetodo(metodo) {
+            if (metodo === 'efectivo_usd') return 'efectivo_usd';
+            if (metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') return 'banco';
+            return 'efectivo_local';
+        }
+
+        function buscarMovimientosCompraProducto(st, p) {
+            if (!st || !p) return { finanzasDirectas: [], comisionesDirectas: [], deudasDirectas: [], finanzasFactura: [], deudasFactura: [], esLegacy: false };
+            const finanzas = Array.isArray(st.finanzas) ? st.finanzas : [];
+            const deudasProv = Array.isArray(st.deudasProveedores) ? st.deudasProveedores : [];
+            const reg = p.registroCompra || null;
+            const loteId = reg && reg.loteCompraId ? reg.loteCompraId : null;
+
+            const finanzasDirectas = [];
+            const comisionesDirectas = [];
+            const finanzasFactura = [];
+
+            finanzas.forEach(f => {
+                if (!f) return;
+                if (Array.isArray(f.lineas) && f.lineas.some(l => l.productoId === p.id)) {
+                    finanzasFactura.push(f);
+                    return;
+                }
+                const matchById = (f.productoId && f.productoId === p.id) || (loteId && f.loteCompraId === loteId);
+                if (matchById) {
+                    if (f.tipo === 'comision_bancaria' || f.esComisionCompra) comisionesDirectas.push(f);
+                    else if (f.tipo === 'compra_stock') finanzasDirectas.push(f);
+                }
+            });
+
+            const deudasDirectas = [];
+            const deudasFactura = [];
+            deudasProv.forEach(dp => {
+                if (!dp) return;
+                if (Array.isArray(dp.lineas) && dp.lineas.some(l => l.productoId === p.id)) {
+                    deudasFactura.push(dp);
+                    return;
+                }
+                if ((dp.productoId && dp.productoId === p.id) || (loteId && dp.loteCompraId === loteId)) {
+                    deudasDirectas.push(dp);
+                }
+            });
+
+            let esLegacy = false;
+            // Fallback seguro para productos registrados antes de vincular IDs
+            if (finanzasDirectas.length === 0 && deudasDirectas.length === 0 && finanzasFactura.length === 0 && deudasFactura.length === 0 && !reg) {
+                const nomLower = String(p.nombre || '').trim().toLowerCase();
+                if (nomLower) {
+                    finanzas.forEach(f => {
+                        if (!f || !f.descripcion || f.productoId || Array.isArray(f.lineas)) return;
+                        const dLow = String(f.descripcion).toLowerCase();
+                        const esCompraNombre = f.tipo === 'compra_stock' && (
+                            dLow.includes(`x ${nomLower})`) ||
+                            dLow.includes(`compra fiada: ${nomLower} (`) ||
+                            dLow.includes(`(${nomLower})`)
+                        );
+                        const esComNombre = f.tipo === 'comision_bancaria' && dLow.includes(`compra: ${nomLower}`);
+                        if (esCompraNombre) {
+                            finanzasDirectas.push(f);
+                            esLegacy = true;
+                        } else if (esComNombre) {
+                            comisionesDirectas.push(f);
+                            esLegacy = true;
+                        }
+                    });
+                    deudasProv.forEach(dp => {
+                        if (!dp || dp.productoId || Array.isArray(dp.lineas)) return;
+                        const prodTxt = String(dp.producto || '').toLowerCase();
+                        if (prodTxt.startsWith(nomLower + ' (x')) {
+                            deudasDirectas.push(dp);
+                            esLegacy = true;
+                        }
+                    });
+                }
+            }
+
+            return { finanzasDirectas, comisionesDirectas, deudasDirectas, finanzasFactura, deudasFactura, esLegacy };
+        }
+
+        function calcularCostoRegistradoProducto(st, p) {
+            const m = buscarMovimientosCompraProducto(st, p);
+            let totalRegistradoUsd = 0;
+            let totalPagadoUsd = 0;
+            let totalPendienteDeudaUsd = 0;
+            let origen = (p && p.registroCompra && p.registroCompra.origenPago) || (p && (p.origenUltimoPago || p.origenPago)) || 'externo';
+
+            if (m.finanzasDirectas.length > 0) {
+                m.finanzasDirectas.forEach(f => {
+                    const amt = parseFloat(f.montoUsd) || 0;
+                    totalPagadoUsd += amt;
+                    if (!m.deudasDirectas.length) totalRegistradoUsd += amt;
+                });
+                if (!m.deudasDirectas.length && m.finanzasDirectas[0].cuenta) origen = m.finanzasDirectas[0].cuenta;
+            }
+            if (m.deudasDirectas.length > 0) {
+                origen = 'fiado_proveedor';
+                m.deudasDirectas.forEach(dp => {
+                    totalRegistradoUsd += parseFloat(dp.montoTotalUsd) || 0;
+                    totalPendienteDeudaUsd += parseFloat(dp.pendienteUsd) || 0;
+                });
+            }
+            if (m.finanzasFactura.length > 0) {
+                m.finanzasFactura.forEach(f => {
+                    const l = (f.lineas || []).find(it => it.productoId === p.id);
+                    if (l) {
+                        const amt = parseFloat(l.costoUsd) || 0;
+                        totalRegistradoUsd += amt;
+                        totalPagadoUsd += amt;
+                        if (f.cuenta) origen = f.cuenta;
+                    }
+                });
+            }
+            if (m.deudasFactura.length > 0) {
+                origen = 'fiado_proveedor';
+                m.deudasFactura.forEach(dp => {
+                    const l = (dp.lineas || []).find(it => it.productoId === p.id);
+                    if (l) {
+                        const amt = parseFloat(l.costoUsd) || 0;
+                        totalRegistradoUsd += amt;
+                        const propPend = (dp.montoTotalUsd > 0) ? Math.min(amt, amt * ((dp.pendienteUsd || 0) / dp.montoTotalUsd)) : 0;
+                        totalPendienteDeudaUsd += propPend;
+                        totalPagadoUsd += Math.max(0, amt - propPend);
+                    }
+                });
+            }
+
+            const tieneVinculo = (m.finanzasDirectas.length + m.comisionesDirectas.length + m.deudasDirectas.length + m.finanzasFactura.length + m.deudasFactura.length) > 0;
+            const totalComisionesUsd = m.comisionesDirectas.reduce((s, f) => s + (parseFloat(f.montoUsd) || 0), 0);
+
+            return {
+                tieneVinculo,
+                esLegacy: m.esLegacy,
+                origen,
+                totalRegistradoUsd,
+                totalPagadoUsd,
+                totalPendienteDeudaUsd,
+                totalComisionesUsd,
+                movs: m
+            };
+        }
+
+        function revertirCompraEnCajaYDeuda(st, p, opts = {}) {
+            const info = calcularCostoRegistradoProducto(st, p);
+            const m = info.movs;
+            let reembolsadoUsd = 0;
+            let deudaEliminadaUsd = 0;
+            let finanzasEliminadas = 0;
+            let deudasAjustadas = 0;
+            let facturasAjustadas = 0;
+            const idsFinEliminar = new Set();
+
+            // 1. Deudas directas con proveedor (reembolsa abonos si aplica)
+            if (m.deudasDirectas.length > 0) {
+                const idsDeudaEliminar = new Set();
+                m.deudasDirectas.forEach(dp => {
+                    deudaEliminadaUsd += parseFloat(dp.pendienteUsd) || 0;
+                    if (!opts.preservarAbonos && Array.isArray(dp.abonos)) {
+                        dp.abonos.forEach(ab => {
+                            const amtAb = parseFloat(ab.montoUsd) || 0;
+                            if (amtAb > 0) {
+                                ajustarSaldoCuentaUsd(st, ab.cuenta || 'efectivo_local', amtAb);
+                                reembolsadoUsd += amtAb;
+                            }
+                        });
+                    }
+                    // Eliminar abonos vinculados en finanzas
+                    if (!opts.preservarAbonos) {
+                        (st.finanzas || []).forEach(f => {
+                            if (f.tipo === 'pago_proveedor' && f.deudaProveedorId === dp.id) idsFinEliminar.add(f.id);
+                        });
+                    }
+                    idsDeudaEliminar.add(dp.id);
+                    deudasAjustadas++;
+                });
+                st.deudasProveedores = (st.deudasProveedores || []).filter(dp => !idsDeudaEliminar.has(dp.id));
+            }
+
+            // 2. Finanzas directas (compra_stock y extras)
+            m.finanzasDirectas.forEach(f => {
+                // Si había deuda directa y ya reembolsamos abono inicial en dp.abonos, evitamos doble reembolso
+                const yaReembolsadoEnDeuda = m.deudasDirectas.length > 0 && f.esAbonoInicialCompra;
+                if (!yaReembolsadoEnDeuda && !opts.preservarAbonos) {
+                    const amt = parseFloat(f.montoUsd) || 0;
+                    if (amt > 0 && f.cuenta && f.cuenta !== 'perdida' && f.cuenta !== 'externo') {
+                        ajustarSaldoCuentaUsd(st, f.cuenta, amt);
+                        reembolsadoUsd += amt;
+                    }
+                }
+                idsFinEliminar.add(f.id);
+            });
+
+            // 3. Comisiones bancarias directas de compra
+            m.comisionesDirectas.forEach(f => {
+                const amt = parseFloat(f.montoUsd) || 0;
+                if (amt > 0 && f.cuenta) {
+                    ajustarSaldoCuentaUsd(st, f.cuenta, amt);
+                    reembolsadoUsd += amt;
+                }
+                idsFinEliminar.add(f.id);
+            });
+
+            if (idsFinEliminar.size > 0) {
+                const antes = (st.finanzas || []).length;
+                st.finanzas = (st.finanzas || []).filter(f => !idsFinEliminar.has(f.id));
+                finanzasEliminadas = antes - st.finanzas.length;
+            }
+
+            // 4. Facturas IA / cargas múltiples (finanzas)
+            if (m.finanzasFactura.length > 0) {
+                const removerIds = new Set();
+                m.finanzasFactura.forEach(f => {
+                    const lineasRest = [];
+                    let costoQuitado = 0;
+                    (f.lineas || []).forEach(l => {
+                        if (l.productoId === p.id) costoQuitado += parseFloat(l.costoUsd) || 0;
+                        else lineasRest.push(l);
+                    });
+                    if (costoQuitado > 0) {
+                        facturasAjustadas++;
+                        if (f.cuenta && f.cuenta !== 'perdida' && f.cuenta !== 'externo') {
+                            ajustarSaldoCuentaUsd(st, f.cuenta, costoQuitado);
+                            reembolsadoUsd += costoQuitado;
+                        }
+                        const nuevoTotal = Math.max(0, (parseFloat(f.montoUsd) || 0) - costoQuitado);
+                        if (lineasRest.length === 0 || nuevoTotal <= 0.0001) {
+                            removerIds.add(f.id);
+                        } else {
+                            f.lineas = lineasRest;
+                            f.montoUsd = nuevoTotal;
+                            f.descripcion = `${String(f.descripcion || 'Factura').split(' · Ajustada')[0]} · Ajustada (${lineasRest.length} prod.)`;
+                        }
+                    }
+                });
+                if (removerIds.size > 0) {
+                    st.finanzas = (st.finanzas || []).filter(f => !removerIds.has(f.id));
+                    finanzasEliminadas += removerIds.size;
+                }
+            }
+
+            // 5. Facturas IA fiadas a proveedor
+            if (m.deudasFactura.length > 0) {
+                const removerDeudas = new Set();
+                m.deudasFactura.forEach(dp => {
+                    const lineasRest = [];
+                    let costoQuitado = 0;
+                    (dp.lineas || []).forEach(l => {
+                        if (l.productoId === p.id) costoQuitado += parseFloat(l.costoUsd) || 0;
+                        else lineasRest.push(l);
+                    });
+                    if (costoQuitado > 0) {
+                        deudasAjustadas++;
+                        const totalAnt = parseFloat(dp.montoTotalUsd) || 0;
+                        const pendAnt = parseFloat(dp.pendienteUsd) || 0;
+                        const nuevoTotal = Math.max(0, totalAnt - costoQuitado);
+                        const reduccionPend = Math.min(pendAnt, costoQuitado);
+                        const reembolsoExceso = Math.max(0, costoQuitado - reduccionPend);
+                        deudaEliminadaUsd += reduccionPend;
+                        if (reembolsoExceso > 0.0001) {
+                            const cuentaReemb = (dp.abonos && dp.abonos.length > 0 && dp.abonos[dp.abonos.length - 1].cuenta) || 'efectivo_local';
+                            ajustarSaldoCuentaUsd(st, cuentaReemb, reembolsoExceso);
+                            reembolsadoUsd += reembolsoExceso;
+                        }
+                        if (lineasRest.length === 0 || nuevoTotal <= 0.0001) {
+                            removerDeudas.add(dp.id);
+                        } else {
+                            dp.lineas = lineasRest;
+                            dp.montoTotalUsd = nuevoTotal;
+                            dp.pendienteUsd = Math.max(0, pendAnt - reduccionPend);
+                            dp.producto = `${String(dp.producto || 'Factura').split(' · Ajustada')[0]} · Ajustada (${lineasRest.length} prod.)`;
+                        }
+                    }
+                });
+                if (removerDeudas.size > 0) {
+                    st.deudasProveedores = (st.deudasProveedores || []).filter(dp => !removerDeudas.has(dp.id));
+                }
+            }
+
+            return { reembolsadoUsd, deudaEliminadaUsd, finanzasEliminadas, deudasAjustadas, facturasAjustadas };
         }
 
         document.getElementById('form-producto').addEventListener('submit', function(e) {
@@ -7904,21 +8357,58 @@
             const seguirProveedor = document.getElementById('prod-seguir-proveedor').checked;
             const origenPago = document.getElementById('prod-origen-pago').value;
 
-            if (!nombre || isNaN(compraRaw) || isNaN(ventaRaw) || isNaN(stockIngresado) || stockIngresado <= 0) {
-                return mostrarAviso('Completa nombre, precio de compra, precio de venta y cantidad válida.', 'Datos Incompletos');
+            if (!nombre || isNaN(compraRaw) || isNaN(ventaRaw) || compraRaw < 0 || ventaRaw < 0 || isNaN(stockIngresado) || stockIngresado <= 0) {
+                return mostrarAviso('Completa nombre, precios válidos (no negativos) y cantidad mayor a 0.', 'Datos Incompletos');
             }
 
             if (origenPago === 'fiado_proveedor' && !proveedor) {
                 return mostrarAviso('Para registrar una compra fiada a proveedor debes indicar el nombre del proveedor.', 'Proveedor Requerido');
             }
 
+            if (moneda === 'local' && tasa <= 1.0001) {
+                const okTasa = confirm(
+                    `⚠️ Atención: Tu tasa BCV actual es Bs. ${tasa.toFixed(2)} por dólar.\n\n` +
+                    `Si ingresas montos en bolívares con tasa 1, se guardarán como dólares (ej: 350 Bs = $350,00).\n\n` +
+                    `¿Seguro que deseas continuar? (Pulsa Cancelar para configurar la tasa BCV primero)`
+                );
+                if (!okTasa) return;
+            }
+
             const compraUnitRaw = modoBulto ? (compraRaw / udsBulto) : compraRaw;
             const precioCompraUsd = moneda === 'usd' ? compraUnitRaw : (compraUnitRaw / tasa);
             const precioVentaUsd = moneda === 'usd' ? ventaRaw : (ventaRaw / tasa);
             const precioMayorUsd = precioMayorRaw > 0 ? (moneda === 'usd' ? precioMayorRaw : (precioMayorRaw / tasa)) : 0;
+            const precioAnteriorRaw = Math.max(0, parseFloat((document.getElementById('prod-precio-anterior') || {}).value) || 0);
+            const precioAnteriorUsd = precioAnteriorRaw > 0 ? (moneda === 'usd' ? precioAnteriorRaw : (precioAnteriorRaw / tasa)) : 0;
+
+            if (precioCompraUsd > 0 && precioVentaUsd > 0) {
+                const margenCheckPct = ((precioVentaUsd - precioCompraUsd) / precioCompraUsd) * 100;
+                if (margenCheckPct > 300) {
+                    const okMargen = confirm(
+                        `⚠️ El precio de venta parece exagerado (${margenCheckPct.toFixed(0)}% de ganancia):\n\n` +
+                        `• Costo unitario: ${formatearUsd(precioCompraUsd)} (${formatearLocal(precioCompraUsd, st)})\n` +
+                        `• Venta unitaria: ${formatearUsd(precioVentaUsd)} (${formatearLocal(precioVentaUsd, st)})\n\n` +
+                        `Verifica la moneda (${moneda === 'usd' ? 'USD' : 'Bs.'})${modoBulto ? ' y que pusiste el precio de VENTA por UNIDAD (no por bulto)' : ''}.\n\n` +
+                        `¿Guardar de todos modos?`
+                    );
+                    if (!okMargen) return;
+                }
+            }
             const extras = obtenerGastosExtrasIngresados(st);
-            const costoTotalCompraUsd = (precioCompraUsd * stock) + extras.totalUsd;
+            const costoBaseUsd = precioCompraUsd * stock;
+            const costoTotalCompraUsd = costoBaseUsd + extras.totalUsd;
             const costoUnitarioRealUsd = costoTotalCompraUsd / stock;
+
+            const existente = st.inventario.find(p =>
+                (barcode && p.barcode && p.barcode.toLowerCase() === barcode.toLowerCase()) ||
+                (p.nombre.toLowerCase() === nombre.toLowerCase())
+            );
+            const targetProdId = existente ? existente.id : ('PROD-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase());
+            const loteCompraId = 'LOT-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase();
+            const ahoraCompra = Date.now();
+            const finanzaIds = [];
+            let deudaProveedorId = '';
+            let comisionUsd = 0;
 
             let abonoInicialUsd = 0;
             let cuentaAbono = 'efectivo_local';
@@ -7926,79 +8416,134 @@
                 const abonoRaw = Math.max(0, parseFloat(document.getElementById('prod-abono-proveedor').value) || 0);
                 abonoInicialUsd = Math.min(costoTotalCompraUsd, moneda === 'usd' ? abonoRaw : (abonoRaw / tasa));
                 cuentaAbono = document.getElementById('prod-abono-cuenta').value || 'efectivo_local';
-            }
-
-            if (origenPago === 'fiado_proveedor') {
                 if (abonoInicialUsd > 0) {
                     const disp = obtenerSaldoCuentaUsd(st, cuentaAbono);
                     if (abonoInicialUsd > disp + 0.0001) {
                         return mostrarAviso(`Fondos insuficientes en la cuenta seleccionada para el abono inicial (${formatearUsd(disp)} disponibles).`, 'Saldo Insuficiente');
                     }
                     ajustarSaldoCuentaUsd(st, cuentaAbono, -abonoInicialUsd);
+                    const finAbId = 'FIN-' + ahoraCompra + '-AB';
+                    finanzaIds.push(finAbId);
                     st.finanzas.unshift({
-                        id: 'FIN-' + Date.now(),
+                        id: finAbId,
                         tipo: 'compra_stock',
                         cuenta: cuentaAbono,
                         montoUsd: abonoInicialUsd,
                         descripcion: `Abono inicial compra fiada: ${nombre} (${proveedor})`,
-                        fecha: Date.now()
+                        productoId: targetProdId,
+                        loteCompraId,
+                        nombreProducto: nombre,
+                        esAbonoInicialCompra: true,
+                        fecha: ahoraCompra
                     });
                 }
 
                 const deudaPendienteUsd = Math.max(0, costoTotalCompraUsd - abonoInicialUsd);
                 if (deudaPendienteUsd > 0.0001) {
                     if (!st.deudasProveedores) st.deudasProveedores = [];
+                    deudaProveedorId = 'PROV-' + ahoraCompra + '-' + Math.random().toString(36).substring(2, 5).toUpperCase();
                     st.deudasProveedores.unshift({
-                        id: 'PROV-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
+                        id: deudaProveedorId,
                         proveedor: proveedor,
                         telefono: provTel,
-                        producto: `${nombre} (x${stock}${modoBulto ? ' · ' + stockIngresado + ' bulto(s)' : ''})`,
+                        producto: `${nombre} (x${stock}${modoBulto ? ' · ' + stockIngresado + ' bulto(s)' : ''})${extras.items.length > 0 ? ' + extras' : ''}`,
                         montoTotalUsd: costoTotalCompraUsd,
                         pendienteUsd: deudaPendienteUsd,
                         fechaPago: provFechaPago,
-                        fecha: Date.now(),
-                        abonos: abonoInicialUsd > 0 ? [{ montoUsd: abonoInicialUsd, cuenta: cuentaAbono, fecha: Date.now() }] : []
+                        productoId: targetProdId,
+                        loteCompraId,
+                        costoBaseUsd,
+                        costoExtrasUsd: extras.totalUsd,
+                        fecha: ahoraCompra,
+                        abonos: abonoInicialUsd > 0 ? [{ montoUsd: abonoInicialUsd, cuenta: cuentaAbono, fecha: ahoraCompra }] : []
                     });
                 }
             } else {
-                const disponibleOrigen = obtenerSaldoCuentaUsd(st, origenPago);
-                if (costoTotalCompraUsd > disponibleOrigen + 0.0001) {
-                    return mostrarAviso(
-                        `No hay saldo suficiente en la cuenta elegida para esta compra (${formatearUsd(disponibleOrigen)} disponibles vs ${formatearUsd(costoTotalCompraUsd)} requeridos). Puedes elegir otra cuenta o "Fiado / Crédito con Proveedor".`,
-                        'Saldo Insuficiente en Caja'
-                    );
-                }
-                ajustarSaldoCuentaUsd(st, origenPago, -costoTotalCompraUsd);
-                st.finanzas.unshift({
-                    id: 'FIN-' + Date.now(),
-                    tipo: 'compra_stock',
-                    cuenta: origenPago,
-                    montoUsd: costoTotalCompraUsd,
-                    descripcion: `Compra stock (${stock}x ${nombre})${proveedor ? ' - ' + proveedor : ''}`,
-                    fecha: Date.now()
-                });
                 const comisionLocal = (origenPago === 'banco' && document.getElementById('prod-comision-banco'))
                     ? Math.max(0, parseFloat(document.getElementById('prod-comision-banco').value) || 0)
                     : 0;
-                if (comisionLocal > 0) {
-                    const comisionUsd = comisionLocal / tasa;
+                comisionUsd = comisionLocal > 0 ? (comisionLocal / tasa) : 0;
+                const totalRequeridoUsd = costoTotalCompraUsd + comisionUsd;
+                const disponibleOrigen = obtenerSaldoCuentaUsd(st, origenPago);
+                if (totalRequeridoUsd > disponibleOrigen + 0.0001) {
+                    return mostrarAviso(
+                        `No hay saldo suficiente en la cuenta elegida para esta compra (${formatearUsd(disponibleOrigen)} disponibles vs ${formatearUsd(totalRequeridoUsd)} requeridos). Puedes elegir otra cuenta o "Fiado / Crédito con Proveedor".`,
+                        'Saldo Insuficiente en Caja'
+                    );
+                }
+                // Descontamos costo base y extras exactamente UNA vez (sin doble registro en finanzas)
+                ajustarSaldoCuentaUsd(st, origenPago, -costoTotalCompraUsd);
+                const finMainId = 'FIN-' + ahoraCompra;
+                finanzaIds.push(finMainId);
+                st.finanzas.unshift({
+                    id: finMainId,
+                    tipo: 'compra_stock',
+                    cuenta: origenPago,
+                    montoUsd: costoBaseUsd,
+                    descripcion: `Compra stock (${stock}x ${nombre}${modoBulto ? ' · ' + stockIngresado + ' bulto(s)' : ''})${proveedor ? ' - ' + proveedor : ''}`,
+                    productoId: targetProdId,
+                    loteCompraId,
+                    nombreProducto: nombre,
+                    fecha: ahoraCompra
+                });
+                if (extras.items.length > 0) {
+                    extras.items.forEach((g, idxG) => {
+                        const finExtId = 'FIN-' + ahoraCompra + '-EXT' + idxG + '-' + Math.random().toString(36).substring(2, 4);
+                        finanzaIds.push(finExtId);
+                        st.finanzas.unshift({
+                            id: finExtId,
+                            tipo: 'compra_stock',
+                            cuenta: origenPago,
+                            montoUsd: g.montoUsd,
+                            descripcion: `${g.desc} (${nombre})`,
+                            productoId: targetProdId,
+                            loteCompraId,
+                            nombreProducto: nombre,
+                            esExtraCompra: true,
+                            fecha: ahoraCompra
+                        });
+                    });
+                }
+                if (comisionUsd > 0) {
                     ajustarSaldoCuentaUsd(st, 'banco', -comisionUsd);
+                    const finComId = 'FIN-' + ahoraCompra + '-COM';
+                    finanzaIds.push(finComId);
                     st.finanzas.unshift({
-                        id: 'FIN-' + Date.now() + '-COM',
+                        id: finComId,
                         tipo: 'comision_bancaria',
                         cuenta: 'banco',
                         montoUsd: comisionUsd,
                         clasificacion: 'variable',
                         descripcion: `Comisión bancaria compra: ${nombre}`,
-                        fecha: Date.now()
+                        productoId: targetProdId,
+                        loteCompraId,
+                        nombreProducto: nombre,
+                        esComisionCompra: true,
+                        fecha: ahoraCompra
                     });
                 }
             }
 
-            const existente = st.inventario.find(p =>
-                (barcode && p.barcode && p.barcode.toLowerCase() === barcode.toLowerCase()) ||
-                (p.nombre.toLowerCase() === nombre.toLowerCase())
-            );
+            const registroCompraMeta = {
+                loteCompraId,
+                modoBulto: Boolean(modoBulto),
+                cantidadIngresada: stockIngresado,
+                stockAgregado: stock,
+                udsPorBulto: modoBulto ? udsBulto : 1,
+                moneda,
+                tasa,
+                costoBaseUsd,
+                costoExtrasUsd: extras.totalUsd,
+                costoTotalUsd: costoTotalCompraUsd,
+                comisionUsd,
+                origenPago,
+                cuentaAbono: origenPago === 'fiado_proveedor' ? cuentaAbono : origenPago,
+                abonoInicialUsd,
+                finanzaIds,
+                deudaProveedorId,
+                esReposicion: Boolean(existente),
+                fecha: ahoraCompra
+            };
 
             if (existente) {
                 const stockAnterior = redondearCantidad(existente.stock) || 0;
@@ -8009,6 +8554,7 @@
                 existente.precioVentaUsd = precioVentaUsd;
                 existente.unidadVenta = unidadVenta;
                 if (precioMayorUsd > 0) existente.precioMayorUsd = precioMayorUsd;
+                if (precioAnteriorUsd > 0) existente.precioAnteriorUsd = precioAnteriorUsd;
                 if (minimoMayor > 0) existente.minimoMayor = minimoMayor;
                 if (modoBulto && udsBulto > 1) existente.unidadesPorBulto = udsBulto;
                 if (categoria) existente.categoria = categoria;
@@ -8018,15 +8564,16 @@
                 if (provTel) existente.provTel = provTel;
                 if (imagenProductoTemporal) existente.imagen = imagenProductoTemporal;
                 existente.origenUltimoPago = origenPago;
+                existente.registroCompra = registroCompraMeta;
             } else {
                 st.inventario.unshift({
-                    id: 'PROD-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
+                    id: targetProdId,
                     barcode,
                     nombre,
                     unidadVenta,
                     precioCompraUsd: costoUnitarioRealUsd,
                     precioVentaUsd,
-                    precioAnteriorUsd: Math.max(0, parseFloat((document.getElementById('prod-precio-anterior') || {}).value) || 0),
+                    precioAnteriorUsd,
                     precioMayorUsd,
                     minimoMayor: precioMayorUsd > 0 ? (minimoMayor || 6) : 0,
                     unidadesPorBulto: modoBulto ? udsBulto : 1,
@@ -8045,20 +8592,8 @@
                     provTel,
                     imagen: imagenProductoTemporal || '',
                     origenPago,
-                    creadoEn: Date.now()
-                });
-            }
-
-            if (extras.items.length > 0) {
-                extras.items.forEach(g => {
-                    st.finanzas.unshift({
-                        id: 'FIN-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
-                        tipo: 'compra_stock',
-                        cuenta: origenPago === 'fiado_proveedor' ? cuentaAbono : origenPago,
-                        montoUsd: g.montoUsd,
-                        descripcion: `${g.desc} (${nombre})`,
-                        fecha: Date.now()
-                    });
+                    registroCompra: registroCompraMeta,
+                    creadoEn: ahoraCompra
                 });
             }
 
@@ -8069,6 +8604,12 @@
             document.getElementById('prod-compra').value = '';
             document.getElementById('prod-venta').value = '';
             document.getElementById('prod-stock').value = '';
+            if (document.getElementById('prod-margen-pct')) document.getElementById('prod-margen-pct').value = '';
+            if (document.getElementById('hint-margen-producto')) {
+                document.getElementById('hint-margen-producto').textContent = 'Escribe el % que deseas ganar (ej. 15 o 20) y el Precio de Venta se calculará solo.';
+            }
+            if (document.getElementById('prod-precio-anterior')) document.getElementById('prod-precio-anterior').value = '';
+            if (document.getElementById('prod-moneda-input')) document.getElementById('prod-moneda-input').value = 'local';
             document.getElementById('prod-caducidad').value = '';
             document.getElementById('prod-abono-proveedor').value = '0';
             if (document.getElementById('prod-comision-banco')) document.getElementById('prod-comision-banco').value = '0';
@@ -8094,6 +8635,7 @@
             }
             document.getElementById('contenedor-gastos-extras').innerHTML = '';
             limpiarImagenProducto();
+            if (typeof actualizarLabelsMonedaProducto === 'function') actualizarLabelsMonedaProducto();
             calcularPreviewProducto();
             mostrarAviso(`"${nombre}" guardado en inventario.`, 'Inventario Actualizado');
         });
@@ -8270,6 +8812,8 @@
                 cuenta,
                 montoUsd: abonoUsd,
                 descripcion: `Abono a proveedor ${dp.proveedor}${ref ? ' (Ref: ' + ref + ')' : ''}`,
+                deudaProveedorId: dp.id,
+                productoId: dp.productoId || '',
                 fecha: Date.now()
             });
 
@@ -8391,15 +8935,194 @@
                 : '');
         }
 
+        function toggleModoBultoEditar() {
+            const chk = document.getElementById('edit-prod-modo-bulto');
+            const box = document.getElementById('edit-prod-bulto-box');
+            const udsBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto')?.value || 1, 10) || 1);
+            const active = Boolean(chk && chk.checked);
+            if (box) box.classList.toggle('hidden', !active);
+            if (active) {
+                const stockAct = redondearCantidad(document.getElementById('edit-prod-stock')?.value) || 0;
+                const compraUnit = parseFloat(document.getElementById('edit-prod-compra')?.value) || 0;
+                const bCantEl = document.getElementById('edit-prod-bultos-cant');
+                const bCostoEl = document.getElementById('edit-prod-compra-bulto');
+                if (bCantEl) bCantEl.value = udsBulto > 0 ? redondearCantidad(stockAct / udsBulto) : stockAct;
+                if (bCostoEl) bCostoEl.value = (compraUnit * udsBulto).toFixed(2);
+            }
+            actualizarResumenEdicionCompra();
+        }
+
+        function recalcularDesdeBultoEditar(desdeUdsPorBulto = false) {
+            const chk = document.getElementById('edit-prod-modo-bulto');
+            const udsBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto')?.value || 1, 10) || 1);
+            const hint = document.getElementById('edit-prod-bulto-hint');
+            if (!chk || !chk.checked) {
+                if (hint) hint.innerText = udsBulto > 1 ? `1 bulto = ${udsBulto} uds` : '';
+                actualizarResumenEdicionCompra();
+                return;
+            }
+            const bCant = Math.max(0, parseFloat(document.getElementById('edit-prod-bultos-cant')?.value) || 0);
+            const bCosto = Math.max(0, parseFloat(document.getElementById('edit-prod-compra-bulto')?.value) || 0);
+            const totalUds = redondearCantidad(bCant * udsBulto);
+            const costoUnit = udsBulto > 0 ? (bCosto / udsBulto) : bCosto;
+            const stockEl = document.getElementById('edit-prod-stock');
+            const compraEl = document.getElementById('edit-prod-compra');
+            if (stockEl && (!desdeUdsPorBulto || bCant > 0)) stockEl.value = totalUds;
+            if (compraEl && (!desdeUdsPorBulto || bCosto > 0)) compraEl.value = costoUnit.toFixed(4).replace(/\.?0+$/, '') || '0';
+            if (hint) hint.innerText = `${bCant} bulto(s) × ${udsBulto} = ${totalUds} uds`;
+            recalcularVentaDesdeMargenEditar();
+            actualizarResumenEdicionCompra();
+        }
+
+        function onCambioCostoUnitarioEditar() {
+            const chk = document.getElementById('edit-prod-modo-bulto');
+            if (chk && chk.checked) {
+                const udsBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto')?.value || 1, 10) || 1);
+                const compraUnit = parseFloat(document.getElementById('edit-prod-compra')?.value) || 0;
+                const bCostoEl = document.getElementById('edit-prod-compra-bulto');
+                if (bCostoEl) bCostoEl.value = (compraUnit * udsBulto).toFixed(2);
+            }
+            recalcularVentaDesdeMargenEditar();
+            actualizarResumenEdicionCompra();
+        }
+
+        function onCambioStockEditar() {
+            const chk = document.getElementById('edit-prod-modo-bulto');
+            if (chk && chk.checked) {
+                const udsBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto')?.value || 1, 10) || 1);
+                const stockAct = redondearCantidad(document.getElementById('edit-prod-stock')?.value) || 0;
+                const bCantEl = document.getElementById('edit-prod-bultos-cant');
+                if (bCantEl) bCantEl.value = udsBulto > 0 ? redondearCantidad(stockAct / udsBulto) : stockAct;
+            }
+            actualizarResumenEdicionCompra();
+        }
+
+        let _editProdMonedaAnterior = 'usd';
+
+        function actualizarLabelsMonedaEditar() {
+            const m = (document.getElementById('edit-prod-moneda-input') && document.getElementById('edit-prod-moneda-input').value) || 'usd';
+            const tag = m === 'usd' ? 'USD' : 'Bs.';
+            const lCompra = document.getElementById('lbl-edit-prod-compra');
+            const lVenta = document.getElementById('lbl-edit-prod-venta');
+            const lBulto = document.getElementById('lbl-edit-prod-compra-bulto');
+            const lMayor = document.getElementById('lbl-edit-prod-mayor');
+            const lPrev = document.getElementById('lbl-edit-prod-precio-anterior');
+            if (lCompra) lCompra.innerText = `Compra Unit. (${tag}) *`;
+            if (lVenta) lVenta.innerText = `Venta (${tag}) *`;
+            if (lBulto) lBulto.innerText = `Costo por Bulto (${tag})`;
+            if (lMayor) lMayor.innerText = `Precio al Mayor (${tag})`;
+            if (lPrev) lPrev.innerText = `🏷️ Precio Anterior / Tachado (${tag}, Opcional para Ofertas)`;
+        }
+
+        function onCambioMonedaEditar() {
+            const st = obtenerTiendaActiva();
+            const tasa = obtenerTasaActual(st);
+            const sel = document.getElementById('edit-prod-moneda-input');
+            const nuevaMoneda = (sel && sel.value) || 'usd';
+            const viejaMoneda = _editProdMonedaAnterior;
+            if (nuevaMoneda !== viejaMoneda) {
+                const factor = nuevaMoneda === 'local' ? tasa : (1 / tasa);
+                ['edit-prod-compra', 'edit-prod-venta', 'edit-prod-compra-bulto', 'edit-prod-mayor', 'edit-prod-precio-anterior'].forEach(idEl => {
+                    const el = document.getElementById(idEl);
+                    if (!el || el.value === '') return;
+                    const v = parseFloat(el.value);
+                    if (!isNaN(v) && v > 0) {
+                        const dec = idEl === 'edit-prod-compra' ? 4 : 2;
+                        el.value = (v * factor).toFixed(dec).replace(/\.?0+$/, '') || '0';
+                    }
+                });
+                _editProdMonedaAnterior = nuevaMoneda;
+            }
+            actualizarLabelsMonedaEditar();
+            actualizarPreviewEditarProducto();
+            actualizarResumenEdicionCompra();
+        }
+
+        function actualizarPreviewEditarProducto() {
+            const st = obtenerTiendaActiva();
+            const el = document.getElementById('edit-prod-preview-bs');
+            if (!st || !el) return;
+            const tasa = obtenerTasaActual(st);
+            const moneda = (document.getElementById('edit-prod-moneda-input') && document.getElementById('edit-prod-moneda-input').value) || 'usd';
+            const compraRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-compra')?.value) || 0);
+            const ventaRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-venta')?.value) || 0);
+            const mayorRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-mayor')?.value) || 0);
+            const compraUsd = moneda === 'usd' ? compraRaw : (compraRaw / tasa);
+            const ventaUsd = moneda === 'usd' ? ventaRaw : (ventaRaw / tasa);
+            const mayorUsd = mayorRaw > 0 ? (moneda === 'usd' ? mayorRaw : (mayorRaw / tasa)) : 0;
+            const margenPct = (compraUsd > 0 && ventaUsd > 0) ? (((ventaUsd - compraUsd) / compraUsd) * 100) : 0;
+            const lineas = [
+                `Tasa BCV: <b>Bs. ${tasa.toFixed(2)}</b> · Guardado en base USD`,
+                `Compra: <b>${formatearUsd(compraUsd)}</b> = ${formatearLocal(compraUsd, st)} | Venta: <b>${formatearUsd(ventaUsd)}</b> = <b class="text-emerald-700">${formatearLocal(ventaUsd, st)}</b>`
+            ];
+            if (mayorUsd > 0) lineas.push(`Mayor: <b>${formatearUsd(mayorUsd)}</b> = ${formatearLocal(mayorUsd, st)}`);
+            if (moneda === 'local' && tasa <= 1.0001) {
+                lineas.push('<span class="text-amber-800">⚠️ Tasa actual es Bs. 1,00. Configura la tasa BCV antes de editar en bolívares.</span>');
+            }
+            if (margenPct > 300) {
+                lineas.push(`<span class="text-rose-700">⚠️ Margen muy alto (${margenPct.toFixed(0)}%). Verifica moneda (USD vs Bs.).</span>`);
+            }
+            el.innerHTML = lineas.join('<br>');
+        }
+
+        function actualizarResumenEdicionCompra() {
+            const st = obtenerTiendaActiva();
+            const resEl = document.getElementById('edit-prod-resumen-sync');
+            const origenBox = document.getElementById('edit-prod-origen-box');
+            const syncChk = document.getElementById('edit-prod-sync-finanzas');
+            if (!st || !resEl) return;
+            const id = document.getElementById('edit-prod-id')?.value;
+            const p = (st.inventario || []).find(item => item.id === id);
+            if (!p) { resEl.innerText = ''; return; }
+            const syncOn = Boolean(syncChk && syncChk.checked);
+            if (origenBox) origenBox.classList.toggle('hidden', !syncOn);
+
+            const infoAnt = calcularCostoRegistradoProducto(st, p);
+            const monedaEdit = (document.getElementById('edit-prod-moneda-input') && document.getElementById('edit-prod-moneda-input').value) || 'usd';
+            const tasaEdit = obtenerTasaActual(st);
+            const nuevoCompraUnitRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-compra')?.value) || 0);
+            const nuevoCompraUnit = monedaEdit === 'usd' ? nuevoCompraUnitRaw : (nuevoCompraUnitRaw / tasaEdit);
+            const nuevoStock = Math.max(0, redondearCantidad(document.getElementById('edit-prod-stock')?.value) || 0);
+            const nuevoTotal = nuevoCompraUnit * nuevoStock;
+            if (typeof actualizarPreviewEditarProducto === 'function') actualizarPreviewEditarProducto();
+            const nuevoOrigen = document.getElementById('edit-prod-origen-pago')?.value || 'efectivo_local';
+
+            if (!syncOn) {
+                resEl.innerHTML = 'Solo se actualizarán los datos del producto (sin mover caja ni deudas).';
+                return;
+            }
+
+            const etqOrigen = {
+                efectivo_local: 'Efectivo Local',
+                efectivo_usd: 'Efectivo USD',
+                banco: 'Banco / Pago Móvil',
+                fiado_proveedor: 'Fiado a Proveedor',
+                externo: 'Externo (sin descuento)'
+            };
+            const diff = nuevoTotal - (infoAnt.tieneVinculo ? infoAnt.totalRegistradoUsd : 0);
+            const txtAnt = infoAnt.tieneVinculo
+                ? `Registrado antes: <b>${formatearUsd(infoAnt.totalRegistradoUsd)}</b> (${etqOrigen[infoAnt.origen] || infoAnt.origen}${infoAnt.esLegacy ? ' · auto-detectado' : ''})`
+                : `Sin gasto previo vinculado`;
+            const txtNuevo = `Nuevo total: <b>${formatearUsd(nuevoTotal)}</b> (${etqOrigen[nuevoOrigen] || nuevoOrigen})`;
+            const txtDiff = infoAnt.tieneVinculo
+                ? (Math.abs(diff) < 0.005 ? ' • Sin diferencia en monto.' : (diff > 0 ? ` • Diferencia: <b class="text-rose-700">+${formatearUsd(diff)}</b> a descontar/deber.` : ` • Diferencia: <b class="text-emerald-700">${formatearUsd(Math.abs(diff))}</b> a devolver/reducir.`))
+                : (nuevoOrigen !== 'externo' && nuevoTotal > 0 ? ` • Se registrará en ${etqOrigen[nuevoOrigen]}.` : '');
+            resEl.innerHTML = `${txtAnt}<br>${txtNuevo}${txtDiff}`;
+        }
+
         function abrirModalEditarProducto(id) {
             const st = obtenerTiendaActiva();
             if (!st) return;
             const p = st.inventario.find(item => item.id === id);
             if (!p) return;
+            const editMonEl = document.getElementById('edit-prod-moneda-input');
+            if (editMonEl) editMonEl.value = 'usd';
+            _editProdMonedaAnterior = 'usd';
+            actualizarLabelsMonedaEditar();
             document.getElementById('edit-prod-id').value = p.id;
             document.getElementById('edit-prod-barcode').value = p.barcode || '';
             document.getElementById('edit-prod-nombre').value = p.nombre;
-            document.getElementById('edit-prod-compra').value = p.precioCompraUsd;
+            document.getElementById('edit-prod-compra').value = Number(p.precioCompraUsd || 0).toFixed(4).replace(/\.?0+$/, '') || '0';
             document.getElementById('edit-prod-venta').value = p.precioVentaUsd;
             actualizarMargenDesdeVentaEditar();
             document.getElementById('edit-prod-stock').value = redondearCantidad(p.stock);
@@ -8413,6 +9136,36 @@
             if (document.getElementById('edit-prod-categoria')) document.getElementById('edit-prod-categoria').value = p.categoria || '';
             if (document.getElementById('edit-prod-precio-anterior')) document.getElementById('edit-prod-precio-anterior').value = (p.precioAnteriorUsd && p.precioAnteriorUsd > 0) ? p.precioAnteriorUsd : '';
             if (document.getElementById('edit-prod-catalogo')) document.getElementById('edit-prod-catalogo').checked = Boolean(p.mostrarEnCatalogo);
+
+            // Cargar modo bulto y origen de pago vinculado
+            const infoCompra = calcularCostoRegistradoProducto(st, p);
+            const chkBulto = document.getElementById('edit-prod-modo-bulto');
+            const boxBulto = document.getElementById('edit-prod-bulto-box');
+            const hintBulto = document.getElementById('edit-prod-bulto-hint');
+            const udsBulto = Math.max(1, parseInt(p.unidadesPorBulto || 1, 10) || 1);
+            const veniaEnBulto = Boolean((p.registroCompra && p.registroCompra.modoBulto) || udsBulto > 1);
+            if (chkBulto) chkBulto.checked = veniaEnBulto;
+            if (boxBulto) boxBulto.classList.toggle('hidden', !veniaEnBulto);
+            if (veniaEnBulto) {
+                const bCantEl = document.getElementById('edit-prod-bultos-cant');
+                const bCostoEl = document.getElementById('edit-prod-compra-bulto');
+                const bCantVal = redondearCantidad((parseFloat(p.stock) || 0) / udsBulto);
+                if (bCantEl) bCantEl.value = bCantVal;
+                if (bCostoEl) bCostoEl.value = ((parseFloat(p.precioCompraUsd) || 0) * udsBulto).toFixed(2);
+                if (hintBulto) hintBulto.innerText = `${bCantVal} bulto(s) × ${udsBulto} = ${redondearCantidad(p.stock)} uds`;
+            } else if (hintBulto) {
+                hintBulto.innerText = '';
+            }
+
+            const syncChk = document.getElementById('edit-prod-sync-finanzas');
+            if (syncChk) syncChk.checked = infoCompra.tieneVinculo;
+            const origSel = document.getElementById('edit-prod-origen-pago');
+            if (origSel) {
+                const op = infoCompra.origen || 'externo';
+                origSel.value = ['efectivo_local', 'efectivo_usd', 'banco', 'fiado_proveedor', 'externo'].includes(op) ? op : 'externo';
+            }
+            actualizarResumenEdicionCompra();
+
             imagenProductoEditarTemporal = '';
             const camEl = document.getElementById('edit-prod-img-camera');
             const galEl = document.getElementById('edit-prod-img-gallery');
@@ -8466,20 +9219,182 @@
             const p = st.inventario.find(item => item.id === id);
             if (!p) return;
 
-            p.barcode = document.getElementById('edit-prod-barcode').value.trim();
-            p.nombre = document.getElementById('edit-prod-nombre').value.trim();
-            p.precioCompraUsd = parseFloat(document.getElementById('edit-prod-compra').value) || 0;
-            p.precioVentaUsd = parseFloat(document.getElementById('edit-prod-venta').value) || 0;
-            p.stock = redondearCantidad(document.getElementById('edit-prod-stock').value) || 0;
-            if (document.getElementById('edit-prod-unidad')) p.unidadVenta = document.getElementById('edit-prod-unidad').value || 'unidad';
-            p.caducidad = document.getElementById('edit-prod-caducidad').value;
-            p.proveedor = document.getElementById('edit-prod-proveedor').value.trim();
-            p.provTel = document.getElementById('edit-prod-prov-tel').value.trim();
-            if (document.getElementById('edit-prod-mayor')) p.precioMayorUsd = parseFloat(document.getElementById('edit-prod-mayor').value) || 0;
+            const nuevoBarcode = document.getElementById('edit-prod-barcode').value.trim();
+            const nuevoNombre = document.getElementById('edit-prod-nombre').value.trim();
+            const monedaEdit = (document.getElementById('edit-prod-moneda-input') && document.getElementById('edit-prod-moneda-input').value) || 'usd';
+            const tasaEdit = obtenerTasaActual(st);
+            if (monedaEdit === 'local' && tasaEdit <= 1.0001) {
+                const okTasa = confirm(
+                    `⚠️ Atención: Tu tasa BCV actual es Bs. ${tasaEdit.toFixed(2)}.\n\n` +
+                    `Si editas en bolívares con tasa 1, se guardarán como dólares.\n\n` +
+                    `¿Seguro que deseas continuar?`
+                );
+                if (!okTasa) return;
+            }
+            const nuevoCompraRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-compra').value) || 0);
+            const nuevoVentaRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-venta').value) || 0);
+            const nuevoCompraUnit = monedaEdit === 'usd' ? nuevoCompraRaw : (nuevoCompraRaw / tasaEdit);
+            const nuevoVenta = monedaEdit === 'usd' ? nuevoVentaRaw : (nuevoVentaRaw / tasaEdit);
+            const nuevoStock = Math.max(0, redondearCantidad(document.getElementById('edit-prod-stock').value) || 0);
+            if (nuevoCompraUnit > 0 && nuevoVenta > 0) {
+                const margenEditPct = ((nuevoVenta - nuevoCompraUnit) / nuevoCompraUnit) * 100;
+                if (margenEditPct > 300) {
+                    const okM = confirm(
+                        `⚠️ El precio de venta editado tiene una ganancia de ${margenEditPct.toFixed(0)}%:\n\n` +
+                        `• Costo unitario: ${formatearUsd(nuevoCompraUnit)} (${formatearLocal(nuevoCompraUnit, st)})\n` +
+                        `• Venta unitaria: ${formatearUsd(nuevoVenta)} (${formatearLocal(nuevoVenta, st)})\n\n` +
+                        `¿Guardar de todos modos?`
+                    );
+                    if (!okM) return;
+                }
+            }
+            const nuevoUnidad = (document.getElementById('edit-prod-unidad') && document.getElementById('edit-prod-unidad').value) || 'unidad';
+            const nuevoCaducidad = document.getElementById('edit-prod-caducidad').value;
+            const nuevoProveedor = document.getElementById('edit-prod-proveedor').value.trim();
+            const nuevoProvTel = document.getElementById('edit-prod-prov-tel').value.trim();
+            const nuevoBulto = Math.max(1, parseInt((document.getElementById('edit-prod-bulto') && document.getElementById('edit-prod-bulto').value) || 1, 10) || 1);
+            const modoBultoEdit = Boolean(document.getElementById('edit-prod-modo-bulto') && document.getElementById('edit-prod-modo-bulto').checked);
+            const syncFinanzas = Boolean(document.getElementById('edit-prod-sync-finanzas') && document.getElementById('edit-prod-sync-finanzas').checked);
+            const nuevoOrigen = (document.getElementById('edit-prod-origen-pago') && document.getElementById('edit-prod-origen-pago').value) || 'externo';
+
+            if (!nuevoNombre) {
+                return mostrarAviso('El nombre del producto es obligatorio.', 'Dato Requerido');
+            }
+            if (syncFinanzas && nuevoOrigen === 'fiado_proveedor' && !nuevoProveedor) {
+                return mostrarAviso('Para registrar la compra como Fiado a Proveedor debes indicar el nombre del proveedor.', 'Proveedor Requerido');
+            }
+
+            let resumenAjuste = '';
+            const nuevoTotalCompraUsd = nuevoCompraUnit * nuevoStock;
+            const stockAnterior = redondearCantidad(p.stock) || 0;
+            const compraAnterior = parseFloat(p.precioCompraUsd) || 0;
+            const infoAnt = calcularCostoRegistradoProducto(st, p);
+            const huboCambioFinanciero = (
+                Math.abs(nuevoTotalCompraUsd - infoAnt.totalRegistradoUsd) > 0.004 ||
+                nuevoOrigen !== infoAnt.origen ||
+                nuevoNombre !== p.nombre ||
+                nuevoProveedor !== (p.proveedor || '') ||
+                Math.abs(nuevoStock - stockAnterior) > 0.0001 ||
+                Math.abs(nuevoCompraUnit - compraAnterior) > 0.0001
+            );
+
+            if (syncFinanzas && (infoAnt.tieneVinculo || nuevoOrigen !== 'externo') && huboCambioFinanciero) {
+                // Validar saldo disponible antes de revertir (considerando el reembolso que ocurrirá en esa cuenta)
+                if (nuevoOrigen !== 'fiado_proveedor' && nuevoOrigen !== 'externo' && nuevoTotalCompraUsd > 0) {
+                    let saldoProyectado = obtenerSaldoCuentaUsd(st, nuevoOrigen);
+                    infoAnt.movs.finanzasDirectas.forEach(f => {
+                        if (f.cuenta === nuevoOrigen && !(infoAnt.movs.deudasDirectas.length > 0 && f.esAbonoInicialCompra)) {
+                            saldoProyectado += (parseFloat(f.montoUsd) || 0);
+                        }
+                    });
+                    infoAnt.movs.comisionesDirectas.forEach(f => {
+                        if (f.cuenta === nuevoOrigen) saldoProyectado += (parseFloat(f.montoUsd) || 0);
+                    });
+                    infoAnt.movs.finanzasFactura.forEach(f => {
+                        if (f.cuenta === nuevoOrigen) {
+                            const l = (f.lineas || []).find(it => it.productoId === p.id);
+                            if (l) saldoProyectado += (parseFloat(l.costoUsd) || 0);
+                        }
+                    });
+                    if (nuevoTotalCompraUsd > saldoProyectado + 0.01) {
+                        return mostrarAviso(
+                            `Saldo insuficiente en la cuenta seleccionada para cubrir el nuevo monto (${formatearUsd(saldoProyectado)} disponibles vs ${formatearUsd(nuevoTotalCompraUsd)} requeridos).`,
+                            'Saldo Insuficiente'
+                        );
+                    }
+                }
+
+                // Revertir el registro anterior exactamente
+                const rev = revertirCompraEnCajaYDeuda(st, p);
+                const ahoraEdit = Date.now();
+                const nuevoLoteId = 'LOT-' + ahoraEdit + '-' + Math.random().toString(36).substring(2, 5).toUpperCase();
+                const finanzaIds = [];
+                let deudaProveedorId = '';
+                const bultoDesc = modoBultoEdit ? ` · ${redondearCantidad(nuevoStock / nuevoBulto)} bulto(s)` : '';
+
+                if (nuevoOrigen === 'fiado_proveedor' && nuevoTotalCompraUsd > 0.0001) {
+                    if (!st.deudasProveedores) st.deudasProveedores = [];
+                    deudaProveedorId = 'PROV-' + ahoraEdit + '-' + Math.random().toString(36).substring(2, 5).toUpperCase();
+                    st.deudasProveedores.unshift({
+                        id: deudaProveedorId,
+                        proveedor: nuevoProveedor,
+                        telefono: nuevoProvTel,
+                        producto: `${nuevoNombre} (x${nuevoStock}${bultoDesc})`,
+                        montoTotalUsd: nuevoTotalCompraUsd,
+                        pendienteUsd: nuevoTotalCompraUsd,
+                        fechaPago: (p.registroCompra && p.registroCompra.fechaPago) || '',
+                        productoId: p.id,
+                        loteCompraId: nuevoLoteId,
+                        costoBaseUsd: nuevoTotalCompraUsd,
+                        costoExtrasUsd: 0,
+                        fecha: ahoraEdit,
+                        abonos: []
+                    });
+                    resumenAjuste = ` Deuda con ${nuevoProveedor} actualizada a ${formatearUsd(nuevoTotalCompraUsd)}.`;
+                } else if (nuevoOrigen !== 'externo' && nuevoTotalCompraUsd > 0.0001) {
+                    ajustarSaldoCuentaUsd(st, nuevoOrigen, -nuevoTotalCompraUsd);
+                    const finId = 'FIN-' + ahoraEdit;
+                    finanzaIds.push(finId);
+                    st.finanzas.unshift({
+                        id: finId,
+                        tipo: 'compra_stock',
+                        cuenta: nuevoOrigen,
+                        montoUsd: nuevoTotalCompraUsd,
+                        descripcion: `Compra stock (${nuevoStock}x ${nuevoNombre}${bultoDesc})${nuevoProveedor ? ' - ' + nuevoProveedor : ''} [Ajustado]`,
+                        productoId: p.id,
+                        loteCompraId: nuevoLoteId,
+                        nombreProducto: nuevoNombre,
+                        fecha: ahoraEdit
+                    });
+                    resumenAjuste = ` Gasto y caja actualizados (${formatearUsd(nuevoTotalCompraUsd)}).`;
+                } else if (rev.reembolsadoUsd > 0 || rev.deudaEliminadaUsd > 0) {
+                    resumenAjuste = ` Se revirtió ${rev.reembolsadoUsd > 0 ? formatearUsd(rev.reembolsadoUsd) + ' en caja' : ''}${rev.deudaEliminadaUsd > 0 ? ' y ' + formatearUsd(rev.deudaEliminadaUsd) + ' en deuda' : ''}.`;
+                }
+
+                p.registroCompra = {
+                    loteCompraId: nuevoLoteId,
+                    modoBulto: modoBultoEdit,
+                    cantidadIngresada: modoBultoEdit ? redondearCantidad(nuevoStock / nuevoBulto) : nuevoStock,
+                    stockAgregado: nuevoStock,
+                    udsPorBulto: modoBultoEdit ? nuevoBulto : 1,
+                    moneda: 'usd',
+                    tasa: obtenerTasaActual(st),
+                    costoBaseUsd: nuevoTotalCompraUsd,
+                    costoExtrasUsd: 0,
+                    costoTotalUsd: nuevoTotalCompraUsd,
+                    comisionUsd: 0,
+                    origenPago: nuevoOrigen,
+                    cuentaAbono: nuevoOrigen,
+                    abonoInicialUsd: 0,
+                    finanzaIds,
+                    deudaProveedorId,
+                    esReposicion: false,
+                    fecha: ahoraEdit
+                };
+                p.origenPago = nuevoOrigen;
+                p.origenUltimoPago = nuevoOrigen;
+            }
+
+            p.barcode = nuevoBarcode;
+            p.nombre = nuevoNombre;
+            p.precioCompraUsd = nuevoCompraUnit;
+            p.precioVentaUsd = nuevoVenta;
+            p.stock = nuevoStock;
+            p.unidadVenta = nuevoUnidad;
+            p.caducidad = nuevoCaducidad;
+            p.proveedor = nuevoProveedor;
+            p.provTel = nuevoProvTel;
+            if (document.getElementById('edit-prod-mayor')) {
+                const mayorRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-mayor').value) || 0);
+                p.precioMayorUsd = mayorRaw > 0 ? (monedaEdit === 'usd' ? mayorRaw : (mayorRaw / tasaEdit)) : 0;
+            }
             if (document.getElementById('edit-prod-min-mayor')) p.minimoMayor = Math.max(0, parseInt(document.getElementById('edit-prod-min-mayor').value || 0, 10) || 0);
-            if (document.getElementById('edit-prod-bulto')) p.unidadesPorBulto = Math.max(1, parseInt(document.getElementById('edit-prod-bulto').value || 1, 10) || 1);
+            p.unidadesPorBulto = nuevoBulto;
             if (document.getElementById('edit-prod-categoria')) p.categoria = document.getElementById('edit-prod-categoria').value.trim();
-            if (document.getElementById('edit-prod-precio-anterior')) p.precioAnteriorUsd = Math.max(0, parseFloat(document.getElementById('edit-prod-precio-anterior').value) || 0);
+            if (document.getElementById('edit-prod-precio-anterior')) {
+                const prevRaw = Math.max(0, parseFloat(document.getElementById('edit-prod-precio-anterior').value) || 0);
+                p.precioAnteriorUsd = prevRaw > 0 ? (monedaEdit === 'usd' ? prevRaw : (prevRaw / tasaEdit)) : 0;
+            }
             if (document.getElementById('edit-prod-catalogo')) {
                 const wantsCat = document.getElementById('edit-prod-catalogo').checked;
                 if (wantsCat && !p.mostrarEnCatalogo && typeof puedeAgregarAlCatalogo === 'function') {
@@ -8515,7 +9430,7 @@
 
             cerrarModalEditarProducto();
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Producto actualizado.', 'Cambios Guardados');
+            mostrarAviso(`Producto actualizado.${resumenAjuste}`, 'Cambios Guardados');
         });
 
         function eliminarProducto(id) {
@@ -8524,12 +9439,63 @@
             if (verificarBloqueoNegocioActivo()) return;
             if (verificarBloqueoPorHorarioOCierre()) return;
 
-            st.inventario = st.inventario.filter(p => p.id !== id);
+            const p = (st.inventario || []).find(item => item.id === id);
+            if (!p) return;
+
+            const ventasConProd = (st.ventas || []).filter(v => Array.isArray(v.items) && v.items.some(it => it.prodId === id)).length;
+            const infoCompra = calcularCostoRegistradoProducto(st, p);
+
+            let msgConfirm = `¿Eliminar "${p.nombre}" del inventario?
+`;
+            if (ventasConProd > 0) {
+                msgConfirm += `
+⚠️ Atención: este producto aparece en ${ventasConProd} venta(s) anterior(es). Las ventas históricas se conservarán.
+`;
+            }
+            if (infoCompra.tieneVinculo) {
+                msgConfirm += `
+🔄 Se revertirá automáticamente su compra vinculada:
+`;
+                if (infoCompra.totalPagadoUsd > 0 || infoCompra.totalComisionesUsd > 0) {
+                    msgConfirm += `• Se devolverá dinero a caja/banco (${formatearUsd(infoCompra.totalPagadoUsd + infoCompra.totalComisionesUsd)})
+`;
+                }
+                if (infoCompra.totalPendienteDeudaUsd > 0) {
+                    msgConfirm += `• Se eliminará/ajustará la deuda de proveedor (${formatearUsd(infoCompra.totalPendienteDeudaUsd)})
+`;
+                }
+                msgConfirm += `• Se quitará el gasto de compra de tus registros.
+`;
+            } else {
+                msgConfirm += `
+(No se encontró un gasto vinculado directo en caja/deudas para revertir.)
+`;
+            }
+
+            if (!confirm(msgConfirm)) return;
+
+            let rev = { reembolsadoUsd: 0, deudaEliminadaUsd: 0, finanzasEliminadas: 0, deudasAjustadas: 0, facturasAjustadas: 0 };
+            if (infoCompra.tieneVinculo) {
+                rev = revertirCompraEnCajaYDeuda(st, p);
+            }
+
+            st.inventario = st.inventario.filter(item => item.id !== id);
             carritoVenta = carritoVenta.filter(item => item.prodId !== id);
             if (typeof window.eliminarImagenProductoNube === 'function') {
                 window.eliminarImagenProductoNube(st.storeId, id);
             }
             guardarTodo({ syncCloud: true, syncUser: false });
+
+            const partes = [];
+            if (rev.reembolsadoUsd > 0.004) partes.push(`devueltos ${formatearUsd(rev.reembolsadoUsd)} a caja/banco`);
+            if (rev.deudaEliminadaUsd > 0.004) partes.push(`anulados ${formatearUsd(rev.deudaEliminadaUsd)} en deuda de proveedor`);
+            if (rev.finanzasEliminadas > 0) partes.push(`${rev.finanzasEliminadas} gasto(s) eliminado(s)`);
+            mostrarAviso(
+                partes.length > 0
+                    ? `"${p.nombre}" eliminado: ${partes.join(', ')}.`
+                    : `"${p.nombre}" eliminado del inventario.`,
+                'Producto Eliminado'
+            );
         }
 
         function toggleDatosClienteVenta(checked) {
@@ -8900,7 +9866,6 @@
             });
 
             document.getElementById('venta-monto-pagado').value = '';
-            if (document.getElementById('venta-descuento-pct')) document.getElementById('venta-descuento-pct').value = '0';
             document.getElementById('venta-comprobante').value = '';
             renderPagosMixtosVenta();
             calcularTotalesVentaUI();
@@ -9228,6 +10193,7 @@
 
             if (tipo === 'devolucion') {
                 carritoVenta.forEach(item => {
+                    if (item.libre) return;
                     const prod = st.inventario.find(p => p.id === item.prodId);
                     if (prod) prod.stock = redondearCantidad((parseFloat(prod.stock) || 0) + redondearCantidad(item.cantidad));
                 });
@@ -9289,6 +10255,9 @@
                 }
                 gananciaOperacionUsd += ((item.precioVentaUsd - (item.precioCompraUsd || 0)) * cantItem);
             });
+            const subtotalBrutoVentaUsd = carritoVenta.reduce((acc, item) => acc + (item.precioVentaUsd * redondearCantidad(item.cantidad)), 0);
+            const descuentoAplicadoUsd = Math.max(0, subtotalBrutoVentaUsd - subtotalUsd);
+            gananciaOperacionUsd -= descuentoAplicadoUsd;
 
             const comprador = obtenerDatosCompradorVenta();
             const ventaId = 'VTA-' + Date.now();
@@ -9319,20 +10288,26 @@
                     } else {
                         st.saldos.efectivo_local = (parseFloat(st.saldos.efectivo_local) || 0) + (abonoAplicadoUsd * tasa);
                     }
+                    const finAbFiadoId = 'FIN-' + Date.now() + '-AF';
+                    window.__lastAbonoFiadoFinId = finAbFiadoId;
                     st.finanzas.unshift({
-                        id: 'FIN-' + Date.now(),
+                        id: finAbFiadoId,
                         tipo: 'abono_fiado',
-                        cuenta: metodo === 'efectivo_usd' ? 'efectivo_usd' : ((metodo === 'pago_movil' || metodo === 'transferencia' || metodo === 'tarjeta' || metodo === 'banco') ? 'banco' : 'efectivo_local'),
+                        cuenta: obtenerCuentaDesdeMetodo(metodo),
                         montoUsd: abonoAplicadoUsd,
                         descripcion: `Abono inicial fiado: ${cliente}`,
+                        ventaId,
                         turnoId: ctxCaja.turnoId,
                         cajaNombre: ctxCaja.cajaNombre,
                         cajeroUid: ctxCaja.cajeroUid,
                         cajeroEmail: ctxCaja.cajeroEmail,
                         fecha: Date.now()
                     });
+                } else {
+                    window.__lastAbonoFiadoFinId = '';
                 }
 
+                let linkedDeudaId = '';
                 if (pendienteUsd > 0.0001) {
                     const existente = (st.deudas || []).find(d =>
                         (parseFloat(d.pendienteUsd) || 0) > 0.001 &&
@@ -9341,6 +10316,7 @@
                     );
 
                     if (existente) {
+                        linkedDeudaId = existente.id;
                         existente.items = [...(existente.items || []), ...carritoVenta];
                         existente.montoTotalUsd = (parseFloat(existente.montoTotalUsd) || 0) + totalUsd;
                         existente.pendienteUsd = (parseFloat(existente.pendienteUsd) || 0) + pendienteUsd;
@@ -9351,11 +10327,12 @@
                         if (fechaPago) existente.fechaPago = fechaPago;
                         if (abonoAplicadoUsd > 0) {
                             if (!existente.abonos) existente.abonos = [];
-                            existente.abonos.push({ montoUsd: abonoAplicadoUsd, metodo, fecha: Date.now() });
+                            existente.abonos.push({ montoUsd: abonoAplicadoUsd, metodo, ventaId, fecha: Date.now() });
                         }
                     } else {
+                        linkedDeudaId = 'FIADO-' + Date.now();
                         st.deudas.unshift({
-                            id: 'FIADO-' + Date.now(),
+                            id: linkedDeudaId,
                             cliente,
                             docId: comprador ? comprador.docId : '',
                             direccion: comprador ? comprador.dir : '',
@@ -9365,8 +10342,9 @@
                             montoTotalUsd: totalUsd,
                             pendienteUsd,
                             gananciaTotalUsd: gananciaOperacionUsd,
+                            ventaId,
                             fecha: Date.now(),
-                            abonos: abonoAplicadoUsd > 0 ? [{ montoUsd: abonoAplicadoUsd, metodo, fecha: Date.now() }] : []
+                            abonos: abonoAplicadoUsd > 0 ? [{ montoUsd: abonoAplicadoUsd, metodo, ventaId, fecha: Date.now() }] : []
                         });
                     }
                 }
@@ -9381,6 +10359,10 @@
                     subtotalUsd,
                     ivaUsd,
                     totalUsd,
+                    abonoInicialUsd: abonoAplicadoUsd,
+                    pendienteInicialUsd: pendienteUsd,
+                    deudaId: linkedDeudaId,
+                    finanzaIds: window.__lastAbonoFiadoFinId ? [window.__lastAbonoFiadoFinId] : [],
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: metodo,
                     comprobante,
@@ -9390,6 +10372,7 @@
                     cajeroEmail: ctxCaja.cajeroEmail,
                     fecha: Date.now()
                 });
+                window.__lastAbonoFiadoFinId = '';
 
                 document.getElementById('fiado-cliente').value = '';
                 document.getElementById('fiado-doc').value = '';
@@ -9413,18 +10396,20 @@
                 const esMixto = pagosNetos.length > 1;
                 const descItems = carritoVenta.map(i => `${i.nombre} ${formatearCantidadUnidad(i.cantidad, i.unidadVenta || 'unidad')}`).join(', ');
 
+                const finanzaIdsVenta = [];
                 pagosNetos.forEach((pg, idxP) => {
                     if ((pg.montoUsd || 0) <= 0.0001) return;
-                    const cuentaDest = pg.metodo === 'efectivo_usd'
-                        ? 'efectivo_usd'
-                        : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'tarjeta' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                    const cuentaDest = obtenerCuentaDesdeMetodo(pg.metodo);
                     ajustarSaldoCuentaUsd(st, cuentaDest, pg.montoUsd);
+                    const finVtaId = 'FIN-' + Date.now() + '-' + idxP + '-' + Math.random().toString(36).substring(2, 4);
+                    finanzaIdsVenta.push(finVtaId);
                     st.finanzas.unshift({
-                        id: 'FIN-' + Date.now() + '-' + idxP,
+                        id: finVtaId,
                         tipo: 'venta',
                         cuenta: cuentaDest,
                         montoUsd: pg.montoUsd,
                         descripcion: `Venta${esMixto ? ' (Mixto)' : ''} (${descItems})${pg.comprobante ? ' • Ref: ' + pg.comprobante : ''}`,
+                        ventaId,
                         turnoId: ctxCaja.turnoId,
                         cajaNombre: ctxCaja.cajaNombre,
                         cajeroUid: ctxCaja.cajeroUid,
@@ -9432,7 +10417,8 @@
                         fecha: Date.now()
                     });
                     if (pg.metodo === 'tarjeta') {
-                        aplicarComisionPosTarjeta(st, pg.montoUsd, `Venta ${ventaId}`);
+                        const comId = aplicarComisionPosTarjeta(st, pg.montoUsd, `Venta ${ventaId}`, { ventaId });
+                        if (comId) finanzaIdsVenta.push(comId);
                     }
                 });
 
@@ -9446,6 +10432,7 @@
                     totalUsd,
                     vueltoUsd,
                     pagos: pagosNetos,
+                    finanzaIds: finanzaIdsVenta,
                     gananciaUsd: gananciaOperacionUsd,
                     metodoPago: esMixto ? 'mixto' : (pagosNetos[0] ? pagosNetos[0].metodo : metodo),
                     comprobante: esMixto ? pagosNetos.map(p => p.comprobante).filter(Boolean).join(', ') : comprobante,
@@ -9592,53 +10579,90 @@
 
             const tasa = obtenerTasaActual(st);
             (v.items || []).forEach(item => {
+                if (item.libre) return;
                 const prod = (st.inventario || []).find(p => p.id === item.prodId);
                 if (prod) prod.stock = redondearCantidad((parseFloat(prod.stock) || 0) + (redondearCantidad(item.cantidad) || 0));
             });
 
+            const finIdsSet = new Set(Array.isArray(v.finanzaIds) ? v.finanzaIds : []);
+            const tieneFinVinculadas = (st.finanzas || []).some(f => finIdsSet.has(f.id) || (f.ventaId && f.ventaId === v.id));
+
             if (v.tipo === 'contado') {
-                if (Array.isArray(v.pagos) && v.pagos.length > 0) {
-                    v.pagos.forEach((pg, idxP) => {
+                if (tieneFinVinculadas) {
+                    const aEliminar = new Set();
+                    (st.finanzas || []).forEach(f => {
+                        if (finIdsSet.has(f.id) || (f.ventaId && f.ventaId === v.id)) {
+                            const amt = parseFloat(f.montoUsd) || 0;
+                            if (f.tipo === 'comision_bancaria') {
+                                ajustarSaldoCuentaUsd(st, f.cuenta || 'banco', amt);
+                            } else {
+                                ajustarSaldoCuentaUsd(st, f.cuenta || 'efectivo_local', -amt);
+                            }
+                            aEliminar.add(f.id);
+                        }
+                    });
+                    st.finanzas = (st.finanzas || []).filter(f => !aEliminar.has(f.id));
+                } else if (Array.isArray(v.pagos) && v.pagos.length > 0) {
+                    v.pagos.forEach((pg) => {
                         if ((pg.montoUsd || 0) <= 0.0001) return;
-                        const cuentaP = pg.metodo === 'efectivo_usd' ? 'efectivo_usd' : ((pg.metodo === 'pago_movil' || pg.metodo === 'transferencia' || pg.metodo === 'tarjeta' || pg.metodo === 'banco') ? 'banco' : 'efectivo_local');
+                        const cuentaP = obtenerCuentaDesdeMetodo(pg.metodo);
                         ajustarSaldoCuentaUsd(st, cuentaP, -(parseFloat(pg.montoUsd) || 0));
-                        st.finanzas.unshift({
-                            id: 'FIN-' + Date.now() + '-' + idxP,
-                            tipo: 'devolucion',
-                            cuenta: cuentaP,
-                            montoUsd: parseFloat(pg.montoUsd) || 0,
-                            descripcion: `Anulación venta ${v.id}`,
-                            fecha: Date.now()
-                        });
                     });
                 } else {
-                    const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'tarjeta' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
+                    const cuenta = obtenerCuentaDesdeMetodo(v.metodoPago);
                     ajustarSaldoCuentaUsd(st, cuenta, -(parseFloat(v.totalUsd) || 0));
-                    st.finanzas.unshift({
-                        id: 'FIN-' + Date.now(),
-                        tipo: 'devolucion',
-                        cuenta,
-                        montoUsd: parseFloat(v.totalUsd) || 0,
-                        descripcion: `Anulación venta ${v.id}`,
-                        fecha: Date.now()
-                    });
                 }
             } else if (v.tipo === 'fiado') {
-                const dIdx = (st.deudas || []).findIndex(d => d.cliente === v.cliente && Math.abs((d.montoTotalUsd || 0) - (v.totalUsd || 0)) < 0.05);
+                // Revertir finanzas vinculadas (ej. abono inicial)
+                if (tieneFinVinculadas) {
+                    const aEliminar = new Set();
+                    (st.finanzas || []).forEach(f => {
+                        if (finIdsSet.has(f.id) || (f.ventaId && f.ventaId === v.id)) {
+                            ajustarSaldoCuentaUsd(st, f.cuenta || 'efectivo_local', -(parseFloat(f.montoUsd) || 0));
+                            aEliminar.add(f.id);
+                        }
+                    });
+                    st.finanzas = (st.finanzas || []).filter(f => !aEliminar.has(f.id));
+                }
+                const dIdx = (st.deudas || []).findIndex(d =>
+                    (v.deudaId && d.id === v.deudaId) ||
+                    (d.ventaId && d.ventaId === v.id) ||
+                    (d.cliente === v.cliente && Math.abs((d.montoTotalUsd || 0) - (v.totalUsd || 0)) < 0.05)
+                );
                 if (dIdx >= 0) {
                     const deuda = st.deudas[dIdx];
-                    const pagado = Math.max(0, (deuda.montoTotalUsd || 0) - (deuda.pendienteUsd || 0));
-                    if (pagado > 0) {
-                        const cuenta = v.metodoPago === 'efectivo_usd' ? 'efectivo_usd' : ((v.metodoPago === 'pago_movil' || v.metodoPago === 'transferencia' || v.metodoPago === 'tarjeta' || v.metodoPago === 'banco') ? 'banco' : 'efectivo_local');
-                        ajustarSaldoCuentaUsd(st, cuenta, -pagado);
+                    const esDeudaCompartida = (parseFloat(deuda.montoTotalUsd) || 0) > ((parseFloat(v.totalUsd) || 0) + 0.05);
+                    if (esDeudaCompartida) {
+                        const abonoProp = parseFloat(v.abonoInicialUsd) || 0;
+                        const pendProp = v.pendienteInicialUsd !== undefined ? (parseFloat(v.pendienteInicialUsd) || 0) : Math.max(0, (parseFloat(v.totalUsd) || 0) - abonoProp);
+                        deuda.montoTotalUsd = Math.max(0, (parseFloat(deuda.montoTotalUsd) || 0) - (parseFloat(v.totalUsd) || 0));
+                        deuda.pendienteUsd = Math.max(0, (parseFloat(deuda.pendienteUsd) || 0) - pendProp);
+                        deuda.gananciaTotalUsd = Math.max(0, (parseFloat(deuda.gananciaTotalUsd) || 0) - (parseFloat(v.gananciaUsd) || 0));
+                        if (Array.isArray(deuda.abonos)) {
+                            deuda.abonos = deuda.abonos.filter(ab => !(ab.ventaId && ab.ventaId === v.id));
+                        }
+                        if (deuda.pendienteUsd <= 0.0001) st.deudas.splice(dIdx, 1);
+                    } else {
+                        // Si no había finanzas vinculadas por ID (venta legacy), reembolsar cada abono por su cuenta real
+                        if (!tieneFinVinculadas && Array.isArray(deuda.abonos) && deuda.abonos.length > 0) {
+                            deuda.abonos.forEach(ab => {
+                                const amtAb = parseFloat(ab.montoUsd) || 0;
+                                if (amtAb > 0) ajustarSaldoCuentaUsd(st, obtenerCuentaDesdeMetodo(ab.metodo || v.metodoPago), -amtAb);
+                            });
+                        } else if (!tieneFinVinculadas) {
+                            const pagado = Math.max(0, (deuda.montoTotalUsd || 0) - (deuda.pendienteUsd || 0));
+                            if (pagado > 0) ajustarSaldoCuentaUsd(st, obtenerCuentaDesdeMetodo(v.metodoPago), -pagado);
+                        }
+                        st.deudas.splice(dIdx, 1);
                     }
-                    st.deudas.splice(dIdx, 1);
+                } else if (!tieneFinVinculadas && (parseFloat(v.abonoInicialUsd) || 0) > 0) {
+                    ajustarSaldoCuentaUsd(st, obtenerCuentaDesdeMetodo(v.metodoPago), -(parseFloat(v.abonoInicialUsd) || 0));
                 }
             }
 
             st.ventas.splice(idx, 1);
             guardarTodo({ syncCloud: true, syncUser: false });
-            mostrarAviso('Venta anulada: stock y caja restaurados.', 'Venta Anulada');
+            mostrarAviso('Venta anulada: stock, caja, comisiones y deuda restaurados.', 'Venta Anulada');
         }
 
         function renderDeudasYVentas() {
@@ -10477,7 +11501,9 @@
             }, 0);
 
             const ventasFiltradas = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo !== 'devolucion');
-            const ventasTotalesUsd = ventasFiltradas.reduce((acc, v) => acc + (parseFloat(v.totalUsd) || 0), 0);
+            const devolucionesFiltradasPre = (st.ventas || []).filter(v => (v.fecha || 0) >= desdeMs && v.tipo === 'devolucion');
+            const devolucionesMontoUsd = devolucionesFiltradasPre.reduce((acc, v) => acc + (parseFloat(v.totalUsd) || 0), 0);
+            const ventasTotalesUsd = Math.max(0, ventasFiltradas.reduce((acc, v) => acc + (parseFloat(v.totalUsd) || 0), 0) - devolucionesMontoUsd);
 
             const porCobrarUsd = (st.deudas || []).reduce((acc, d) => acc + (parseFloat(d.pendienteUsd) || 0), 0);
             const porPagarProveedoresUsd = (st.deudasProveedores || []).reduce((acc, dp) => acc + (parseFloat(dp.pendienteUsd) || 0), 0);
@@ -10498,7 +11524,7 @@
             };
 
             const gastosOperativosUsd = finanzasFiltradas
-                .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'devolucion') && !esMovimientoStockOProveedor(f))
+                .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe' || f.tipo === 'comision_bancaria') && !esMovimientoStockOProveedor(f))
                 .reduce((acc, f) => acc + (parseFloat(f.montoUsd) || 0), 0);
             const gastosFijosUsd = finanzasFiltradas
                 .filter(f => (f.tipo === 'gasto' || f.tipo === 'empleado' || f.tipo === 'jefe') && f.clasificacion === 'fijo' && !esMovimientoStockOProveedor(f))
@@ -11027,12 +12053,31 @@
             if (syncName) syncName.innerText = st.nombre;
             if (syncId) syncId.innerText = st.storeId;
 
+            const salLocalEl = document.getElementById('input-saldo-real-local');
+            const salUsdEl = document.getElementById('input-saldo-real-usd');
+            const salBancoEl = document.getElementById('input-saldo-real-banco');
+            if (salLocalEl && document.activeElement !== salLocalEl) salLocalEl.value = (parseFloat(st.saldos && st.saldos.efectivo_local) || 0).toFixed(2);
+            if (salUsdEl && document.activeElement !== salUsdEl) salUsdEl.value = (parseFloat(st.saldos && st.saldos.efectivo_usd) || 0).toFixed(2);
+            if (salBancoEl && document.activeElement !== salBancoEl) salBancoEl.value = (parseFloat(st.saldos && st.saldos.banco) || 0).toFixed(2);
+
+            const comModoEl = document.getElementById('input-comision-pos-modo');
             const comPosEl = document.getElementById('input-comision-pos-pct');
+            const comMontoEl = document.getElementById('input-comision-pos-monto');
+            const comMonEl = document.getElementById('input-comision-pos-moneda');
+            const comDiaSemEl = document.getElementById('input-comision-pos-dia-semana');
+            const comDiaMesEl = document.getElementById('input-comision-pos-dia-mes');
             const comPmEl = document.getElementById('input-comision-pm-pct');
             const comTrEl = document.getElementById('input-comision-transf-pct');
+            if (comModoEl && document.activeElement !== comModoEl) comModoEl.value = st.comisionPosModo || 'porcentaje';
             if (comPosEl && document.activeElement !== comPosEl) comPosEl.value = st.comisionPosPct || 0;
+            if (comMontoEl && document.activeElement !== comMontoEl) comMontoEl.value = st.comisionPosMonto || 0;
+            if (comMonEl && document.activeElement !== comMonEl) comMonEl.value = st.comisionPosMoneda || 'local';
+            if (comDiaSemEl && document.activeElement !== comDiaSemEl) comDiaSemEl.value = String(st.comisionPosDiaSemana !== undefined ? st.comisionPosDiaSemana : 1);
+            if (comDiaMesEl && document.activeElement !== comDiaMesEl) comDiaMesEl.value = st.comisionPosDiaMes || 1;
             if (comPmEl && document.activeElement !== comPmEl) comPmEl.value = st.comisionPmPct || 0;
             if (comTrEl && document.activeElement !== comTrEl) comTrEl.value = st.comisionTransfPct || 0;
+            if (typeof toggleModoComisionPosUI === 'function') toggleModoComisionPosUI();
+            if (typeof actualizarEstadoCobroPosUI === 'function') actualizarEstadoCobroPosUI(st);
             const inputTasa = document.getElementById('input-tasa-usd');
             if (inputTasa && document.activeElement !== inputTasa) {
                 inputTasa.value = st.tasaUsdLocal || 1;
@@ -11040,7 +12085,9 @@
 
             const inputCap = document.getElementById('input-capital-negocio');
             if (inputCap && document.activeElement !== inputCap) {
-                inputCap.value = (st.capitalInicial || 0).toFixed(2);
+                const capMon = (document.getElementById('input-capital-moneda') && document.getElementById('input-capital-moneda').value) || 'usd';
+                const capVal = capMon === 'local' ? ((parseFloat(st.capitalInicial) || 0) * obtenerTasaActual(st)) : (parseFloat(st.capitalInicial) || 0);
+                inputCap.value = capVal.toFixed(2);
             }
 
             const hCfg = st.horarioConfig || { activo: false, horaAbrir: '08:00', horaCerrar: '18:00' };
@@ -11404,6 +12451,7 @@
             } else if (typeof actualizarLabelsUnidadProducto === 'function') {
                 actualizarLabelsUnidadProducto();
             }
+            if (typeof actualizarLabelsMonedaProducto === 'function') actualizarLabelsMonedaProducto();
         }
 
         function onCambioModoRegistroProducto(modo) {
@@ -11420,6 +12468,7 @@
             }
             if (typeof actualizarLabelsUnidadProducto === 'function') actualizarLabelsUnidadProducto();
             toggleModoBultoProducto();
+            if (typeof actualizarLabelsMonedaProducto === 'function') actualizarLabelsMonedaProducto();
             if (typeof onCambioCompraOBultoProducto === 'function') onCambioCompraOBultoProducto();
         }
 
@@ -11983,32 +13032,197 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             }
         }
 
-        function aplicarComisionPosTarjeta(st, montoUsd, referenciaDesc) {
+        function guardarSaldosRealesCuentas() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') {
+                return mostrarAviso('Solo el Dueño o Socio puede ajustar los saldos reales de las cuentas.', 'Permiso Requerido');
+            }
+            const parseVal = (id) => {
+                const raw = String(document.getElementById(id)?.value || '').replace(',', '.');
+                const n = parseFloat(raw);
+                return (isFinite(n) && n >= 0) ? n : 0;
+            };
+            const nuevoLocal = parseVal('input-saldo-real-local');
+            const nuevoUsd = parseVal('input-saldo-real-usd');
+            const nuevoBanco = parseVal('input-saldo-real-banco');
+            if (!st.saldos) st.saldos = { efectivo_local: 0, efectivo_usd: 0, banco: 0 };
+            const tasa = obtenerTasaActual(st);
+            const cambios = [];
+
+            const registrarAjuste = (cuenta, anterior, nuevo, esUsd, etiqueta) => {
+                const diff = nuevo - anterior;
+                if (Math.abs(diff) < 0.01) return;
+                st.saldos[cuenta] = nuevo;
+                const diffUsd = esUsd ? Math.abs(diff) : (Math.abs(diff) / tasa);
+                st.finanzas.unshift({
+                    id: 'FIN-' + Date.now() + '-AJ-' + Math.random().toString(36).substring(2, 5),
+                    tipo: diff > 0 ? 'ingreso' : 'gasto',
+                    cuenta,
+                    clasificacion: 'ajuste_saldo',
+                    montoUsd: diffUsd,
+                    descripcion: `Ajuste saldo real ${etiqueta}: ${diff > 0 ? '+' : '-'}${esUsd ? '$' : 'Bs. '}${Math.abs(diff).toFixed(2)}`,
+                    fecha: Date.now()
+                });
+                cambios.push(`${etiqueta}: ${esUsd ? '$' : 'Bs. '}${nuevo.toFixed(2)}`);
+            };
+
+            registrarAjuste('efectivo_local', parseFloat(st.saldos.efectivo_local) || 0, nuevoLocal, false, 'Efectivo Bs.');
+            registrarAjuste('efectivo_usd', parseFloat(st.saldos.efectivo_usd) || 0, nuevoUsd, true, 'Efectivo USD');
+            registrarAjuste('banco', parseFloat(st.saldos.banco) || 0, nuevoBanco, false, 'Banco Bs.');
+
+            if (cambios.length === 0) {
+                return mostrarAviso('Los saldos ingresados ya coinciden con tus saldos actuales.', 'Sin Cambios');
+            }
+            guardarTodo({ syncCloud: true, syncUser: false });
+            mostrarAviso(`Saldos reales actualizados: ${cambios.join(' • ')}.`, 'Cuentas Cuadradas');
+        }
+
+        function toggleModoComisionPosUI() {
+            const modo = document.getElementById('input-comision-pos-modo')?.value || 'porcentaje';
+            const pctBox = document.getElementById('pos-pct-box');
+            const fijoBox = document.getElementById('pos-fijo-box');
+            const semWrap = document.getElementById('pos-dia-semana-wrap');
+            const mesWrap = document.getElementById('pos-dia-mes-wrap');
+            if (pctBox) pctBox.classList.toggle('hidden', modo !== 'porcentaje');
+            if (fijoBox) fijoBox.classList.toggle('hidden', modo === 'porcentaje');
+            if (semWrap) semWrap.classList.toggle('hidden', modo !== 'semanal');
+            if (mesWrap) mesWrap.classList.toggle('hidden', modo !== 'mensual');
+        }
+
+        function obtenerClavePeriodoPos(modo, fechaDate = new Date()) {
+            const y = fechaDate.getFullYear();
+            const m = String(fechaDate.getMonth() + 1).padStart(2, '0');
+            if (modo === 'mensual') return `${y}-${m}`;
+            // ISO week key
+            const d = new Date(Date.UTC(fechaDate.getFullYear(), fechaDate.getMonth(), fechaDate.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+        }
+
+        function actualizarEstadoCobroPosUI(st) {
+            const el = document.getElementById('pos-cobro-estado');
+            if (!el || !st) return;
+            const modo = st.comisionPosModo || 'porcentaje';
+            if (modo === 'porcentaje') { el.textContent = ''; return; }
+            const monto = Math.max(0, parseFloat(st.comisionPosMonto) || 0);
+            const monTxt = st.comisionPosMoneda === 'usd' ? '$' : 'Bs. ';
+            const diasSem = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const _dsIdx = parseInt(st.comisionPosDiaSemana, 10);
+            const cuando = modo === 'semanal'
+                ? `cada ${diasSem[Number.isNaN(_dsIdx) ? 1 : _dsIdx] || 'Lunes'}`
+                : `el día ${st.comisionPosDiaMes || 1} de cada mes`;
+            const ult = st.comisionPosUltimoPeriodo ? ` • Último cobro registrado: ${st.comisionPosUltimoPeriodo}` : ' • Sin cobros registrados aún';
+            el.textContent = `Cobro configurado: ${monTxt}${monto.toFixed(2)} ${cuando}${ult}.`;
+        }
+
+        function aplicarCobroPosFijo(st, modo, montoRaw, moneda, periodoKey, etiquetaExtra = '') {
+            if (!st || montoRaw <= 0) return false;
+            const tasa = obtenerTasaActual(st);
+            const montoUsd = moneda === 'usd' ? montoRaw : (montoRaw / tasa);
+            ajustarSaldoCuentaUsd(st, 'banco', -montoUsd);
+            st.finanzas.unshift({
+                id: 'FIN-' + Date.now() + '-POSFIJO-' + Math.random().toString(36).substring(2, 4),
+                tipo: 'comision_bancaria',
+                cuenta: 'banco',
+                montoUsd,
+                clasificacion: 'fijo',
+                descripcion: `Mantenimiento POS (${modo}${etiquetaExtra ? ' ' + etiquetaExtra : ''}) · ${periodoKey}`,
+                fecha: Date.now()
+            });
+            st.comisionPosUltimoPeriodo = periodoKey;
+            return true;
+        }
+
+        function verificarCobroPosPeriodico(st) {
+            if (!st) return false;
+            const modo = st.comisionPosModo || 'porcentaje';
+            if (modo !== 'semanal' && modo !== 'mensual') return false;
+            const monto = Math.max(0, parseFloat(st.comisionPosMonto) || 0);
+            if (monto <= 0) return false;
+            const hoy = new Date();
+            const periodoKey = obtenerClavePeriodoPos(modo, hoy);
+            if (st.comisionPosUltimoPeriodo === periodoKey) return false;
+            let tocaHoyOPaso = false;
+            if (modo === 'mensual') {
+                const diaCobro = Math.max(1, Math.min(28, parseInt(st.comisionPosDiaMes, 10) || 1));
+                tocaHoyOPaso = hoy.getDate() >= diaCobro;
+            } else {
+                const diaObj = parseInt(st.comisionPosDiaSemana, 10);
+                const isoObj = isNaN(diaObj) ? 1 : (diaObj === 0 ? 7 : diaObj);
+                const isoHoy = hoy.getDay() === 0 ? 7 : hoy.getDay();
+                tocaHoyOPaso = isoHoy >= isoObj;
+            }
+            if (!tocaHoyOPaso) return false;
+            return aplicarCobroPosFijo(st, modo, monto, st.comisionPosMoneda || 'local', periodoKey, '(auto)');
+        }
+
+        function registrarCobroPosFijoManual() {
+            const st = obtenerTiendaActiva();
+            if (!st) return;
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') {
+                return mostrarAviso('Solo el Dueño o Socio puede registrar el cobro del Punto de Venta.', 'Permiso Requerido');
+            }
+            const modo = st.comisionPosModo || 'porcentaje';
+            const monto = Math.max(0, parseFloat(st.comisionPosMonto) || 0);
+            if (modo === 'porcentaje' || monto <= 0) {
+                return mostrarAviso('Configura primero un monto fijo semanal o mensual mayor a 0 y guarda los cambios.', 'Configuración Requerida');
+            }
+            const periodoKey = obtenerClavePeriodoPos(modo, new Date());
+            const monTxt = st.comisionPosMoneda === 'usd' ? '$' : 'Bs. ';
+            if (!confirm(`¿Descontar ${monTxt}${monto.toFixed(2)} de tu cuenta de Banco por cobro ${modo} del Punto de Venta (${periodoKey})?`)) return;
+            aplicarCobroPosFijo(st, modo, monto, st.comisionPosMoneda || 'local', periodoKey, '(manual)');
+            guardarTodo({ syncCloud: true, syncUser: false });
+            actualizarEstadoCobroPosUI(st);
+            mostrarAviso(`Cobro ${modo} del POS registrado (${monTxt}${monto.toFixed(2)}) y descontado del Banco.`, 'Cobro Registrado');
+        }
+
+        function aplicarComisionPosTarjeta(st, montoUsd, referenciaDesc, extraMeta = {}) {
+            if ((st.comisionPosModo || 'porcentaje') !== 'porcentaje') return null;
             const pct = Math.max(0, parseFloat(st.comisionPosPct) || 0);
-            if (pct <= 0 || montoUsd <= 0) return;
+            if (pct <= 0 || montoUsd <= 0) return null;
             const comUsd = montoUsd * (pct / 100);
             ajustarSaldoCuentaUsd(st, 'banco', -comUsd);
+            const finId = 'FIN-' + Date.now() + '-POS-' + Math.random().toString(36).substring(2, 4);
             st.finanzas.unshift({
-                id: 'FIN-' + Date.now() + '-POS',
+                id: finId,
                 tipo: 'comision_bancaria',
                 cuenta: 'banco',
                 montoUsd: comUsd,
                 clasificacion: 'variable',
                 descripcion: `Comisión POS (${pct}%): ${referenciaDesc}`,
+                ...extraMeta,
                 fecha: Date.now()
             });
+            return finId;
         }
 
         function guardarComisionPosPct() {
             const st = obtenerTiendaActiva();
             if (!st) return;
+            if (deviceSession.role !== 'dueno' && deviceSession.role !== 'socio') {
+                return mostrarAviso('Solo el Dueño o Socio puede cambiar las comisiones bancarias.', 'Permiso Requerido');
+            }
             const clampPct = (id) => Math.max(0, Math.min(20, parseFloat(document.getElementById(id)?.value) || 0));
+            const modo = document.getElementById('input-comision-pos-modo')?.value || 'porcentaje';
+            st.comisionPosModo = modo;
             st.comisionPosPct = clampPct('input-comision-pos-pct');
+            st.comisionPosMonto = Math.max(0, parseFloat(document.getElementById('input-comision-pos-monto')?.value) || 0);
+            st.comisionPosMoneda = document.getElementById('input-comision-pos-moneda')?.value === 'usd' ? 'usd' : 'local';
+            const _diaSemRaw = parseInt(document.getElementById('input-comision-pos-dia-semana')?.value, 10); st.comisionPosDiaSemana = Number.isNaN(_diaSemRaw) ? 1 : Math.max(0, Math.min(6, _diaSemRaw));
+            st.comisionPosDiaMes = Math.max(1, Math.min(28, parseInt(document.getElementById('input-comision-pos-dia-mes')?.value || 1, 10) || 1));
             st.comisionPmPct = clampPct('input-comision-pm-pct');
             st.comisionTransfPct = clampPct('input-comision-transf-pct');
             guardarTodo({ syncCloud: true, syncUser: false });
+            actualizarEstadoCobroPosUI(st);
+            const posResumen = modo === 'porcentaje'
+                ? `POS ${st.comisionPosPct}%/venta`
+                : `POS fijo ${st.comisionPosMoneda === 'usd' ? '$' : 'Bs. '}${st.comisionPosMonto.toFixed(2)} (${modo})`;
             mostrarAviso(
-                `Comisiones guardadas: POS ${st.comisionPosPct}% • Pago Móvil ${st.comisionPmPct}% • Transferencia ${st.comisionTransfPct}%.`,
+                `Comisiones guardadas: ${posResumen} • Pago Móvil ${st.comisionPmPct}% • Transferencia ${st.comisionTransfPct}%.`,
                 'Comisiones Guardadas'
             );
         }
@@ -12025,7 +13239,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 ? (parseFloat(st.comisionPmPct) || 0)
                 : (parseFloat(st.comisionTransfPct) || 0);
             const tasa = obtenerTasaActual(st);
-            const moneda = document.getElementById('prod-moneda')?.value || 'local';
+            const moneda = document.getElementById('prod-moneda-input')?.value || 'local';
             const compraRaw = parseFloat(document.getElementById('prod-compra')?.value) || 0;
             const stock = parseFloat(document.getElementById('prod-stock')?.value) || 0;
             const modoBulto = document.getElementById('prod-modo-bulto')?.checked;
@@ -12070,8 +13284,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 if (!tasa || tasa <= 0) throw new Error('Tasa inválida');
                 const input = document.getElementById('input-tasa-usd');
                 if (input) input.value = tasa.toFixed(2);
-                guardarTasaUsd();
-                mostrarAviso(`Tasa oficial BCV actualizada a Bs. ${tasa.toFixed(2)}.`, 'Tasa BCV');
+                guardarTasaUsd(true);
+                mostrarAviso(`Tasa oficial BCV actualizada a Bs. ${tasa.toFixed(2)}. Todos los precios en bolívares fueron ajustados manteniendo tu margen en dólares.`, 'Tasa BCV');
             } catch (_) {
                 mostrarAviso('No se pudo obtener la tasa BCV automáticamente en este momento. Puedes ingresarla manualmente.', 'Aviso BCV');
             }
@@ -12099,6 +13313,10 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 return mostrarAviso('Ingresa una descripción y un precio válido.', 'Venta Rápida');
             }
             const tasa = obtenerTasaActual(st);
+            if (moneda !== 'usd' && tasa <= 1.0001) {
+                const okVr = confirm(`⚠️ Tu tasa BCV actual es Bs. ${tasa.toFixed(2)}. Si cobras en bolívares con tasa 1 se registrará como dólares ($${precioRaw.toFixed(2)}). ¿Continuar?`);
+                if (!okVr) return;
+            }
             const precioUsd = moneda === 'usd' ? precioRaw : (precioRaw / tasa);
             carritoVenta.push({
                 prodId: 'LIBRE-' + Date.now(),
@@ -12158,8 +13376,25 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     st.presupuestos = tiendaBackup.presupuestos || [];
                     st.turnosCaja = tiendaBackup.turnosCaja || [];
                     st.finanzas = tiendaBackup.finanzas || [];
-                    if (tiendaBackup.saldos) st.saldos = tiendaBackup.saldos;
-                    if (tiendaBackup.tasaUsdLocal) st.tasaUsdLocal = tiendaBackup.tasaUsdLocal;
+                    st.inventario = (st.inventario || []).map(p => ({
+                        ...p,
+                        precioCompraUsd: Math.max(0, isFinite(parseFloat(p.precioCompraUsd)) ? parseFloat(p.precioCompraUsd) : 0),
+                        precioVentaUsd: Math.max(0, isFinite(parseFloat(p.precioVentaUsd)) ? parseFloat(p.precioVentaUsd) : 0),
+                        precioMayorUsd: Math.max(0, isFinite(parseFloat(p.precioMayorUsd)) ? parseFloat(p.precioMayorUsd) : 0),
+                        precioAnteriorUsd: Math.max(0, isFinite(parseFloat(p.precioAnteriorUsd)) ? parseFloat(p.precioAnteriorUsd) : 0),
+                        stock: Math.max(0, isFinite(parseFloat(p.stock)) ? parseFloat(p.stock) : 0)
+                    }));
+                    if (tiendaBackup.saldos && typeof tiendaBackup.saldos === 'object') {
+                        st.saldos = {
+                            efectivo_local: isFinite(parseFloat(tiendaBackup.saldos.efectivo_local)) ? parseFloat(tiendaBackup.saldos.efectivo_local) : 0,
+                            efectivo_usd: isFinite(parseFloat(tiendaBackup.saldos.efectivo_usd)) ? parseFloat(tiendaBackup.saldos.efectivo_usd) : 0,
+                            banco: isFinite(parseFloat(tiendaBackup.saldos.banco)) ? parseFloat(tiendaBackup.saldos.banco) : 0
+                        };
+                    }
+                    if (tiendaBackup.tasaUsdLocal !== undefined && tiendaBackup.tasaUsdLocal !== null) {
+                        const tasaImp = parseFloat(String(tiendaBackup.tasaUsdLocal).replace(',', '.'));
+                        if (isFinite(tasaImp) && tasaImp > 0) st.tasaUsdLocal = tasaImp;
+                    }
                     guardarTodo({ syncCloud: true, syncUser: false });
                     mostrarAviso('Respaldo restaurado correctamente en tu negocio actual.', 'Respaldo Restaurado');
                 } catch (_) {
@@ -13589,7 +14824,9 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
             }
 
             const costoUnitRealUsd = totalUnidades > 0 ? (totalConIvaUsd / totalUnidades) : 0;
-            const ventaUsd = Math.max(0, parseFloat(item.precioVentaUsd) || 0);
+            const ventaUsd = item.monedaVenta === 'VES'
+                ? ((Math.max(0, parseFloat(item.precioVentaInput) || 0)) / safeTasa)
+                : Math.max(0, parseFloat(item.precioVentaUsd) || 0);
             const gananciaPctReal = (costoUnitRealUsd > 0 && ventaUsd > 0)
                 ? (((ventaUsd - costoUnitRealUsd) / costoUnitRealUsd) * 100)
                 : 0;
@@ -13673,6 +14910,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                         ? Number((((ventaSug - det.costoUnitRealUsd) / det.costoUnitRealUsd) * 100).toFixed(1))
                         : margenPct,
                     precioVentaUsd: ventaSug,
+                    monedaVenta: 'USD',
+                    precioVentaInput: ventaSug,
                     imagen: ''
                 };
             });
@@ -13701,6 +14940,8 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 costoIncluyeIva: false,
                 margenPct: 30,
                 precioVentaUsd: 0,
+                monedaVenta: 'USD',
+                precioVentaInput: 0,
                 imagen: ''
             });
             if (rerender) gpRenderizarItemsFacturaIA();
@@ -13747,6 +14988,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
                     item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    item.precioVentaInput = item.monedaVenta === 'VES' ? Number((item.precioVentaUsd * tasa).toFixed(2)) : item.precioVentaUsd;
                 }
                 gpRenderizarItemsFacturaIA();
                 return;
@@ -13757,6 +14999,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
                     item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    item.precioVentaInput = item.monedaVenta === 'VES' ? Number((item.precioVentaUsd * tasa).toFixed(2)) : item.precioVentaUsd;
                 }
                 gpRenderizarItemsFacturaIA();
                 return;
@@ -13773,6 +15016,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     const det = gpCalcularDetalleLineaIA(item, tasa);
                     if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
                         item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                        item.precioVentaInput = item.monedaVenta === 'VES' ? Number((item.precioVentaUsd * tasa).toFixed(2)) : item.precioVentaUsd;
                     }
                 }
                 gpRenderizarItemsFacturaIA();
@@ -13782,32 +15026,54 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (det.costoUnitRealUsd > 0 && item.margenPct > 0) {
                     item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    item.precioVentaInput = item.monedaVenta === 'VES' ? Number((item.precioVentaUsd * tasa).toFixed(2)) : item.precioVentaUsd;
                 }
                 gpRenderizarItemsFacturaIA();
                 return;
-            } else if (campo === 'margenPct') {
+            } else if (campo === 'monedaVenta') {
+                const nuevaM = valor === 'VES' ? 'VES' : 'USD';
+                item.monedaVenta = nuevaM;
+                const valUsd = Math.max(0, parseFloat(item.precioVentaUsd) || 0);
+                item.precioVentaInput = nuevaM === 'VES' ? Number((valUsd * tasa).toFixed(2)) : Number(valUsd.toFixed(2));
+                gpRenderizarItemsFacturaIA();
+                return;
+            } else if (campo === 'monedaVenta') {
                 item.margenPct = Math.max(0, parseFloat(valor) || 0);
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (det.costoUnitRealUsd > 0) {
                     item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    item.precioVentaInput = item.monedaVenta === 'VES'
+                        ? Number((item.precioVentaUsd * tasa).toFixed(2))
+                        : item.precioVentaUsd;
                 }
                 const ventaInput = document.getElementById(`fact-ia-venta-${idx}`);
-                if (ventaInput) ventaInput.value = item.precioVentaUsd;
+                if (ventaInput) ventaInput.value = item.precioVentaInput;
+                const prevEl = document.getElementById(`fact-ia-venta-prev-${idx}`);
+                if (prevEl) prevEl.textContent = `Venta: ${formatearUsd(item.precioVentaUsd)} = ${formatearLocal(item.precioVentaUsd, st)}`;
             } else if (campo === 'precioVentaUsd') {
-                item.precioVentaUsd = Math.max(0, parseFloat(valor) || 0);
+                const rawVal = Math.max(0, parseFloat(valor) || 0);
+                item.precioVentaInput = rawVal;
+                item.precioVentaUsd = item.monedaVenta === 'VES' ? (rawVal / tasa) : rawVal;
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (det.costoUnitRealUsd > 0) {
                     item.margenPct = Number((((item.precioVentaUsd - det.costoUnitRealUsd) / det.costoUnitRealUsd) * 100).toFixed(1));
                     const mInput = document.getElementById(`fact-ia-margen-${idx}`);
                     if (mInput) mInput.value = item.margenPct;
                 }
+                const prevEl = document.getElementById(`fact-ia-venta-prev-${idx}`);
+                if (prevEl) prevEl.textContent = `Venta: ${formatearUsd(item.precioVentaUsd)} = ${formatearLocal(item.precioVentaUsd, st)}`;
             } else {
                 item[campo] = Math.max(0, parseFloat(valor) || 0);
                 const det = gpCalcularDetalleLineaIA(item, tasa);
                 if (campo === 'costo' && det.costoUnitRealUsd > 0 && item.margenPct > 0) {
                     item.precioVentaUsd = Number((det.costoUnitRealUsd * (1 + item.margenPct / 100)).toFixed(2));
+                    item.precioVentaInput = item.monedaVenta === 'VES'
+                        ? Number((item.precioVentaUsd * tasa).toFixed(2))
+                        : item.precioVentaUsd;
                     const ventaInput = document.getElementById(`fact-ia-venta-${idx}`);
-                    if (ventaInput) ventaInput.value = item.precioVentaUsd;
+                    if (ventaInput) ventaInput.value = item.precioVentaInput;
+                    const prevEl = document.getElementById(`fact-ia-venta-prev-${idx}`);
+                    if (prevEl) prevEl.textContent = `Venta: ${formatearUsd(item.precioVentaUsd)} = ${formatearLocal(item.precioVentaUsd, st)}`;
                 }
                 const realEl = document.getElementById(`fact-ia-real-${idx}`);
                 if (realEl) {
@@ -13944,16 +15210,21 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-emerald-700">Ganancia % / Venta $</label>
+                                <label class="block text-[10px] font-bold text-emerald-700">Gan. % / Venta (${item.monedaVenta === 'VES' ? 'Bs.' : 'USD'})</label>
                                 <div class="flex gap-1 mt-0.5">
-                                    <input id="fact-ia-margen-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.margenPct)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'margenPct', this.value)" class="w-12 px-1 py-1.5 border border-emerald-300 rounded-lg bg-white text-slate-900 font-bold outline-none" title="% ganancia sobre costo con IVA">
-                                    <input id="fact-ia-venta-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.precioVentaUsd)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'precioVentaUsd', this.value)" class="w-full min-w-0 px-1.5 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/40 text-slate-900 font-bold outline-none" title="Precio de venta USD por unidad">
+                                    <input id="fact-ia-margen-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.margenPct)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'margenPct', this.value)" class="w-11 px-1 py-1.5 border border-emerald-300 rounded-lg bg-white text-slate-900 font-bold outline-none" title="% ganancia sobre costo con IVA">
+                                    <input id="fact-ia-venta-${idx}" type="number" min="0" step="any" value="${gpEscHtml(item.precioVentaInput !== undefined ? item.precioVentaInput : item.precioVentaUsd)}" oninput="actualizarCampoItemFacturaIA(${idx}, 'precioVentaUsd', this.value)" class="w-full min-w-0 px-1 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50/40 text-slate-900 font-bold outline-none" title="Precio de venta por unidad">
+                                    <select onchange="actualizarCampoItemFacturaIA(${idx}, 'monedaVenta', this.value)" class="px-1 py-1.5 border border-emerald-300 rounded-lg bg-emerald-50 text-emerald-900 text-[10px] font-extrabold outline-none">
+                                        <option value="USD" ${item.monedaVenta !== 'VES' ? 'selected' : ''}>USD</option>
+                                        <option value="VES" ${item.monedaVenta === 'VES' ? 'selected' : ''}>Bs.</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2 pl-6 pt-0.5">
                             <span id="fact-ia-real-${idx}" class="text-[11px] font-bold text-indigo-700">Costo exacto/ud (c/IVA): ${fmtU(det.costoUnitRealUsd)} · IVA: ${fmtU(det.ivaUsd)}</span>
+                            <span id="fact-ia-venta-prev-${idx}" class="text-[11px] font-extrabold text-emerald-700">Venta: ${fmtU(item.precioVentaUsd)} = ${formatearLocal(item.precioVentaUsd, st)}</span>
                             ${det.aplicaIva ? `<label class="inline-flex items-center gap-1 text-[10px] text-slate-600 cursor-pointer"><input type="checkbox" ${item.costoIncluyeIva ? 'checked' : ''} onchange="actualizarCampoItemFacturaIA(${idx}, 'costoIncluyeIva', this.checked)" class="accent-amber-600"> Costo ya incluye IVA</label>` : ''}
                         </div>
 
@@ -14002,6 +15273,34 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 return mostrarAviso(`Indica cuántas unidades trae el bulto de "${falta.nombre}".`, 'Dato Faltante');
             }
 
+            const usaBsIA = seleccionados.some(it => it.monedaCosto === 'VES' || it.monedaVenta === 'VES');
+            if (usaBsIA && tasa <= 1.0001) {
+                const okTasaIA = confirm(
+                    `⚠️ Atención: Tu tasa BCV actual es Bs. ${tasa.toFixed(2)}.\n\n` +
+                    `Tienes productos en bolívares (Bs.) en esta factura. Con tasa 1 se guardarán como dólares.\n\n` +
+                    `¿Seguro que deseas continuar?`
+                );
+                if (!okTasaIA) return;
+            }
+
+            const exagerado = seleccionados.find(it => {
+                const d = gpCalcularDetalleLineaIA(it, tasa);
+                const vUsd = it.monedaVenta === 'VES' ? ((parseFloat(it.precioVentaInput) || 0) / tasa) : (parseFloat(it.precioVentaUsd) || 0);
+                return d.costoUnitRealUsd > 0 && vUsd > 0 && (((vUsd - d.costoUnitRealUsd) / d.costoUnitRealUsd) * 100) > 300;
+            });
+            if (exagerado) {
+                const d = gpCalcularDetalleLineaIA(exagerado, tasa);
+                const vUsd = exagerado.monedaVenta === 'VES' ? ((parseFloat(exagerado.precioVentaInput) || 0) / tasa) : (parseFloat(exagerado.precioVentaUsd) || 0);
+                const pct = ((vUsd - d.costoUnitRealUsd) / d.costoUnitRealUsd) * 100;
+                const okEx = confirm(
+                    `⚠️ Revisa "${exagerado.nombre}": ganancia muy alta (${pct.toFixed(0)}%)\n\n` +
+                    `• Costo unit.: ${formatearUsd(d.costoUnitRealUsd)} (${formatearLocal(d.costoUnitRealUsd, st)})\n` +
+                    `• Venta unit.: ${formatearUsd(vUsd)} (${formatearLocal(vUsd, st)})\n\n` +
+                    `¿Guardar todos los productos de todos modos?`
+                );
+                if (!okEx) return;
+            }
+
             const proveedor = (document.getElementById('fact-ia-proveedor') && document.getElementById('fact-ia-proveedor').value.trim()) || '';
             const numFactura = (document.getElementById('fact-ia-numero') && document.getElementById('fact-ia-numero').value.trim()) || '';
             const registrarCaja = Boolean(document.getElementById('fact-ia-registrar-caja') && document.getElementById('fact-ia-registrar-caja').checked);
@@ -14019,44 +15318,22 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 totalIvaUsd += det.ivaUsd;
             });
 
-            if (registrarCaja && totalCompraUsd > 0) {
-                if (!st.finanzas) st.finanzas = [];
-                if (origenPago === 'fiado_proveedor') {
-                    if (!st.deudasProveedores) st.deudasProveedores = [];
-                    st.deudasProveedores.unshift({
-                        id: 'PROV-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
-                        proveedor: proveedor,
-                        telefono: '',
-                        producto: `Factura ${numFactura ? '#' + numFactura + ' · ' : ''}${seleccionados.length} producto(s) (IVA incl. $${totalIvaUsd.toFixed(2)})`,
-                        montoTotalUsd: totalCompraUsd,
-                        pendienteUsd: totalCompraUsd,
-                        fechaPago: '',
-                        fecha: Date.now(),
-                        abonos: []
-                    });
-                } else {
-                    if (typeof obtenerSaldoCuentaUsd === 'function') {
-                        const disp = obtenerSaldoCuentaUsd(st, origenPago);
-                        if (totalCompraUsd > disp + 0.0001) {
-                            return mostrarAviso(
-                                `Saldo insuficiente en la cuenta seleccionada (${formatearUsd(disp)} disponibles vs ${formatearUsd(totalCompraUsd)} requeridos). Desmarca "Registrar gasto en Caja" o elige otra cuenta / Fiado con Proveedor.`,
-                                'Saldo Insuficiente'
-                            );
-                        }
+            if (registrarCaja && totalCompraUsd > 0 && origenPago !== 'fiado_proveedor') {
+                if (typeof obtenerSaldoCuentaUsd === 'function') {
+                    const disp = obtenerSaldoCuentaUsd(st, origenPago);
+                    if (totalCompraUsd > disp + 0.0001) {
+                        return mostrarAviso(
+                            `Saldo insuficiente en la cuenta seleccionada (${formatearUsd(disp)} disponibles vs ${formatearUsd(totalCompraUsd)} requeridos). Desmarca "Registrar gasto en Caja" o elige otra cuenta / Fiado con Proveedor.`,
+                            'Saldo Insuficiente'
+                        );
                     }
-                    ajustarSaldoCuentaUsd(st, origenPago, -totalCompraUsd);
-                    st.finanzas.unshift({
-                        id: 'FIN-' + Date.now(),
-                        tipo: 'compra_stock',
-                        cuenta: origenPago,
-                        montoUsd: totalCompraUsd,
-                        descripcion: `Factura IA ${numFactura ? '#' + numFactura + ' ' : ''}(${seleccionados.length} prod. · IVA $${totalIvaUsd.toFixed(2)})${proveedor ? ' - ' + proveedor : ''}`,
-                        fecha: Date.now()
-                    });
                 }
             }
 
             if (!Array.isArray(st.inventario)) st.inventario = [];
+            const ahoraIA = Date.now();
+            const loteFacturaId = 'FACT-' + ahoraIA + '-' + Math.random().toString(36).substring(2, 5).toUpperCase();
+            const lineasFactura = [];
             let nuevos = 0;
             let actualizados = 0;
 
@@ -14068,13 +15345,42 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                 const stockRed = (typeof redondearCantidad === 'function') ? redondearCantidad(det.totalUnidades) : det.totalUnidades;
                 const costoLineaUsd = det.totalConIvaUsd; // incluye IVA exacto
                 const costoUnitUsd = det.costoUnitRealUsd; // costo unitario real con IVA
-                const ventaUsd = Math.max(0, parseFloat(it.precioVentaUsd) || 0);
+                const ventaUsd = it.monedaVenta === 'VES'
+                    ? ((Math.max(0, parseFloat(it.precioVentaInput) || 0)) / tasa)
+                    : Math.max(0, parseFloat(it.precioVentaUsd) || 0);
                 const unidadVenta = (it.modo === 'kg' || it.modo === 'lt') ? it.modo : 'unidad';
 
                 const barcodeLim = (it.barcode || '').trim();
                 const existente = (barcodeLim && Array.isArray(st.inventario)
                     ? st.inventario.find(p => p.barcode && String(p.barcode).trim().toLowerCase() === barcodeLim.toLowerCase())
                     : null) || gpBuscarDuplicadoInventarioIA(st, nombre);
+                const prodIdIA = existente ? existente.id : ('PROD-' + ahoraIA + '-' + idx + Math.random().toString(36).substring(2, 4).toUpperCase());
+                lineasFactura.push({
+                    productoId: prodIdIA,
+                    nombre,
+                    cantidad: stockRed,
+                    costoUsd: costoLineaUsd
+                });
+
+                const regCompraIA = {
+                    loteCompraId: loteFacturaId,
+                    modoBulto: esBulto,
+                    cantidadIngresada: esBulto ? redondearCantidad(stockRed / udsBulto) : stockRed,
+                    stockAgregado: stockRed,
+                    udsPorBulto: esBulto ? udsBulto : 1,
+                    moneda: 'usd',
+                    tasa,
+                    costoBaseUsd: costoLineaUsd,
+                    costoExtrasUsd: 0,
+                    costoTotalUsd: costoLineaUsd,
+                    comisionUsd: 0,
+                    origenPago: registrarCaja ? origenPago : 'externo',
+                    cuentaAbono: registrarCaja ? origenPago : 'externo',
+                    abonoInicialUsd: 0,
+                    esFacturaIA: true,
+                    fecha: ahoraIA
+                };
+
                 if (existente) {
                     const stockAnt = (typeof redondearCantidad === 'function') ? (redondearCantidad(existente.stock) || 0) : (parseFloat(existente.stock) || 0);
                     const valAnt = (parseFloat(existente.precioCompraUsd) || 0) * stockAnt;
@@ -14088,6 +15394,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     existente.aplicaIva = det.aplicaIva;
                     existente.ivaPct = det.ivaPct;
                     existente.origenUltimoPago = registrarCaja ? origenPago : (existente.origenUltimoPago || '');
+                    existente.registroCompra = regCompraIA;
                     if (it.imagen && String(it.imagen).startsWith('data:image/')) {
                         existente.imagen = it.imagen;
                         delete existente.imagenUrl;
@@ -14098,7 +15405,7 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                     actualizados++;
                 } else {
                     st.inventario.unshift({
-                        id: 'PROD-' + Date.now() + '-' + idx + Math.random().toString(36).substring(2, 4).toUpperCase(),
+                        id: prodIdIA,
                         barcode: barcodeLim,
                         nombre,
                         unidadVenta,
@@ -14119,11 +15426,44 @@ Diferencia: Bs. ${difLocal.toFixed(2)} / $${difUsd.toFixed(2)}`,
                         aplicaIva: det.aplicaIva,
                         ivaPct: det.ivaPct,
                         origenPago: registrarCaja ? origenPago : 'externo',
-                        creadoEn: Date.now()
+                        registroCompra: regCompraIA,
+                        creadoEn: ahoraIA
                     });
                     nuevos++;
                 }
             });
+
+            if (registrarCaja && totalCompraUsd > 0) {
+                if (!st.finanzas) st.finanzas = [];
+                if (origenPago === 'fiado_proveedor') {
+                    if (!st.deudasProveedores) st.deudasProveedores = [];
+                    st.deudasProveedores.unshift({
+                        id: 'PROV-' + ahoraIA + '-' + Math.random().toString(36).substring(2, 5).toUpperCase(),
+                        proveedor: proveedor,
+                        telefono: '',
+                        producto: `Factura ${numFactura ? '#' + numFactura + ' · ' : ''}${seleccionados.length} producto(s) (IVA incl. $${totalIvaUsd.toFixed(2)})`,
+                        montoTotalUsd: totalCompraUsd,
+                        pendienteUsd: totalCompraUsd,
+                        loteCompraId: loteFacturaId,
+                        lineas: lineasFactura,
+                        fechaPago: '',
+                        fecha: ahoraIA,
+                        abonos: []
+                    });
+                } else {
+                    ajustarSaldoCuentaUsd(st, origenPago, -totalCompraUsd);
+                    st.finanzas.unshift({
+                        id: 'FIN-' + ahoraIA,
+                        tipo: 'compra_stock',
+                        cuenta: origenPago,
+                        montoUsd: totalCompraUsd,
+                        descripcion: `Factura IA ${numFactura ? '#' + numFactura + ' ' : ''}(${seleccionados.length} prod. · IVA $${totalIvaUsd.toFixed(2)})${proveedor ? ' - ' + proveedor : ''}`,
+                        loteCompraId: loteFacturaId,
+                        lineas: lineasFactura,
+                        fecha: ahoraIA
+                    });
+                }
+            }
 
             guardarTodo({ syncCloud: true, syncUser: false });
             cerrarEscanerFacturaIA();
